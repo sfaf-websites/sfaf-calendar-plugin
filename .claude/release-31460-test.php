@@ -87,14 +87,14 @@ function t_title( $id, $title ) {
     t_fire( 'pre_post_update', array( $id, array() ) );
     kit_write_post( array( 'ID' => $id, 'post_title' => $title ) );
 }
-/* WordPress's daily job: begin, its own deletion of anything past 30 days, then ours. */
-function t_empty_trash() {
+/* WordPress's daily job: begin, its own deletion of anything past the site's period (30 days unless it says otherwise), then ours. */
+function t_empty_trash( $site_days = 30 ) {
     $ours = array( 'SFAF_Deleted', 'begin_emptying' );
     kit_run_hook( 'wp_scheduled_delete', $ours );
     $now = isset( $GLOBALS['t_now'] ) ? $GLOBALS['t_now'] : time();
     foreach ( array_keys( $GLOBALS['kit_posts'] ) as $id ) {
         $t = (int) get_post_meta( $id, '_wp_trash_meta_time', true );
-        if ( 'trash' === get_post_status( $id ) && $t && $t < $now - 30 * DAY_IN_SECONDS ) {
+        if ( 'trash' === get_post_status( $id ) && $t && $t < $now - $site_days * DAY_IN_SECONDS ) {
             wp_delete_post( $id );
         }
     }
@@ -327,11 +327,11 @@ t( 'D: the Deleted tab is the current one', 1 === preg_match( '#uc-view-tab-acti
 foreach ( array( 1 => array( 'an admin', true ), 13 => array( 'a team member', true ), 14 => array( 'a contributor not on the team', false ) ) as $uid => $who ) {
     $page = t_events( $uid );
     $row  = preg_match( '#<tr data-uc-deleted-row="' . $e2 . '">(.*?)</tr>#s', $page, $m ) ? $m[1] : '';
-    t( "D: $who sees the deleted event", false !== strpos( $row, 'Coffee hour' ), true );
-    t( "D: $who sees who deleted it", false !== strpos( $row, '<td>Maria</td>' ), true );
-    t( "D: $who sees when", 1 === preg_match( '#<td>[A-Z][a-z]+\.? \d+, \d{4}, \d#', $row ) || 1 === preg_match( '#<td>[A-Z][a-z]+\.? \d+#', $row ), true );
-    t( "D: $who " . ( $who[1] ? 'can' : 'cannot' ) . ' open it', false !== strpos( $row, 'events/edit/' . $e2 ), $who[1] );
-    t( "D: $who " . ( $who[1] ? 'can' : 'cannot' ) . ' restore it', false !== strpos( $row, 'value="restore_event"' ), $who[1] );
+    t( "D: {$who[0]} sees the deleted event", false !== strpos( $row, 'Coffee hour' ), true );
+    t( "D: {$who[0]} sees who deleted it", false !== strpos( $row, '<td>Maria</td>' ), true );
+    t( "D: {$who[0]} sees when", 1 === preg_match( '#<td>[A-Z][a-z]+\.? \d+, \d{4}, \d#', $row ) || 1 === preg_match( '#<td>[A-Z][a-z]+\.? \d+#', $row ), true );
+    t( "D: {$who[0]} " . ( $who[1] ? 'can' : 'cannot' ) . ' open it', false !== strpos( $row, 'events/edit/' . $e2 ), $who[1] );
+    t( "D: {$who[0]} " . ( $who[1] ? 'can' : 'cannot' ) . ' restore it', false !== strpos( $row, 'value="restore_event"' ), $who[1] );
 }
 t( 'D: the rejected submission is not in the tab', false !== strpos( $tabs, 'Rejected thing' ), false );
 
@@ -380,6 +380,16 @@ t( 'D: and one in the trash 10 days', 'trash' === get_post_status( $young ), tru
 t( 'D: one in the trash 61 days is removed', in_array( $old, $GLOBALS['t_deleted'], true ) && false === get_post_status( $old ), true );
 t( 'D: deleting outside the trash job is never held', SFAF_Deleted::hold( null, get_post( $mid ), true ), null );
 t( 'D: the tab says when it goes', '' !== SFAF_Deleted::removed_on( $mid ), true );
+
+// A site that keeps its trash 90 days: WordPress's own job leaves a 61-day
+// calendar event, so only purge() can remove it.
+$older = t_event( 'Sixty-one days, kept ninety' );
+$GLOBALS['t_now'] = time() - 61 * DAY_IN_SECONDS; wp_trash_post( $older );
+$GLOBALS['t_now'] = time();
+$GLOBALS['t_deleted'] = array();
+t_empty_trash( 90 );
+t( 'D: one in the trash 61 days is removed, on a site that keeps its trash 90', in_array( $older, $GLOBALS['t_deleted'], true ) && false === get_post_status( $older ), true );
+t( 'D: and the 40-day one still stays there', 'trash' === get_post_status( $mid ), true );
 
 // Every way in records it: the series' schedule and the editor's Delete both call wp_trash_post().
 t( 'D: recorded on trashed_post, which every deletion fires', isset( $GLOBALS['kit_hooks']['trashed_post'] ) && in_array( array( 'SFAF_Deleted', 'record' ), wp_list_pluck( $GLOBALS['kit_hooks']['trashed_post'], 'cb' ), true ), true );

@@ -110,6 +110,16 @@ document.addEventListener('DOMContentLoaded', function () { setTimeout(function 
       });
       var li = qa('.uc-member-row')[2];
       if (li) {
+        // What a press at the centre of the box and of the x actually lands on:
+        // .click() from script ignores anything laid over them.
+        li.scrollIntoView({ block: 'center' });
+        var hit = function (el, sel) {
+          if (!el) { return 'none'; }
+          var b = el.getBoundingClientRect(), at = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+          return at && at.closest(sel) ? 'ok' : (at ? (at.tagName + '.' + at.className) : 'nothing');
+        };
+        out.hitBox = hit(q('.uc-member-admin input', li), '.uc-member-admin');
+        out.hitX = hit(q('.uc-member-x', li), '.uc-member-x');
         q('.uc-member-admin', li).click();
         out.afterBox = { admin: q('.uc-member-admin input', li).checked, member: q('.uc-member-in', li).checked };
         q('.uc-member-x', li).click();
@@ -188,6 +198,8 @@ foreach ( $g as $name => $r ) {
             if ( $row['checked'] ) { $ticked++; }
         }
         rl( 2 === $ticked, "PLANT T: $name: $ticked boxes start ticked, not 2" );
+        rl( isset( $r['hitBox'] ) && 'ok' === $r['hitBox'], "PLANT T: $name: a press on the Team admin box lands on " . json_encode( $r['hitBox'] ?? null ) );
+        rl( isset( $r['hitX'] ) && 'ok' === $r['hitX'], "PLANT T: $name: a press on the x lands on " . json_encode( $r['hitX'] ?? null ) );
         rl( isset( $r['afterBox'] ) && true === $r['afterBox']['admin'] && true === $r['afterBox']['member'], "PLANT T: $name: pressing the box did not tick it alone: " . json_encode( $r['afterBox'] ?? null ) );
         rl( isset( $r['afterX'] ) && true === $r['afterX']['admin'] && false === $r['afterX']['member'] && 'line-through' === $r['afterX']['struck'], "PLANT T: $name: pressing the x did not untick the membership alone: " . json_encode( $r['afterX'] ?? null ) );
         if ( $rows && $h ) { $said[] = sprintf( '%s: folded, opens on its head; Team admin over the boxes at %dpx, box %d to %d before the x at %d', $name, ( $h['left'] + $h['right'] ) / 2, $rows[0]['box']['left'], $rows[0]['box']['right'], $rows[0]['x']['left'] ); }
