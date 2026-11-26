@@ -1717,6 +1717,22 @@ form > .uc-form-actions:last-child { margin-bottom: 36px; }
 .uc-section-head h2 { margin: 0 0 4px; font-size: 20px; font-weight: 700;
     font-family: var(--uc-font-heading); color: var(--sfaf-darkgray); }
 .uc-section-sub { margin: 0; font-size: 13px; color: var(--p-muted); }
+/* A section that folds (3.146.0): its head is the summary, with the chevron
+   every other disclosure uses, down when shut and up when open. */
+.uc-section-fold > .uc-section-fold-head { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; list-style: none; }
+.uc-section-fold > .uc-section-fold-head::-webkit-details-marker { display: none; }
+.uc-section-fold > .uc-section-fold-head:focus-visible { outline: 2px solid var(--uc-accent-text); outline-offset: 2px; border-radius: 4px; }
+.uc-section-fold:not([open]) > .uc-section-fold-head { margin-bottom: 0; }
+.uc-section-fold > .uc-section-fold-head .uc-disclosure-chevron { display: inline-flex; margin-top: 3px; transition: transform 120ms ease-out; }
+.uc-section-fold[open] > .uc-section-fold-head .uc-disclosure-chevron { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) {
+    .uc-section-fold > .uc-section-fold-head .uc-disclosure-chevron { transition: none; }
+}
+.uc-section-fold-title { min-width: 0; }
+/* A deleted event, opened (3.146.0): its facts as label and value. */
+.uc-deleted-facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0 0 4px; }
+.uc-deleted-facts dt { color: var(--p-muted); font-size: 13px; }
+.uc-deleted-facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 /* A section's add button at the right of its heading (3.140.0): + New series,
    Create a category. Under the heading on a phone. */
 .uc-section-head-act { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; }
@@ -3561,18 +3577,27 @@ body.uc-modal-open { overflow: hidden; }
    to be read, and pressing Cancel or reloading brings them back untouched.
    Same pattern, and the same reasoning, as the "anyone else" address pills.
    ------------------------------------------------------------------------- */
-.uc-member-chip { position: relative; display: flex; align-items: flex-start; gap: 9px;
-    margin: 0; padding: 6px 8px; border-radius: 6px; font-size: 13px; font-weight: 400;
-    cursor: pointer; }
-.uc-member-chip:hover { background: var(--p-bg); }
-.uc-member-chip input { position: absolute; opacity: 0; width: 100%; height: 100%;
-    top: 0; left: 0; margin: 0; cursor: pointer; }
-.uc-member-chip input:focus-visible ~ .uc-member-x { outline: 2px solid var(--uc-accent-text); outline-offset: 2px; border-radius: 4px; }
+/* THE BOX IS THE ROW'S FIRST CHILD (3.146.0), and the name and the x are
+   labels pointing at it, so the Team admin box between them is a control of
+   its own rather than a box inside another label. */
+.uc-member-row { position: relative; display: flex; align-items: center; gap: 9px; padding-right: 8px; border-radius: 6px; }
+.uc-member-row:hover { background: var(--p-bg); }
+.uc-member-in { position: absolute; top: 0; left: 0; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.uc-member-chip { flex: 1 1 auto; min-width: 0; display: flex; align-items: flex-start;
+    margin: 0; padding: 6px 8px; font-size: 13px; font-weight: 400; cursor: pointer; }
+.uc-member-in:focus-visible ~ .uc-member-x { outline: 2px solid var(--uc-accent-text); outline-offset: 2px; border-radius: 4px; }
 .uc-member-body { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 9px; }
-.uc-member-x { flex: 0 0 auto; align-self: center; display: inline-flex; color: var(--p-muted); opacity: 0.7; }
-.uc-member-chip:hover .uc-member-x { opacity: 1; color: var(--p-danger); }
-.uc-member-chip input:not(:checked) ~ .uc-member-body { text-decoration: line-through; opacity: 0.55; }
-.uc-member-chip input:not(:checked) ~ .uc-member-x { opacity: 1; color: var(--p-danger); }
+.uc-member-x { flex: 0 0 auto; display: inline-flex; margin: 0; color: var(--p-muted); opacity: 0.7; cursor: pointer; }
+.uc-member-row:hover .uc-member-x { opacity: 1; color: var(--p-danger); }
+.uc-member-in:not(:checked) ~ .uc-member-chip .uc-member-body { text-decoration: line-through; opacity: 0.55; }
+.uc-member-in:not(:checked) ~ .uc-member-x { opacity: 1; color: var(--p-danger); }
+.uc-member-in:not(:checked) ~ .uc-member-admin { opacity: 0.4; }
+/* The Team admin column: 76px wide, the heading centred over the boxes. */
+.uc-member-admin { flex: 0 0 76px; display: inline-flex; justify-content: center; align-items: center;
+    margin: 0; padding: 6px 0; cursor: pointer; }
+.uc-member-admin input { width: 16px; height: 16px; margin: 0; cursor: pointer; }
+.uc-member-head { display: flex; justify-content: flex-end; margin: 0; padding: 0 31px 2px 0; }
+.uc-member-admin-head { flex: 0 0 76px; text-align: center; font-size: 12px; color: var(--p-muted); }
 .uc-member-name { font-weight: 600; white-space: nowrap; }
 .uc-member-email { flex: 1 1 auto; min-width: 0; font-size: 12px;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

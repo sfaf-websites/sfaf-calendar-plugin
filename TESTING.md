@@ -9,7 +9,7 @@ reading the repository. Each item says what to do and why it needs a person.
 backlog, not a record of what has been checked. What a test proved, if it is
 worth keeping, belongs in `PROJECT.md`.
 
-**Outstanding: 458 items.** Quick 368, needs real conditions 85, blocked on other
+**Outstanding: 462 items.** Quick 370, needs real conditions 87, blocked on other
 people 5.
 
 ---
@@ -4917,6 +4917,27 @@ cached.
 **Why it needs a person:** the live embed on sfaf.org, its cache, and real
 events.
 
+### 1.371 The Deleted tab and Restore (3.146.0)
+
+As an editor on a test event's team, delete it. Then, signed in as a
+contributor who is not on that team, open Events > Deleted: the event is
+listed with the editor's name and the time, its title is not a link and there
+is no Restore. Back as the editor, the title opens the event read only, with
+Restore as a draft; press it: the event is a draft in the editor, and is gone
+from Deleted. A rejected submission is not listed under Deleted.
+
+**Why it needs a person:** WordPress's real trash and two real accounts.
+
+### 1.372 Team admin boxes, and Calendar users folded (3.146.0)
+
+On Users & Teams, Calendar users is shut on arrival and opens on its heading.
+Open a team: each member has a Team admin box just before the x, under a Team
+admin heading. Tick two people, save, and reopen the team: both are still
+ticked. Untick one person's membership and save: they are out of the team and
+no longer its admin.
+
+**Why it needs a person:** the real screen and real saves.
+
 ### 1.370 Long words in the month grid break with a hyphen in every browser (3.145.0)
 
 On sfaf.org's calendar page, in Chrome on Windows, Chrome on Android, Safari
@@ -6164,6 +6185,28 @@ the number is stopped, its thread on the RSVP page has no box and says it sent
 STOP.
 
 **Why it needs a person:** Twilio's own handling of the keywords on a text.
+
+### 2.88 Team admins are emailed about their team's events (3.146.0)
+
+Make a person team admin of a team, and give a real event that team under
+Team and access. Signed in as somebody else on the team, change the event's
+time, then its title, then its location, cancel it, delete it, and restore it.
+The team admin gets an email for each, saying who made it and what it was
+before and after ("Time changed from 6 pm to 7 pm by ..."), with a link that
+opens the event. Make one change as the team admin: no email to them. Change
+the time on all upcoming dates of a repeating event: one email listing them.
+
+**Why it needs a person:** the build has no WordPress, so the hooks a real save
+fires were run by hand in the test; real saves and real mail.
+
+### 2.89 Deleted calendar events stay 60 days, everything else 30 (3.146.0)
+
+Delete a test event and trash a test page on the same day. After 31 days the
+page is gone from WordPress's trash and the event is still under Deleted.
+After 61 days the event is gone too.
+
+**Why it needs a person:** WordPress's daily job over real weeks.
+
 ## 3. Blocked on other people
 
 Nothing here can move until somebody outside the build answers.

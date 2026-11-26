@@ -80,7 +80,16 @@ function sweep_page( $html, $defined, $cards_allowed ) {
         }
         if ( $has( $s, 'uc-section' ) ) {
             $head = $card = false;
+            // A section that folds (3.146.0) holds its head and cards in one
+            // <details class="uc-section-fold">; those count as its own.
+            $kids = array();
             foreach ( $s->childNodes as $c ) {
+                $kids[] = $c;
+                if ( XML_ELEMENT_NODE === $c->nodeType && 'details' === $c->nodeName && $has( $c, 'uc-section-fold' ) ) {
+                    foreach ( $c->childNodes as $g ) { $kids[] = $g; }
+                }
+            }
+            foreach ( $kids as $c ) {
                 if ( XML_ELEMENT_NODE !== $c->nodeType ) { continue; }
                 if ( $has( $c, 'uc-section-head' ) ) { $head = true; }
                 if ( $has( $c, 'uc-card' ) ) { $card = true; }
@@ -133,6 +142,10 @@ if ( in_array( '--self-test', $args, true ) ) {
         $got = sweep_page( $html, $defined, array() );
         if ( ! $got || 0 !== strpos( $got[0], substr( $k, 0, 1 ) . ':' ) ) { $bad[] = "rule $k did not fail on: $html"; }
     }
+    $fold = '<section class="uc-section"><details class="uc-section-fold"><summary class="uc-section-head"><h2>Users</h2></summary><div class="uc-card"></div></details></section>';
+    if ( sweep_page( $fold, $defined, array() ) ) { $bad[] = 'a folded section built from the components fails'; }
+    if ( ! sweep_page( '<section class="uc-section"><details class="uc-section-fold"><summary class="uc-section-head"><h2>Users</h2></summary><ul></ul></details></section>', $defined, array() ) ) { $bad[] = 'a folded section with no card passed'; }
+    if ( ! sweep_page( '<section class="uc-section"><details><summary class="uc-section-head"><h2>Users</h2></summary><div class="uc-card"></div></details></section>', $defined, array() ) ) { $bad[] = 'a section in a plain <details> passed'; }
     if ( sweep_page( '<div class="uc-login-card"></div>', $defined, array( 'uc-login-card' => 'x' ) ) ) { $bad[] = 'an allowed card was reported'; }
     if ( sweep_page( '<form class="bar"><input type="search"><button type="submit" class="uc-btn">Search</button></form>', $defined, array() ) ) { $bad[] = 'an inline search bar was reported as a missing action row'; }
     if ( $bad ) { echo "SELF-TEST FAILED:\n  - " . implode( "\n  - ", $bad ) . "\n"; exit( 1 ); }

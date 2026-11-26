@@ -111,6 +111,12 @@ class SFAF_Teams {
                 'id'      => (string) $id,
                 'name'    => isset( $team['name'] ) ? (string) $team['name'] : '(unnamed team)',
                 'users'   => self::clean_ids( isset( $team['users'] ) ? $team['users'] : array() ),
+                // Team admins (3.146.0): members only, so a person taken out
+                // of the team is never left as its admin.
+                'admins'  => array_values( array_intersect(
+                    self::clean_ids( isset( $team['admins'] ) ? $team['admins'] : array() ),
+                    self::clean_ids( isset( $team['users'] ) ? $team['users'] : array() )
+                ) ),
                 'created' => isset( $team['created'] ) ? (int) $team['created'] : 0,
                 'updated' => isset( $team['updated'] ) ? (int) $team['updated'] : 0,
             );
@@ -121,6 +127,18 @@ class SFAF_Teams {
         } );
 
         return $teams;
+    }
+
+    /**
+     * A team's admins (3.146.0): the members told when an event the team has
+     * under Team and access changes. See SFAF_Team_Alerts.
+     *
+     * @param string $id
+     * @return int[]
+     */
+    public static function admins( $id ) {
+        $team = self::get( $id );
+        return $team ? $team['admins'] : array();
     }
 
     /**
@@ -171,9 +189,13 @@ class SFAF_Teams {
      * @param string     $name
      * @param int[]      $users
      * @param int[]|null $offered Ids the form showed, or null for all of them.
+     * @param int[]|null $admins  The team admins ticked (3.146.0), or null to
+     *                            keep the stored ones. Under $offered, like
+     *                            the members: a stored admin the form did not
+     *                            show is kept, and only a member is an admin.
      * @return string|WP_Error The team id.
      */
-    public static function save( $id, $name, $users = array(), $offered = null ) {
+    public static function save( $id, $name, $users = array(), $offered = null, $admins = null ) {
         $name = trim( sanitize_text_field( $name ) );
         if ( '' === $name ) {
             return new WP_Error( 'sfaf_team_no_name', 'Give the team a name so it can be found later.' );
@@ -221,8 +243,25 @@ class SFAF_Teams {
             $members = self::clean_ids( array_merge( $unseen, $members ) );
         }
 
+        $stored_admins = self::clean_ids( isset( $raw[ $id ]['admins'] ) ? $raw[ $id ]['admins'] : array() );
+        if ( null === $admins ) {
+            $leaders = $stored_admins;
+        } else {
+            $leaders = self::clean_ids( $admins );
+            if ( is_array( $offered ) ) {
+                $kept = array();
+                foreach ( $stored_admins as $uid ) {
+                    if ( ! in_array( $uid, $offered, true ) ) {
+                        $kept[] = $uid;
+                    }
+                }
+                $leaders = self::clean_ids( array_merge( $kept, array_values( array_intersect( $leaders, $offered ) ) ) );
+            }
+        }
+
         $raw[ $id ]['name']    = $name;
         $raw[ $id ]['users']   = $members;
+        $raw[ $id ]['admins']  = array_values( array_intersect( $leaders, $members ) );
         $raw[ $id ]['updated'] = $now;
         if ( empty( $raw[ $id ]['created'] ) ) {
             $raw[ $id ]['created'] = $now;
@@ -690,6 +729,7 @@ class SFAF_Teams {
 
             if ( $after !== $before ) {
                 $raw[ $id ]['users']   = $after;
+                $raw[ $id ]['admins']  = array_values( array_intersect( self::clean_ids( isset( $team['admins'] ) ? $team['admins'] : array() ), $after ) );
                 $raw[ $id ]['updated'] = time();
                 $changed++;
             }
@@ -728,6 +768,7 @@ class SFAF_Teams {
             $after = array_values( array_diff( self::clean_ids( $team['users'] ), array( $user_id ) ) );
             if ( $after !== self::clean_ids( $team['users'] ) ) {
                 $raw[ $id ]['users']   = $after;
+                $raw[ $id ]['admins']  = array_values( array_intersect( self::clean_ids( isset( $team['admins'] ) ? $team['admins'] : array() ), $after ) );
                 $raw[ $id ]['updated'] = time();
                 $changed++;
             }

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html >
+<head>
+    <meta charset="" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Events - SFAF Calendar</title>
+    <link rel="icon" type="image/svg+xml" href="../public/images/favicon-caladmin.svg?ver=3.145.0" />
+<link rel="icon" type="image/png" sizes="32x32" href="../public/images/favicon-caladmin.png?ver=3.145.0" />
+<link rel="apple-touch-icon" href="../public/images/favicon-caladmin-180.png?ver=3.145.0" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;display=swap" />
+    <link rel="stylesheet" href="../public/css/portal.css?ver=3.145.0" />
+    <style>:root{--uc-primary:#FFD900;--uc-accent:#16BECF;}</style>
+        <script>
+    (function (d) {
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        d.setAttribute('data-uc-motion', reduced ? 'reduced' : 'on');
+        if (reduced) { return; }
+        d.className += ' uc-anim';
+        // The nav stagger is once per session, not once per navigation: every
+        // screen here is a full page load. A storage failure means it simply
+        // runs again, which is the harmless outcome.
+        try {
+            if (window.sessionStorage.getItem('ucNavIntro') !== '1') {
+                window.sessionStorage.setItem('ucNavIntro', '1');
+                d.className += ' uc-anim-nav';
+            }
+        } catch (e) {
+            d.className += ' uc-anim-nav';
+        }
+    })(document.documentElement);
+    </script>
+    </head>
+<body class="uc-portal">        <div class="uc-portal-layout">
+            <aside class="uc-portal-sidebar" id="uc-sidebar">
+                                <div class="uc-portal-brand">
+                    <span class="uc-portal-logo-wrap" data-uc-sidebar-logo>
+                        <img src="https://resources.sfaf.org/wp-content/uploads/SFAF-heritage-logo_stacked-Yellow-15Gray-preview.webp" alt="San Francisco AIDS Foundation"
+                             class="uc-portal-logo" width="1470" height="901" />
+                    </span>
+                    <span class="uc-portal-brandtext">Calendar Admin</span>
+                </div>
+                <nav class="uc-portal-nav" aria-label="Calendar admin">
+                                                                    <a href="https://resources.sfaf.org/caladmin"
+                           class="uc-nav-item"
+                           style="--uc-nav-i: 1"
+                           >
+                            <span class="uc-nav-icon"><svg class="sfaf-icon sfaf-icon-home" width="20px" height="20px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 11 12 4l8 7"/><path d="M6.5 9.5V20h11V9.5"/></svg></span>
+                            <span class="uc-nav-label">Dashboard</span>
+                                                    </a>
+                                                                    <a href="https://resources.sfaf.org/caladmin/events"
+                           class="uc-nav-item active"
+                           style="--uc-nav-i: 2"
+                            aria-current="page">
+                            <span class="uc-nav-icon"><svg class="sfaf-icon sfaf-icon-calendar" width="20px" height="20px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5.5" width="18" height="15.5" rx="2.5"/><path d="M3 10.5h18M8 3v5M16 3v5"/></svg></span>
+                            <span class="uc-nav-label">Events</span>
+                                                    </a>
+                                                                    <a href="https://resources.sfaf.org/caladmin/series"
+                           class="uc-nav-item"
+                           style="--uc-nav-i: 3"
+                           >
+                            <span class="uc-nav-icon"><svg class="sfaf-icon sfaf-icon-repeat" width="20px" height="20px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M17 2.5 21 6.5l-4 4"/><path d="M3 12.5v-2a4 4 0 0 1 4-4h14"/><path d="M7 21.5 3 17.5l4-4"/><path d="M21 11.5v2a4 4 0 0 1-4 4H3"/></svg></span>
+                            <span class="uc-nav-label">Series &amp; Categories</span>
+                                                    </a>
+                                                                    <a href="https://resources.sfaf.org/caladmin/faq-sets"
+                           class="uc-nav-item"
+                           style="--uc-nav-i: 4"
+                           >
+                            <span class="uc-nav-icon"><svg class="sfaf-icon sfaf-icon-help" width="20px" height="20px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.3 2.4c-.6.2-.9.8-.9 1.4v.6"/><path d="M12 17h.01"/></svg></span>
+                            <span class="uc-nav-label">FAQ Sets</span>
+                                                    </a>
+                                                                    <a href="https://resources.sfaf.org/caladmin/media"
+                           class="uc-nav-item"
+                           style="--uc-nav-i: 5"
+                           >
+                            <span class="uc-nav-icon"><svg class="sfaf-icon sfaf-icon-image" width="20px" height="20px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.5"/><path d="m3.5 16.5 4.5-4 3.5 3 3-2.5 6 5"/></svg></span>
+                            <span class="uc-nav-label">Images</span>
+                                                    </a>
+                                                                    <a href="https://resources.sfaf.org/caladmin/venues"
+                           class="uc-nav-item"
+                           style="--uc-nav-i: 6"
+                           >
+                            <span class="uc-nav-icon"><svg class="sfaf-icon sfaf-icon-venue" width="20px" height="20px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 21h18"/><path d="M12 3.5 4 8.5h16z"/><path d="M6.5 21v-9M10.2 21v-9M13.8 21v-9M17.5 21v-9"/></svg></span>
+                            <span class="uc-nav-label">Venues</span>
+                                                    </a>
+                                                                    <a href="https://resources.sfaf.org/caladmin/organizers"
+                           class="uc-nav-item"
+                           style="--uc-nav-i: 7"
+                           >
+                            <span class="uc-nav-icon"><svg class="sfaf-icon sfaf-icon-users" width="20px" height="20px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 5.5a3 3 0 0 1 0 5"/><path d="M17 13.2a5.5 5.5 0 0 1 3.5 5.8"/></svg></span>
+                            <span class="uc-nav-label">Organizers</span>
+                                                    </a>
+                                                                    <a href="https://resources.sfaf.org/caladmin/preferences"
+                           class="uc-nav-item"
+                           style="--uc-nav-i: 8"
+                           >
+                            <span class="uc-nav-icon"><svg class="sfaf-icon sfaf-icon-bell" width="20px" height="20px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 10.5a6 6 0 0 0-12 0c0 4.5-2 6-2 6h16s-2-1.5-2-6z"/><path d="M13.7 19.5a2 2 0 0 1-3.4 0"/></svg></span>
+                            <span class="uc-nav-label">Preferences</span>
+                                                    </a>
+                                    </nav>
+
+                                <div class="uc-portal-foot">
+                    <div class="uc-portal-me">
+                        <span class="uc-portal-me-name">Maria Lopez</span>
+                        <span class="uc-portal-me-role">Editor</span>
+                        <a class="uc-portal-signout" href="">Sign out</a>
+                    </div>
+                </div>
+            </aside>
+
+            <div class="uc-portal-main">
+                <header class="uc-portal-topbar">
+                                        <button type="button" class="uc-portal-menu-btn" id="uc-menu-btn" aria-label="Menu"><svg class="sfaf-icon sfaf-icon-menu" width="22px" height="22px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+                                    </header>
+                <main class="uc-portal-content">
+                <div class="uc-page-head">
+            <h1>Deleted Events</h1>
+        </div>
+                <div class="uc-view-tabs" role="navigation" aria-label="Which events to show">
+                            <a class="uc-view-tab"
+                   href="https://resources.sfaf.org/caladmin/events?orderby=date&amp;scope=mine&amp;view=upcoming">
+                    Upcoming                </a>
+                            <a class="uc-view-tab"
+                   href="https://resources.sfaf.org/caladmin/events?orderby=date&amp;scope=mine&amp;view=archived">
+                    Archived                </a>
+                            <a class="uc-view-tab"
+                   href="https://resources.sfaf.org/caladmin/events?orderby=date&amp;scope=mine&amp;view=removed">
+                    Removed at source                </a>
+                            <a class="uc-view-tab uc-view-tab-active"
+                   href="https://resources.sfaf.org/caladmin/events?orderby=date&amp;scope=mine&amp;view=deleted" aria-current="page">
+                    Deleted                </a>
+                            <a class="uc-view-tab"
+                   href="https://resources.sfaf.org/caladmin/events?orderby=date&amp;scope=mine&amp;view=all">
+                    All                </a>
+                    </div>
+        <p class="uc-hint uc-view-hint">Deleted events are kept for 60 days, then removed for good. Restore brings one back as a draft.</p>        <div class="uc-card">
+            <div class="uc-card-head">
+                <h2>2 deleted events</h2>
+            </div>
+                            <table class="uc-table uc-table-cards uc-table-deleted" data-uc-deleted-list>
+                    <thead><tr><th>Event</th><th>Deleted by</th><th>Deleted</th><th>Removed for good</th><th><span class="uc-visually-hidden">Actions</span></th></tr></thead>
+                    <tbody>
+                                            <tr data-uc-deleted-row="501">
+                            <td><strong><a class="uc-tlink" href="https://resources.sfaf.org/caladmin/events/edit/501">Philanthropy breakfast with a longer title than most</a></strong></td>
+                            <td>Maria Lopez</td>
+                            <td>Nov 25, 2026 at 4:49 pm</td>
+                            <td>Thursday, January 21, 2027</td>
+                            <td>                                <form method="post" action="https://resources.sfaf.org/caladmin/events" class="uc-inline-form">
+                                    <input type="hidden" name="uc_action" value="restore_event" />
+                                    <input type="hidden" name="event_id" value="501" />
+                                    <input type="hidden" name="uc_nonce" value="nonce" />                                    <button class="uc-btn uc-btn-sm" type="submit">Restore</button>
+                                </form>
+                            </td>
+                        </tr>
+                                            <tr data-uc-deleted-row="502">
+                            <td><strong>Someone else&#039;s event</strong></td>
+                            <td>Admin</td>
+                            <td>Nov 25, 2026 at 4:49 pm</td>
+                            <td>Thursday, January 21, 2027</td>
+                            <td></td>
+                        </tr>
+                                        </tbody>
+                </table>
+                                </div>
+                        </main>
+            </div>
+        </div>
+        <script type="application/json" id="uc-session-config-off">{"ajax":"https:\/\/resources.sfaf.org\/wp-admin\/admin-ajax.php","action":"sfaf_caladmin_session","signin":"https:\/\/resources.sfaf.org\/caladmin","screen":"dashboard","signedIn":true}</script>
+<script src="../public/js/caladmin-session.js?ver=3.145.0"></script>
+<script src="../public/js/sfaf-email.js?ver=3.145.0"></script>
+<script src="../public/js/portal.js?ver=3.145.0"></script>
+<script>window.RL_PAGE="deleted-desktop";(function () {
+var out = { errors: [] };
+window.addEventListener('error', function (e) { out.errors.push(String(e.message)); });
+function q(s, r) { return (r || document).querySelector(s); }
+function qa(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function text(el) { return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; }
+function rect(el) { if (!el) { return null; } var r = el.getBoundingClientRect(); return { left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top), bottom: Math.round(r.bottom), w: Math.round(r.width), h: Math.round(r.height) }; }
+function shown(el) { return !!el && (el.checkVisibility ? el.checkVisibility() : el.getClientRects().length > 0); }
+function finish() { out.pageWidth = document.documentElement.scrollWidth; out.vw = window.innerWidth; window.parent.postMessage(JSON.stringify(out), '*'); }
+document.addEventListener('submit', function (e) { e.preventDefault(); }, true);
+var P = window.RL_PAGE;
+document.addEventListener('DOMContentLoaded', function () { setTimeout(function () {
+  if (P.indexOf('users') === 0) {
+    var fold = q('[data-uc-users-fold]'), sum = fold && q('summary', fold), card = fold && q('.uc-card', fold);
+    out.fold = fold ? { open: fold.open, cardShown: shown(card), expanded: sum.getAttribute("aria-expanded"), tall: Math.round(fold.getBoundingClientRect().height - sum.getBoundingClientRect().height) } : null;
+    if (sum) { sum.click(); }
+    setTimeout(function () {
+      out.foldAfter = fold ? { open: fold.open, cardShown: shown(card), expanded: sum.getAttribute('aria-expanded') } : null;
+      var team = q('.uc-team-manage');
+      if (team) { team.open = true; }
+      var head = q('.uc-member-admin-head');
+      out.head = rect(head);
+      out.rows = qa('.uc-member-row').map(function (li) {
+        var box = q('.uc-member-admin input', li), x = q('.uc-member-x', li), name = q('.uc-member-name', li), mem = q('.uc-member-in', li);
+        return { box: rect(box), x: rect(x), name: rect(name), checked: box ? box.checked : null, member: mem ? mem.checked : null, li: rect(li) };
+      });
+      var li = qa('.uc-member-row')[2];
+      if (li) {
+        q('.uc-member-admin', li).click();
+        out.afterBox = { admin: q('.uc-member-admin input', li).checked, member: q('.uc-member-in', li).checked };
+        q('.uc-member-x', li).click();
+        out.afterX = { admin: q('.uc-member-admin input', li).checked, member: q('.uc-member-in', li).checked, struck: getComputedStyle(q('.uc-member-body', li)).textDecorationLine };
+      }
+      finish();
+    }, 150);
+    return;
+  }
+  if (P.indexOf('deleted') === 0) {
+    out.active = text(q('.uc-view-tab-active'));
+    out.heads = qa('.uc-table-deleted thead th').map(text);
+    out.rows = qa('.uc-table-deleted tbody tr').map(function (tr) { return { cells: qa('td', tr).map(text), restore: !!q('button', tr), link: !!q('a', tr), r: rect(tr) }; });
+    out.table = rect(q('.uc-table-deleted'));
+    finish(); return;
+  }
+  var btn = qa('button').filter(function (b) { return /Restore as a draft/.test(b.textContent); })[0];
+  out.restore = rect(btn);
+  out.facts = qa('.uc-deleted-facts dt').map(text);
+  out.dd = qa('.uc-deleted-facts dd').map(text);
+  finish();
+}, 300); });
+})();</script></body></html>

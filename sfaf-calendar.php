@@ -3,7 +3,7 @@
  * Plugin Name: SFAF Calendar
  * Plugin URI: https://sfaf.org
  * Description: The San Francisco AIDS Foundation event calendar. Staff manage events, RSVPs, reminders, and recurring series in one place, through the WordPress admin or the /caladmin front-end portal, and display them on this site with the [sfaf_calendar] shortcode or embed them on any other site with a small block of HTML.
- * Version: 3.145.0
+ * Version: 3.146.0
  * Author: San Francisco AIDS Foundation
  * Author URI: https://sfaf.org
  * License: GPL v2 or later
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'SFAF_VERSION', '3.145.0' );
+define( 'SFAF_VERSION', '3.146.0' );
 
 /**
  * Schema version for the plugin's own tables.
@@ -187,6 +187,10 @@ $sfaf_includes = array(
     'includes/class-sfaf-orphans.php',
     // Published with no picture: one email to the calendar admins (3.141.0).
     'includes/class-sfaf-no-picture.php',
+    // Deleted events: who, when, sixty days, Restore (3.146.0).
+    'includes/class-sfaf-deleted.php',
+    // Team admins told when their team's events change (3.146.0).
+    'includes/class-sfaf-team-alerts.php',
     'includes/sfaf-sample-data.php',
     // Updates from GitHub releases. Last, because it depends on SFAF_VERSION
     // and on nothing else in the plugin.
@@ -272,6 +276,9 @@ function sfaf_init() {
     SFAF_Text_Inbox::register();
     // An event or a series published with no picture: one email to the calendar admins (3.141.0).
     SFAF_No_Picture::register();
+    // Deleted events (3.146.0), and team admins told of changes (3.146.0).
+    SFAF_Deleted::register();
+    SFAF_Team_Alerts::register();
 
     // The public event request form. A front-end query var, like the cancel
     // link, so no rewrite rule and no REST route: see the note in the class.

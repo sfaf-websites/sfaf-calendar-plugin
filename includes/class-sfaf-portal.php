@@ -1266,6 +1266,19 @@ class SFAF_Portal {
                 $this->redirect( 'events', array( 'msg' => 'trashed' ) );
                 break;
 
+            /* Restore a deleted event, as a draft (3.146.0). The one gate decides. */
+            case 'restore_event':
+                $event_id = intval( $_POST['event_id'] );
+                $post     = get_post( $event_id );
+                if ( ! $post || ! SFAF_Deleted::is_listed( $post ) || ! $this->can_edit_event( $user, $post ) ) {
+                    wp_die( 'Denied' );
+                }
+                if ( ! SFAF_Deleted::restore( $event_id ) ) {
+                    $this->redirect( 'events', array( 'view' => 'deleted', 'msg' => 'restore_failed' ) );
+                }
+                $this->redirect( 'events/edit/' . $event_id, array( 'msg' => 'restored' ) );
+                break;
+
             /*
              * CANCEL, AND UN-CANCEL.
              *
@@ -2535,7 +2548,9 @@ class SFAF_Portal {
                     isset( $_POST['team_id'] ) ? sanitize_key( wp_unslash( $_POST['team_id'] ) ) : '',
                     isset( $_POST['team_name'] ) ? wp_unslash( $_POST['team_name'] ) : '',
                     isset( $_POST['team_users'] ) ? array_map( 'intval', (array) wp_unslash( $_POST['team_users'] ) ) : array(),
-                    $offered
+                    $offered,
+                    // Team admins (3.146.0), under the same offered set.
+                    isset( $_POST['team_admins'] ) ? array_map( 'intval', (array) wp_unslash( $_POST['team_admins'] ) ) : array()
                 );
                 if ( is_wp_error( $saved ) ) {
                     set_transient( 'sfaf_team_error_' . $user->ID, $saved->get_error_message(), 60 );
@@ -3012,6 +3027,10 @@ class SFAF_Portal {
             $post = get_post( $event_id );
             if ( ! $post || $post->post_type !== 'uc_event' || ! $this->can_edit_event( $user, $post ) ) {
                 wp_die( 'Denied' );
+            }
+            // A deleted event is restored first, never saved onto (3.146.0).
+            if ( SFAF_Deleted::is_listed( $post ) ) {
+                $this->redirect( 'events/edit/' . $event_id, array( 'msg' => 'deleted_event' ) );
             }
         }
 
@@ -5187,7 +5206,10 @@ class SFAF_Portal {
             'saved'          => 'Event saved.',
             'scheduled'      => 'Event scheduled. It goes live at the date and time beside Schedule.',
             'schedule_time_past' => 'That date and time has passed, so nothing was scheduled. Choose a later time and press Schedule again.',
-            'trashed'        => 'Event removed.',
+            'trashed'        => 'Event deleted. It is under Deleted for 60 days, and can be restored from there.',
+            'restored'       => 'Event restored as a draft. Check it, then publish it.',
+            'restore_failed' => 'That event could not be restored.',
+            'deleted_event'  => 'Nothing was saved. This event is deleted: restore it first.',
             'bulk_cat_none'  => 'Nothing was changed. Tick the events you want the category added to, then press the button.',
             'bulk_cat_failed' => 'That category could not be applied. Choose one from the list and try again.',
             'bulk_pub_none'  => 'Nothing was published. Tick the drafts you want on the public calendar, then press Publish. A draft that says why it cannot be published is not one this button can touch.',
@@ -6758,6 +6780,12 @@ class SFAF_Portal {
                 'args'  => array( 'removed' => true ),
                 'hint'  => 'Imported events the platform stopped listing. They were taken off the calendar and kept as drafts rather than deleted, at any date, so they are gathered here instead of being split across the other views.',
             ),
+            // Deleted (3.146.0): drawn by render_deleted_events(), not the events table.
+            'deleted'  => array(
+                'label' => 'Deleted',
+                'args'  => array(),
+                'hint'  => 'Deleted events are kept for 60 days, then removed for good. Restore brings one back as a draft.',
+            ),
             'all'      => array(
                 'label' => 'All',
                 'args'  => array(),
@@ -6964,6 +6992,11 @@ class SFAF_Portal {
         }
         $sort  = array( 'orderby' => $orderby, 'order' => $order );
         $paged = isset( $_GET['paged'] ) ? max( 1, (int) $_GET['paged'] ) : 1;
+
+        if ( 'deleted' === $view ) {
+            $this->render_deleted_events( $user, $view, $filters, $sort, $paged );
+            return;
+        }
 
         $cats = get_terms( array( 'taxonomy' => 'uc_event_category', 'hide_empty' => false ) );
         // Beside Categories, the same kind of list (3.125.0), alphabetical.
@@ -7207,6 +7240,114 @@ class SFAF_Portal {
                 </p>
             <?php endif;
         }
+        $this->chrome_close();
+    }
+
+    /**
+     * THE DELETED TAB (3.146.0). Its own renderer, never a flag on the events
+     * table: every calendar user sees every deleted event's title, who deleted
+     * it and when, and nothing else. Open and Restore are drawn only where the
+     * one gate, user_can_edit_event(), says this person has the event.
+     */
+    private function render_deleted_events( $user, $view, $filters, $sort, $paged ) {
+        $found = SFAF_Deleted::listing( $paged, 25 );
+        ?>
+        <div class="uc-page-head">
+            <h1>Deleted Events</h1>
+        </div>
+        <?php $this->view_tabs( $view, $filters, $sort ); ?>
+        <div class="uc-card">
+            <div class="uc-card-head">
+                <h2><?php echo (int) $found['total']; ?> <?php echo esc_html( 1 === (int) $found['total'] ? 'deleted event' : 'deleted events' ); ?></h2>
+            </div>
+            <?php if ( empty( $found['ids'] ) ) : ?>
+                <p class="uc-empty">No deleted events.</p>
+            <?php else : ?>
+                <table class="uc-table uc-table-cards uc-table-deleted" data-uc-deleted-list>
+                    <thead><tr><th>Event</th><th>Deleted by</th><th>Deleted</th><th>Removed for good</th><th><span class="uc-visually-hidden">Actions</span></th></tr></thead>
+                    <tbody>
+                    <?php foreach ( $found['ids'] as $id ) :
+                        $mine = self::user_can_edit_event( $user->ID, $id );
+                        $name = get_the_title( $id ) ?: '(untitled)';
+                        ?>
+                        <tr data-uc-deleted-row="<?php echo (int) $id; ?>">
+                            <td><strong><?php if ( $mine ) : ?><a class="uc-tlink" href="<?php echo esc_url( $this->url( 'events/edit/' . (int) $id ) ); ?>"><?php echo esc_html( $name ); ?></a><?php else : echo esc_html( $name ); endif; ?></strong></td>
+                            <td><?php echo esc_html( SFAF_Deleted::deleted_by( $id ) ); ?></td>
+                            <td><?php $when = SFAF_Deleted::deleted_when( $id ); echo '' !== $when ? esc_html( $when ) : '<span class="uc-muted">Not recorded</span>'; ?></td>
+                            <td><?php echo esc_html( SFAF_Deleted::removed_on( $id ) ); ?></td>
+                            <td><?php if ( $mine ) : ?>
+                                <form method="post" action="<?php echo esc_url( $this->url( 'events' ) ); ?>" class="uc-inline-form">
+                                    <input type="hidden" name="uc_action" value="restore_event" />
+                                    <input type="hidden" name="event_id" value="<?php echo (int) $id; ?>" />
+                                    <?php wp_nonce_field( 'uc_portal_restore_event', 'uc_nonce' ); ?>
+                                    <button class="uc-btn uc-btn-sm" type="submit">Restore</button>
+                                </form>
+                            <?php endif; ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            <?php endif; ?>
+            <?php if ( $found['pages'] > 1 ) : ?>
+                <div class="uc-list-pagination">
+                    <p class="uc-hint uc-list-total">Page <?php echo (int) $paged; ?> of <?php echo (int) $found['pages']; ?>.</p>
+                    <div class="uc-list-pages">
+                        <?php if ( $paged > 1 ) : ?>
+                            <a class="uc-btn uc-btn-sm" href="<?php echo esc_url( add_query_arg( array( 'view' => 'deleted', 'paged' => $paged - 1 ), $this->url( 'events' ) ) ); ?>" rel="prev">&larr; Previous</a>
+                        <?php endif; ?>
+                        <?php if ( $paged < $found['pages'] ) : ?>
+                            <a class="uc-btn uc-btn-sm" href="<?php echo esc_url( add_query_arg( array( 'view' => 'deleted', 'paged' => $paged + 1 ), $this->url( 'events' ) ) ); ?>" rel="next">Next &rarr;</a>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            <?php endif; ?>
+        </div>
+        <?php
+        $this->chrome_close();
+    }
+
+    /**
+     * A DELETED EVENT, OPENED (3.146.0). Read only, its own renderer: the
+     * editor is not drawn, so nothing can be saved onto an event in the trash.
+     * Restore is the way back, as a draft. The caller has asked the gate.
+     */
+    private function render_deleted_event( $user, $post ) {
+        $id    = (int) $post->ID;
+        $facts = self::movable_facts( $id );
+        $rows  = array(
+            'Date'             => $facts['Date'],
+            'Time'             => $facts['Time'],
+            'Location'         => $facts['Location'],
+            'Deleted by'       => SFAF_Deleted::deleted_by( $id ),
+            'Deleted'          => SFAF_Deleted::deleted_when( $id ),
+            'Removed for good' => SFAF_Deleted::removed_on( $id ),
+        );
+        $this->chrome_open( $user, 'events' );
+        ?>
+        <div class="uc-page-head">
+            <h1>Deleted Event</h1>
+            <div class="uc-page-head-actions">
+                <a href="<?php echo esc_url( add_query_arg( 'view', 'deleted', $this->url( 'events' ) ) ); ?>" class="uc-btn uc-back-btn"><?php echo sfaf_icon( 'chevron-left', array( 'size' => '16px' ) ); ?>Back</a>
+            </div>
+        </div>
+        <div class="uc-card" data-uc-deleted-event="<?php echo (int) $id; ?>">
+            <div class="uc-card-head"><h2><?php echo esc_html( get_the_title( $id ) ?: '(untitled)' ); ?></h2></div>
+            <dl class="uc-deleted-facts">
+                <?php foreach ( $rows as $label => $value ) : if ( '' === (string) $value ) { continue; } ?>
+                    <dt><?php echo esc_html( $label ); ?></dt>
+                    <dd><?php echo esc_html( $value ); ?></dd>
+                <?php endforeach; ?>
+            </dl>
+            <form method="post" action="<?php echo esc_url( $this->url( 'events' ) ); ?>" class="uc-form">
+                <input type="hidden" name="uc_action" value="restore_event" />
+                <input type="hidden" name="event_id" value="<?php echo (int) $id; ?>" />
+                <?php wp_nonce_field( 'uc_portal_restore_event', 'uc_nonce' ); ?>
+                <div class="uc-form-actions">
+                    <button class="uc-btn uc-btn-primary" type="submit">Restore as a draft</button>
+                </div>
+            </form>
+        </div>
+        <?php
         $this->chrome_close();
     }
 
@@ -14810,6 +14951,10 @@ class SFAF_Portal {
             $this->chrome_open( $user, 'events' );
             echo '<div class="uc-card"><p class="uc-empty">Event not found or you don\'t have permission to edit it.</p></div>';
             $this->chrome_close();
+            return;
+        }
+        if ( $post && SFAF_Deleted::is_listed( $post ) ) {
+            $this->render_deleted_event( $user, $post );
             return;
         }
 
@@ -23040,11 +23185,25 @@ class SFAF_Portal {
          * for, and a rule under it.
          */
         ?>
+        <?php
+        /*
+         * FOLDED, AND SHUT (3.146.0). A native <details>, so it opens with
+         * nothing running. It starts open only when the page is the answer to
+         * something done in it: a user added, saved or removed, or a removal
+         * that needs somebody to take the events on.
+         */
+        $users_msg  = isset( $_GET['msg'] ) ? sanitize_key( wp_unslash( $_GET['msg'] ) ) : '';
+        $users_open = $blocked || in_array( $users_msg, array( 'user_added', 'user_saved', 'user_removed', 'user_removed_reassigned', 'reassign_first', 'reassign_invalid' ), true );
+        ?>
         <section class="uc-section" id="uc-users">
-            <div class="uc-section-head">
-                <h2>Calendar users</h2>
-                <p class="uc-section-sub">Who can sign in to the calendar, what they may do, and whether their events need approving.</p>
-            </div>
+        <details class="uc-section-fold" data-uc-disclosure data-uc-users-fold<?php echo $users_open ? ' open' : ''; ?>>
+            <summary class="uc-section-head uc-section-fold-head" aria-expanded="<?php echo $users_open ? 'true' : 'false'; ?>">
+                <span class="uc-disclosure-chevron" aria-hidden="true"><?php echo sfaf_icon( 'chevron', array( 'size' => '18px' ) ); ?></span>
+                <span class="uc-section-fold-title">
+                    <h2>Calendar users</h2>
+                    <p class="uc-section-sub">Who can sign in to the calendar, what they may do, and whether their events need approving.</p>
+                </span>
+            </summary>
 
         <div class="uc-card">
             <div class="uc-card-head"><h2>Add a user to the calendar</h2></div>
@@ -23306,6 +23465,7 @@ class SFAF_Portal {
                 <?php endforeach; ?>
             <?php endif; ?>
         </div>
+        </details>
         </section>
 
         <?php
@@ -23593,7 +23753,11 @@ class SFAF_Portal {
                                 <p class="uc-muted uc-team-none">Nobody is in this team yet. Add somebody below.</p>
                             <?php else : ?>
                                 <ul class="uc-member-list">
-                                    <?php foreach ( $team_members as $m ) : ?>
+                                    <?php // The column's heading (3.146.0). Each box names itself, so this is for the eye only. ?>
+                                    <li class="uc-member-head" aria-hidden="true"><span class="uc-member-admin-head">Team admin</span></li>
+                                    <?php foreach ( $team_members as $m ) :
+                                        $box = 'uc-member-' . sanitize_html_class( $id ) . '-' . (int) $m->ID;
+                                        ?>
                                         <li class="uc-member-row">
                                             <?php
                                             /*
@@ -23605,17 +23769,27 @@ class SFAF_Portal {
                                              * still on screen to be read. Same pattern,
                                              * and the same reasoning, as the "anyone
                                              * else" address pills.
+                                             *
+                                             * THE BOX COMES FIRST AND THE ROW'S LABELS POINT AT
+                                             * IT (3.146.0), so the Team admin box between the
+                                             * name and the x is its own control and not inside
+                                             * another label. Team admins are emailed when an
+                                             * event this team has changes (SFAF_Team_Alerts).
                                              */
                                             ?>
-                                            <label class="uc-member-chip">
-                                                <input type="checkbox" name="team_users[]" value="<?php echo (int) $m->ID; ?>" checked />
+                                            <input type="checkbox" class="uc-member-in" id="<?php echo esc_attr( $box ); ?>" name="team_users[]" value="<?php echo (int) $m->ID; ?>" checked />
+                                            <label class="uc-member-chip" for="<?php echo esc_attr( $box ); ?>">
                                                 <span class="uc-member-body">
                                                     <span class="uc-member-name"><?php echo esc_html( $m->display_name ); ?></span>
                                                     <span class="uc-member-email uc-muted"><?php echo esc_html( $m->user_email ); ?></span>
                                                 </span>
-                                                <span class="uc-member-x" aria-hidden="true"><?php echo sfaf_icon( 'x', array( 'size' => '14px' ) ); ?></span>
                                                 <span class="uc-visually-hidden">In the team.</span>
                                             </label>
+                                            <label class="uc-member-admin">
+                                                <input type="checkbox" name="team_admins[]" value="<?php echo (int) $m->ID; ?>"<?php echo in_array( (int) $m->ID, $team['admins'], true ) ? ' checked' : ''; ?> />
+                                                <span class="uc-visually-hidden">Team admin: <?php echo esc_html( $m->display_name ); ?></span>
+                                            </label>
+                                            <label class="uc-member-x" for="<?php echo esc_attr( $box ); ?>" aria-hidden="true"><?php echo sfaf_icon( 'x', array( 'size' => '14px' ) ); ?></label>
                                             <input type="hidden" name="team_offered[]" value="<?php echo (int) $m->ID; ?>" />
                                         </li>
                                     <?php endforeach; ?>

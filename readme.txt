@@ -4,7 +4,7 @@ Tags: calendar, events, rsvp, nonprofit, embed
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 3.145.0
+Stable tag: 3.146.0
 License: GPLv2 or later
 
 The San Francisco AIDS Foundation event calendar: manage events, RSVPs, reminders, and recurring series in one place, display them on this site, and embed them on any other site with a small block of HTML.
@@ -530,6 +530,14 @@ it against this account from their own site indefinitely. The referrer
 restriction is what makes a key that is visible by design safe to have visible.
 
 == Changelog ==
+
+= 3.146.0 =
+
+**Deleted events, team admins, and Calendar users folded.** caladmin only, not an embed change: against 3.145.0, embed-identity-test.php finds no difference.
+
+* **A Deleted tab on Events**, after Archived and Removed at source. Every calendar user sees each deleted event's title, who deleted it and when. Only people who have the event (its team, or an admin) can open it or restore it. Restore brings it back as a draft. Deleted calendar events are kept for 60 days, then removed for good; everything else on the site keeps WordPress's own 30 days.
+* **Team admins.** On Users & Teams, each member of a team has a Team admin box beside the remove x. A team admin is emailed when an event the team has gets a new date or time, title or location, or is canceled, deleted or restored, saying who did it, what it was and what it is now, with a link. Nobody is emailed about their own change.
+* **Calendar users** on Users & Teams folds, and starts folded.
 
 = 3.145.0 =
 

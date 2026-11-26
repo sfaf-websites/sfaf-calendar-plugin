@@ -8013,6 +8013,62 @@ worth not saying.
 
 ---
 
+### Deleted events, and who may bring one back (3.146.0)
+
+Deleting an event is `wp_trash_post()`, from every path: the editor's Delete,
+a date taken off a schedule, a series deleted with its upcoming events.
+`SFAF_Deleted` (`includes/class-sfaf-deleted.php`) records who and when on
+`trashed_post` (`_uc_deleted_by`, `_uc_deleted_at`), so no path can forget. A
+scheduled job deletes as nobody, stored as 0 and shown as "Not recorded", like
+an event deleted before 3.146.0.
+
+- **The Deleted tab** on Events, after Archived and Removed at source, is its
+  own renderer (`render_deleted_events()`), never a flag on the events table.
+  Every calendar user sees every deleted event's title, who deleted it and
+  when. The title links, and Restore is drawn, only where the one gate,
+  `user_can_edit_event()`, says the person has the event. Rejected
+  submissions are trashed too and are not listed: they are Pending's.
+- **A deleted event opens read only** (`render_deleted_event()`): the editor is
+  not drawn, and `save_event` refuses a deleted event, so nothing is saved
+  onto the trash. **Restore** (`restore_event`, the gate) untrashes it as a
+  draft and lands on the editor.
+- **Sixty days for calendar events only.** WordPress's daily
+  `wp_scheduled_delete` empties the trash past `EMPTY_TRASH_DAYS` (30 unless
+  the site says otherwise). While it runs, `SFAF_Deleted::hold()` refuses it a
+  `uc_event` trashed under 60 days ago, on `pre_delete_post`, and nothing else;
+  `purge()` runs after it and deletes the calendar events past 60, which also
+  covers a site whose own period is longer. Any deletion outside that job is
+  never held.
+
+### Team admins (3.146.0)
+
+A team's admins are members ticked "Team admin" on Users & Teams, stored as
+`admins` beside `users` in `sfaf_teams`, read through `SFAF_Teams::admins()`.
+**An admin is always a member**: `all()` intersects them, and every path that
+takes somebody out of a team (`save()`, `set_for_user()`, `forget_user()`)
+drops them as its admin too, so putting a person back does not quietly make
+them an admin again. `save()` takes the admins under the `$offered` guarantee,
+like the members: a stored admin the form did not show is kept.
+
+Being a team admin grants nothing. It decides only who is emailed by
+`SFAF_Team_Alerts` (`includes/class-sfaf-team-alerts.php`) when an event the
+team has under Team and access, its own or its series', **gets a new date or
+time, title or location, or is canceled, deleted or restored**:
+
+- **Read before the first write, whichever screen writes.** The first write to
+  an event in a request (`pre_post_update`, the pre-write filters on its `_uc`
+  meta, `wp_trash_post`, `untrash_post`) takes a snapshot; shutdown compares,
+  once, after everything the request wrote. The facts are `movable_facts()`'s,
+  as a person reads them, so a time stored differently that prints the same is
+  not a change.
+- **Who and before and after**, "Time changed from 6 pm to 7 pm by Maria.",
+  and a link to the event; one email per person, a group edit across dates
+  listing them all.
+- **Never about their own change; only changes somebody signed in made**: a
+  scheduled job or an import sends nothing, there being nobody to name. A new
+  event sends nothing. Only to a team admin the gate admits, so every link
+  opens.
+
 ## 6. Built but never exercised
 
 Be honest about this in any hand-off. Almost everything in this plugin has been
