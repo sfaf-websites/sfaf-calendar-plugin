@@ -105,7 +105,6 @@
                             aria-current="page">
                             <span class="uc-nav-icon"><svg class="sfaf-icon sfaf-icon-clock" width="20px" height="20px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>
                             <span class="uc-nav-label">Pending</span>
-                                                            <span class="uc-nav-badge">1<span class="uc-visually-hidden"> waiting for review</span></span>
                                                     </a>
                                                                     <a href="https://resources.sfaf.org/caladmin/users"
                            class="uc-nav-item"
@@ -171,11 +170,11 @@
                 <div class="uc-view-tabs" role="navigation" aria-label="Which pending events to show">
                             <a class="uc-view-tab uc-view-tab-active"
                    href="https://resources.sfaf.org/caladmin/pending?orderby=received&amp;order=desc" aria-current="page">
-                    Everything                    <span class="uc-tab-count">1</span>
+                    Everything                    <span class="uc-tab-count">0</span>
                 </a>
                             <a class="uc-view-tab"
                    href="https://resources.sfaf.org/caladmin/pending?kind=import&amp;orderby=received&amp;order=desc">
-                    Imported                    <span class="uc-tab-count">1</span>
+                    Imported                    <span class="uc-tab-count">0</span>
                 </a>
                             <a class="uc-view-tab"
                    href="https://resources.sfaf.org/caladmin/pending?kind=staff&amp;orderby=received&amp;order=desc">
@@ -195,7 +194,7 @@
                 <div class="uc-card">
             <div class="uc-card-head">
                 <h2>Waiting for a decision</h2>
-                <span class="uc-count-badge">1</span>            </div>
+                            </div>
                     <div class="uc-queue-sort">
             <span class="uc-queue-sort-label">Sort by</span>
                             <a class="uc-queue-sort-link uc-queue-sort-active"
@@ -209,307 +208,7 @@
                     <span class="screen-reader-text">, not sorted by this. Activate to sort.</span>
                 </a>
                     </div>
-                            <form method="post" action="https://resources.sfaf.org/caladmin/pending"
-              class="uc-pending-bulk" id="uc-pending-bulk" data-uc-tick-picker>
-            <input type="hidden" name="uc_action" value="pending_bulk" />
-            <input type="hidden" name="uc_pending_bulk_present" value="1" />
-            <input type="hidden" name="uc_nonce" value="nonce" />
-            <label class="uc-check uc-tick-all" hidden data-uc-tick-all-row>
-                <input type="checkbox" data-uc-tick-all />
-                Select every event in this list
-            </label>
-
-            <div class="uc-pending-panel" data-uc-pending-panel>
-                <label class="uc-field uc-pending-panel-col">
-                    <span class="uc-field-label">Series</span>
-                    <select name="bulk_series">
-                        <option value="">Leave as it is</option>
-                                                    <option value="11">Alpha</option>
-                                                    <option value="12">Beta</option>
-                                            </select>
-                </label>
-
-                <div class="uc-field uc-pending-panel-col" role="group" aria-labelledby="uc-pending-panel-cats">
-                    <span class="uc-field-label" id="uc-pending-panel-cats">Categories</span>
-                    <div class="uc-pending-panel-list">
-                                                    <label class="uc-check">
-                                <input type="checkbox" name="bulk_categories[]" value="11" />
-                                Alpha                            </label>
-                                                    <label class="uc-check">
-                                <input type="checkbox" name="bulk_categories[]" value="12" />
-                                Beta                            </label>
-                                            </div>
-                </div>
-
-                <div class="uc-field uc-pending-panel-col" role="group" aria-labelledby="uc-pending-panel-orgs">
-                    <span class="uc-field-label" id="uc-pending-panel-orgs">Organizers</span>
-                    <div class="uc-pending-panel-list">
-                                                    <label class="uc-check">
-                                <input type="checkbox" name="bulk_organizers[]" value="11" />
-                                Alpha                            </label>
-                                                    <label class="uc-check">
-                                <input type="checkbox" name="bulk_organizers[]" value="12" />
-                                Beta                            </label>
-                                            </div>
-                </div>
-            </div>
-
-            <div class="uc-bulk-cat-go">
-                <button type="submit" class="uc-btn uc-btn-sm" name="uc_do" value="apply"
-                        data-uc-tick-submit data-uc-tick-word="events" data-uc-tick-word-one="event"
-                        data-uc-confirm="Apply these to the ticked events? Ticked categories and organizers replace what each event has."
-                        data-uc-tick-confirm="Apply these to {n} {noun}? Ticked categories and organizers replace what each event has.">
-                    Apply to <span data-uc-tick-count>0</span> <span data-uc-tick-noun>events</span>
-                </button>
-                <span class="uc-hint">A blank control is left as it is. A series with defaults also fills the category and organizer on any event that has none.</span>
-            </div>
-
-            <div class="uc-pending-bulk-row">
-                <div class="uc-bulk-cat-go">
-                    <button type="submit" class="uc-btn uc-btn-sm uc-btn-primary" name="uc_do" value="publish"
-                            data-uc-tick-submit data-uc-tick-eligible
-                            data-uc-tick-word="events" data-uc-tick-word-one="event"
-                            data-uc-confirm="Publish the ticked events? They go on the public calendar straight away, and nobody who sent one is told."
-                            data-uc-tick-confirm="Publish {n} {noun}? They go on the public calendar straight away, and nobody who sent one is told.">
-                        Publish <span data-uc-tick-count>0</span> <span data-uc-tick-noun>events</span>
-                    </button>
-                    <button type="submit" class="uc-btn uc-btn-sm" name="uc_do" value="dismiss"
-                            data-uc-tick-submit data-uc-tick-word="events" data-uc-tick-word-one="event"
-                            data-uc-confirm="Dismiss the ticked imports? A fetch never offers a dismissed import again."
-                            data-uc-tick-confirm="Dismiss {n} {noun}? A fetch never offers a dismissed import again.">
-                        Dismiss <span data-uc-tick-count>0</span> <span data-uc-tick-noun>events</span>
-                    </button>
-                    <span class="uc-hint">Dismiss takes imports only. Reject a submission from its own row. Submissions with a picture are approved one at a time, from their own row.</span>
-                </div>
-            </div>
-        </form>
-                                    <ul class="uc-queue-list">
-                                                    <li class="uc-queue-item"
-            data-uc-id="503" data-uc-kind="import">
-            <div class="uc-queue-row">
-                                <span class="uc-queue-tick">
-                    <input type="checkbox" name="pending_ids[]" value="503"
-                           form="uc-pending-bulk" data-uc-tick-one
-                           data-uc-tick-block="needs a start time, an end time, an organizer, a category, a description, and a location"                           aria-label="Select Imported walk" />
-                </span>
-                                
-                <div class="uc-queue-id">
-                    <h3 class="uc-queue-title">
-                        <a href="https://resources.sfaf.org/caladmin/events/edit/503">Imported walk</a>
-                                                    <span class="uc-source-badge uc-badge-import">Imported</span>
-                                                                    </h3>
-
-                                                                                                        <p class="uc-queue-hold" data-uc-hold>Not ready to publish: needs a start time, an end time, an organizer, a category, a description, and a location.</p>
-                                        <p class="uc-queue-meta">
-                        <span>Nov 26, 2026</span>
-                                                                            <span class="uc-closed-flag" data-uc-closed-flag>Closed: Thanksgiving</span>
-                                                                                                                        <span class="uc-muted">Received Dec 31, 1969</span>
-                    </p>
-
-                                                            
-                                    </div>
-
-                <div class="uc-queue-actions">
-                    <div class="uc-actions">
-                                                    <form method="post" action="https://resources.sfaf.org/caladmin/pending">
-                                <input type="hidden" name="uc_action" value="import_publish" />
-                                <input type="hidden" name="event_id" value="503" />
-                                <input type="hidden" name="uc_nonce" value="nonce" />                                <button class="uc-link-ok" type="submit">Publish</button>
-                            </form>
-                            <form method="post" action="https://resources.sfaf.org/caladmin/pending">
-                                <input type="hidden" name="uc_action" value="import_dismiss" />
-                                <input type="hidden" name="event_id" value="503" />
-                                <input type="hidden" name="uc_nonce" value="nonce" />                                <button class="uc-action-link" type="submit">Dismiss</button>
-                            </form>
-                                            </div>
-                                    </div>
-            </div>
-
-                                            <details class="uc-queue-panel">
-                    <summary>
-                        <span class="uc-disclosure-chevron" aria-hidden="true"><svg class="sfaf-icon sfaf-icon-chevron" width="15px" height="15px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></span>
-                        Set the fields this platform does not supply                    </summary>
-                    <form method="post" action="https://resources.sfaf.org/caladmin/pending" class="uc-form uc-queue-form">
-                        <input type="hidden" name="uc_action" value="save_manager_fields" />
-                        <input type="hidden" name="event_id" value="503" />
-                        <input type="hidden" name="uc_nonce" value="nonce" />                                <div class="uc-manager-panel" data-uc-manager-panel>
-                                            <p class="uc-help">
-                    These are the fields
-                    a person sets.
-                    They are the same controls as the event editor, on the same event: whatever is set here is set there.
-                                    </p>
-            
-                                            <div class="uc-field uc-image-field"
-                      data-uc-media-folder="calendar" data-uc-media-flag="uc_calendar_media" data-uc-media-series="0" data-uc-media-upload="1" data-uc-media-folder-empty="1"                     >
-                    <span class="uc-field-label">Featured Image
-                                            </span>
-                                                            <div class="uc-image-block" data-uc-image-block
-             data-uc-series-pictures="{}"
-             data-uc-image-start="none"
-             data-uc-image-start-name="">
-            <div class="uc-image-preview uc-image-preview-empty" id="uc-image-preview-e503"
-                 data-uc-image-preview>
-                <img src="" alt="" data-uc-image-preview-img hidden />
-                <span class="uc-image-pill" data-uc-img-source-tag
-                      data-uc-img-source-own="Event-specific"
-                      data-uc-img-source-series="From series"
-                      data-uc-img-source-none="Placeholder">Placeholder</span>
-                                    <button type="button" class="uc-image-remove" data-uc-image-remove hidden>Remove</button>
-                            </div>
-                                            <input type="hidden" name="reset_series_image" value="1" data-uc-image-reset disabled />
-            
-        
-                    <details class="uc-picker uc-image-picker" data-uc-image-picker data-uc-image-groups
-                 data-uc-image-series-fixed="0">
-            <summary class="uc-picker-toggle">
-                <span class="uc-picker-label">Choose a picture</span>
-                        <span class="uc-picker-count uc-image-current" data-uc-image-current>
-                            <span class="uc-image-current-name">No picture chosen</span>
-                    </span>
-                        <span class="uc-disclosure-chevron" aria-hidden="true"><svg class="sfaf-icon sfaf-icon-chevron" width="16px" height="16px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></span>
-            </summary>
-
-            <div class="uc-picker-panel" data-uc-filter-scope>
-                <div class="uc-image-tools">
-                    <label class="uc-picker-filter uc-image-search">
-                        <span class="uc-visually-hidden">Search pictures by name</span>
-                                                <input type="search" placeholder="Search by name&hellip;"
-                               data-uc-filter data-uc-image-search autocomplete="off" />
-                    </label>
-                    <label class="uc-check uc-image-active-only">
-                        <input type="checkbox" data-uc-image-active-only />
-                        Show active images only
-                    </label>
-                </div>
-
-                <div class="uc-picker-options uc-image-options" data-uc-filter-list>
-                                        <label class="uc-check uc-picker-option uc-image-option" data-uc-filter-text="no picture the series picture"
-                           data-uc-image-default>
-                        <input type="radio" name="featured_image_id" value="0"  checked="checked"                               data-uc-image-option data-uc-image-name="No picture" />
-                                                    <span class="uc-image-option-thumb uc-image-option-blank" aria-hidden="true"></span>
-                            <span class="uc-image-option-text">
-                                <span class="uc-image-option-name">No picture</span>
-                            </span>
-                                            </label>
-
-                                        <p class="uc-image-group-head" data-uc-image-group-head="series">Series pictures</p>
-                                                                                <p class="uc-muted uc-image-group-none" data-uc-image-choose>Choose a series to see its pictures.</p>
-                    <p class="uc-muted uc-image-group-none" data-uc-image-none hidden>No pictures for this series yet.</p>
-
-                    <p class="uc-image-group-head" data-uc-image-group-head="other">Other images</p>
-                                                                <p class="uc-muted uc-image-group-none">No other images yet.</p>
-                                                        </div>
-                <p class="uc-muted uc-picker-empty" data-uc-filter-empty hidden>No pictures match that.</p>
-            </div>
-        </details>
-                    <p class="uc-hint uc-image-outside" data-uc-image-outside hidden>Not in this series. It stays chosen until you pick another.</p>
-        </div>
-                        <label class="uc-field uc-image-url-field">
-            <span class="uc-field-label">Or an image URL                <button type="button" class="uc-help-btn" data-uc-help-toggle aria-expanded="false" aria-controls="uc-help-imgurl-e503" aria-label="More about the image URL">?</button><span class="uc-help-body" id="uc-help-imgurl-e503" data-uc-help-body>Used only when no picture is chosen above.</span>            </span>
-            <input type="url" name="image_url"
-                   id="uc-image-url-e503"
-                   data-uc-image-url value=""
-                   placeholder="https://…/image.jpg" />
-        </label>
-                                <p class="uc-hint uc-hint-spec"><strong>Pictures must be 1200 by 675 pixels and under 500KB.</strong></p>
-                                </div>
-                                <div class="uc-field">
-                    <span class="uc-field-label">Description </span>
-                    <textarea name="description" id="uc-description"></textarea>                <details class="uc-desc-images" data-uc-desc-images
-                 data-uc-ajax="https://resources.sfaf.org/wp-admin/admin-ajax.php"
-                 data-uc-action="sfaf_desc_image"
-                 data-uc-field="uc_desc_image"
-                 data-uc-ajax-nonce="nonce"
-                 data-uc-editor="uc-description">
-                                    <summary class="uc-outline-btn uc-desc-images-open">Insert image</summary>
-            <div class="uc-desc-images-panel">
-                                <label class="uc-field uc-field-upload">
-                    <span class="uc-field-label">Upload a picture</span>
-                    <input type="file" data-uc-desc-upload
-                           accept="image/jpeg,image/png,image/gif,image/webp" />
-                    <span class="uc-hint">JPEG, PNG, GIF or WebP, up to 10MB.</span>
-                </label>
-                <p class="uc-desc-images-status uc-notice" data-uc-desc-status role="status" hidden></p>
-
-                            </div>
-        </details>
-                        </div>
-                                                <div class="uc-field uc-cat-field"                     data-uc-chips>
-                    <span class="uc-field-label">Categories                         <button type="button" class="uc-help-btn" data-uc-help-toggle aria-expanded="false" aria-controls="uc-help-cats-e503" aria-label="More about categories">?</button><span class="uc-help-body" id="uc-help-cats-e503" data-uc-help-body>The first chip supplies the card color and the placeholder picture.</span>                    </span>
-                    <input type="hidden" name="uc_category_present" value="1" />
-
-                                        <div class="uc-chips" data-uc-chips-list hidden></div>
-                    <p class="uc-chips-empty" data-uc-chips-empty hidden>No categories chosen yet.</p>
-
-                    <div class="uc-chips-add" data-uc-chips-add hidden>
-                        <button type="button" class="uc-btn uc-btn-sm" data-uc-chips-toggle
-                                aria-expanded="false"><span>+ Add category</span>
-                            <span class="uc-disclosure-chevron" aria-hidden="true"><svg class="sfaf-icon sfaf-icon-chevron" width="14px" height="14px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></span></button>
-                    </div>
-
-                    <div class="uc-check-grid uc-cat-grid" data-uc-chips-source>
-                                                    <label class="uc-check" data-uc-chip-label="Alpha">
-                                <input type="checkbox" name="category[]" value="11"
-                                       data-uc-chip-color="#16BECF"
-                                        />
-                                Alpha                            </label>
-                                                    <label class="uc-check" data-uc-chip-label="Beta">
-                                <input type="checkbox" name="category[]" value="12"
-                                       data-uc-chip-color="#16BECF"
-                                        />
-                                Beta                            </label>
-                                            </div>
-
-                                    </div>
-                                                <div class="uc-field uc-cat-field uc-org-field"                     data-uc-chips>
-                    <span class="uc-field-label">Organizers </span>
-
-                                        <input type="hidden" name="uc_organizer_present" value="1" />
-
-                    <div class="uc-chips" data-uc-chips-list hidden></div>
-                    <p class="uc-chips-empty" data-uc-chips-empty hidden>No organizers chosen yet.</p>
-
-                    <div class="uc-chips-add" data-uc-chips-add hidden>
-                        <button type="button" class="uc-btn uc-btn-sm" data-uc-chips-toggle
-                                aria-expanded="false"><span>+ Add organizer</span>
-                            <span class="uc-disclosure-chevron" aria-hidden="true"><svg class="sfaf-icon sfaf-icon-chevron" width="14px" height="14px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></span></button>
-                    </div>
-
-                    <div class="uc-check-grid uc-cat-grid" data-uc-chips-source>
-                                                    <label class="uc-check" data-uc-chip-label="Alpha">
-                                <input type="checkbox" name="organizer[]" value="11"
-                                        />
-                                Alpha                            </label>
-                                                    <label class="uc-check" data-uc-chip-label="Beta">
-                                <input type="checkbox" name="organizer[]" value="12"
-                                        />
-                                Beta                            </label>
-                                            </div>
-
-                                                        </div>
-
-                                                <div class="uc-field uc-private-field" data-uc-private>
-                            <span class="uc-field-label">Who can find this event <button type="button" class="uc-help-btn" data-uc-help-toggle aria-expanded="false" aria-controls="uc-help-private-503" aria-label="More about private events">?</button><span class="uc-help-body" id="uc-help-private-503" data-uc-help-body>The link is the whole of the protection: anybody who has it can open the event and can pass it on. There is no list of who has looked and no way to take the link back except making a new one.</span></span>
-                                    <input type="hidden" name="uc_private" value="0" />
-            <label class="uc-check">
-                <input type="checkbox" name="uc_private" value="1"  />
-                Make this event private
-            </label>
-                            <p class="uc-hint">
-                    The event will not appear anywhere on the site. Only people you send the link to can
-                    find it. Turning this on gives the event a new link, so any link you have already
-                    shared will stop working.
-                </p>
-                                                        </div>
-                        </div>
-                                <div class="uc-form-actions">
-                            <button type="submit" class="uc-btn uc-btn-primary">Save these fields</button>
-                            <a class="uc-action-link" href="https://resources.sfaf.org/caladmin/events/edit/503">Open the full editor</a>
-                        </div>
-                    </form>
-                </details>
-                    </li>
-                                            </ul>
+                                                <p class="uc-empty">Nothing is waiting for a decision.</p>
                     </div>
                                 </main>
             </div>
