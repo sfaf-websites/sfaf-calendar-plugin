@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex,nofollow" />
     <title>Users - SFAF Calendar</title>
-    <link rel="icon" type="image/svg+xml" href="../public/images/favicon-caladmin.svg?ver=3.145.0" />
-<link rel="icon" type="image/png" sizes="32x32" href="../public/images/favicon-caladmin.png?ver=3.145.0" />
-<link rel="apple-touch-icon" href="../public/images/favicon-caladmin-180.png?ver=3.145.0" />
+    <link rel="icon" type="image/svg+xml" href="../public/images/favicon-caladmin.svg?ver=3.146.0" />
+<link rel="icon" type="image/png" sizes="32x32" href="../public/images/favicon-caladmin.png?ver=3.146.0" />
+<link rel="apple-touch-icon" href="../public/images/favicon-caladmin-180.png?ver=3.146.0" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;display=swap" />
-    <link rel="stylesheet" href="../public/css/portal.css?ver=3.145.0" />
+    <link rel="stylesheet" href="../public/css/portal.css?ver=3.146.0" />
     <style>:root{--uc-primary:#FFD900;--uc-accent:#16BECF;}</style>
         <script>
     (function (d) {
@@ -146,11 +146,15 @@
                 <main class="uc-portal-content">
                 <div class="uc-page-head"><h1>Users &amp; Permissions</h1></div>
 
-                <section class="uc-section" id="uc-users">
-            <div class="uc-section-head">
-                <h2>Calendar users</h2>
-                <p class="uc-section-sub">Who can sign in to the calendar, what they may do, and whether their events need approving.</p>
-            </div>
+                        <section class="uc-section" id="uc-users">
+        <details class="uc-section-fold" data-uc-disclosure data-uc-users-fold>
+            <summary class="uc-section-head uc-section-fold-head" aria-expanded="false">
+                <span class="uc-disclosure-chevron" aria-hidden="true"><svg class="sfaf-icon sfaf-icon-chevron" width="18px" height="18px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></span>
+                <span class="uc-section-fold-title">
+                    <h2>Calendar users</h2>
+                    <p class="uc-section-sub">Who can sign in to the calendar, what they may do, and whether their events need approving.</p>
+                </span>
+            </summary>
 
         <div class="uc-card">
             <div class="uc-card-head"><h2>Add a user to the calendar</h2></div>
@@ -389,6 +393,7 @@
                             <input type="hidden" name="user_id" value="3" />
                             <input type="hidden" name="uc_nonce" value="nonce" />                        </form>
                                                         </div>
+        </details>
         </section>
 
                 <section class="uc-section" id="uc-teams">
@@ -424,28 +429,37 @@
                             <input type="hidden" name="uc_nonce" value="nonce" />
                             <h4 class="uc-picker-heading">In this team</h4>
                                                             <ul class="uc-member-list">
+                                                                        <li class="uc-member-head" aria-hidden="true"><span class="uc-member-admin-head">Team admin</span></li>
                                                                             <li class="uc-member-row">
-                                                                                        <label class="uc-member-chip">
-                                                <input type="checkbox" name="team_users[]" value="2" checked />
+                                                                                        <input type="checkbox" class="uc-member-in" id="uc-member-prog-2" name="team_users[]" value="2" checked />
+                                            <label class="uc-member-chip" for="uc-member-prog-2">
                                                 <span class="uc-member-body">
                                                     <span class="uc-member-name">Zoe Adams</span>
                                                     <span class="uc-member-email uc-muted">zoe.adams@sfaf.org</span>
                                                 </span>
-                                                <span class="uc-member-x" aria-hidden="true"><svg class="sfaf-icon sfaf-icon-x" width="14px" height="14px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 5.5 18.5 18.5M18.5 5.5 5.5 18.5"/></svg></span>
                                                 <span class="uc-visually-hidden">In the team.</span>
                                             </label>
+                                            <label class="uc-member-admin">
+                                                <input type="checkbox" name="team_admins[]" value="2" />
+                                                <span class="uc-visually-hidden">Team admin: Zoe Adams</span>
+                                            </label>
+                                            <label class="uc-member-x" for="uc-member-prog-2" aria-hidden="true"><svg class="sfaf-icon sfaf-icon-x" width="14px" height="14px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 5.5 18.5 18.5M18.5 5.5 5.5 18.5"/></svg></label>
                                             <input type="hidden" name="team_offered[]" value="2" />
                                         </li>
                                                                             <li class="uc-member-row">
-                                                                                        <label class="uc-member-chip">
-                                                <input type="checkbox" name="team_users[]" value="3" checked />
+                                                                                        <input type="checkbox" class="uc-member-in" id="uc-member-prog-3" name="team_users[]" value="3" checked />
+                                            <label class="uc-member-chip" for="uc-member-prog-3">
                                                 <span class="uc-member-body">
                                                     <span class="uc-member-name">Ben Young</span>
                                                     <span class="uc-member-email uc-muted">ben.young@sfaf.org</span>
                                                 </span>
-                                                <span class="uc-member-x" aria-hidden="true"><svg class="sfaf-icon sfaf-icon-x" width="14px" height="14px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 5.5 18.5 18.5M18.5 5.5 5.5 18.5"/></svg></span>
                                                 <span class="uc-visually-hidden">In the team.</span>
                                             </label>
+                                            <label class="uc-member-admin">
+                                                <input type="checkbox" name="team_admins[]" value="3" />
+                                                <span class="uc-visually-hidden">Team admin: Ben Young</span>
+                                            </label>
+                                            <label class="uc-member-x" for="uc-member-prog-3" aria-hidden="true"><svg class="sfaf-icon sfaf-icon-x" width="14px" height="14px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 5.5 18.5 18.5M18.5 5.5 5.5 18.5"/></svg></label>
                                             <input type="hidden" name="team_offered[]" value="3" />
                                         </li>
                                                                     </ul>
@@ -501,9 +515,9 @@
             </div>
         </div>
         <script type="application/json" id="uc-session-config">{"ajax":"https:\/\/resources.sfaf.org\/wp-admin\/admin-ajax.php","action":"sfaf_caladmin_session","signin":"https:\/\/resources.sfaf.org\/caladmin","screen":"dashboard","signedIn":true}</script>
-<script src="../public/js/caladmin-session.js?ver=3.145.0"></script>
-<script type="application/json" id="uc-rich-settings">{"tinymce":{"toolbar1":"formatselect,bold,italic,bullist,numlist,link,unlink,undo,redo","toolbar2":"","toolbar3":"","block_formats":"Paragraph=p;Heading=h3","menubar":false,"statusbar":true,"elementpath":false,"resize":true,"min_height":220,"content_css":"..\/public\/css\/editor-content.css?ver=3.145.0"},"quicktags":false,"mediaButtons":false}</script><script src="../public/js/sfaf-email.js?ver=3.145.0"></script>
-<script src="../public/js/portal.js?ver=3.145.0"></script>
+<script src="../public/js/caladmin-session.js?ver=3.146.0"></script>
+<script type="application/json" id="uc-rich-settings">{"tinymce":{"toolbar1":"formatselect,bold,italic,bullist,numlist,link,unlink,undo,redo","toolbar2":"","toolbar3":"","block_formats":"Paragraph=p;Heading=h3","menubar":false,"statusbar":true,"elementpath":false,"resize":true,"min_height":220,"content_css":"..\/public\/css\/editor-content.css?ver=3.146.0"},"quicktags":false,"mediaButtons":false}</script><script src="../public/js/sfaf-email.js?ver=3.146.0"></script>
+<script src="../public/js/portal.js?ver=3.146.0"></script>
 <script>window.RV_PAGE="users-desktop";(function () {
 var P = window.RV_PAGE, out = { page: P, errors: [] };
 window.addEventListener('error', function (e) { out.errors.push(String(e.message)); });
@@ -553,6 +567,9 @@ window.addEventListener('load', function () { setTimeout(function () {
     }, 400);
     return;
   }
+  /* Calendar users starts folded and shut from 3.146.0, so it is opened
+     first, as a person would, before anything in it is measured or read. */
+  var usersFold = q('[data-uc-users-fold]'); if (usersFold) { usersFold.open = true; }
   out.small = phone ? small(main) : [];
   out.past = past(main);
   /* B: the Users table. */
