@@ -7,7 +7,7 @@
  *     php .claude/release-31138-pages-live.php --run --shots     and save a picture of each
  *
  * The real calendar.css. The sidebar is SFAF_Shortcodes::render_sidebar()'s
- * own markup for December, through wp-kit.php, inside the combined view's
+ * own markup for next month, through wp-kit.php, inside the combined view's
  * panels as the renderer nests them. At 1280px (side by side), 700px (stacked)
  * and 390px:
  *
@@ -30,9 +30,13 @@ $root  = dirname( __DIR__ );
 $fails = array();
 function rl( $ok, $why ) { global $fails; if ( ! $ok ) { $fails[] = $why; } }
 
-$side = ( new SFAF_Shortcodes() )->render_sidebar( array(), 10, null, '2026-12' );
+/* Next month, which always has a month on each side to offer: a month before
+ * the current one is never offered, so the fixed '2026-12' lost its November
+ * button on 2026-12-01. */
+$rl_next = new DateTimeImmutable( 'first day of next month' );
+$side = ( new SFAF_Shortcodes() )->render_sidebar( array(), 10, null, $rl_next->format( 'Y-m' ) );
 $combined = '<div class="uc-calendar uc-view-combined" data-view="combined"><div class="uc-view-panels uc-view-panels-combined">'
-    . '<div class="uc-combined-head"><div class="uc-month-head"><div class="uc-month-heading"><h3 class="uc-month-label">December 2026</h3></div></div></div>'
+    . '<div class="uc-combined-head"><div class="uc-month-head"><div class="uc-month-heading"><h3 class="uc-month-label">' . $rl_next->format( 'F Y' ) . '</h3></div></div></div>'
     . '<div class="uc-view-panel uc-panel-calendar"><div class="uc-month"><div class="uc-month-wrap"><table class="uc-month-grid"><tbody><tr><td class="uc-day">1</td><td class="uc-day">2</td><td class="uc-day">3</td><td class="uc-day">4</td><td class="uc-day">5</td><td class="uc-day">6</td><td class="uc-day">7</td></tr></tbody></table></div></div></div>'
     . '<div class="uc-view-panel uc-panel-sidebar">' . $side . '</div></div></div>';
 
@@ -100,7 +104,7 @@ if ( ! in_array( '--run', array_slice( $argv, 1 ), true ) ) { echo "wrote the pa
 $chrome = getenv( 'SFAF_CHROME' ) ?: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 if ( ! file_exists( $chrome ) ) { echo "Chrome not found at $chrome\n"; exit( 1 ); }
 
-rl( 2 === substr_count( $side, 'uc-actionbtn-secondary' ), 'the sidebar did not render two month buttons for December: ' . substr( $side, 0, 300 ) );
+rl( 2 === substr_count( $side, 'uc-actionbtn-secondary' ), 'the sidebar did not render two month buttons for ' . $rl_next->format( 'F Y' ) . ': ' . substr( $side, 0, 300 ) );
 foreach ( array( 'desktop' => 1280, 'stacked' => 700, 'phone' => 390 ) as $wn => $w ) {
     // A frame of that width: headless Chrome's window will not go under ~500px.
     $frame = __DIR__ . '/release-31138-pages-live-' . $wn . '-frame.html';

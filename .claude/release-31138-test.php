@@ -113,8 +113,12 @@ rt( '6: nothing about deliverability or spam under Sender', (bool) preg_match( '
 
 /* ======================================================================== 7 */
 $sc   = new SFAF_Shortcodes();
-$tabs = kit_call( 'SFAF_Shortcodes', 'render_month_tabs', $sc, array( '2026-12', array() ) );
-rt( '7: Nov and Jan are both offered', 2 === substr_count( (string) $tabs, '<button type="button"' ), true );
+/* Next month, which always has a month on each side to offer: a month before
+ * the current one is never offered, so the fixed '2026-12' lost its November
+ * button on 2026-12-01. */
+$rt_month = ( new DateTimeImmutable( 'first day of next month' ) )->format( 'Y-m' );
+$tabs = kit_call( 'SFAF_Shortcodes', 'render_month_tabs', $sc, array( $rt_month, array() ) );
+rt( '7: the months either side are both offered', 2 === substr_count( (string) $tabs, '<button type="button"' ), true );
 rt( '7: each is the public secondary button', 2 === preg_match_all( '#class="uc-month-tab uc-month-tab-(?:prev|next) uc-actionbtn uc-actionbtn-secondary"#', (string) $tabs ), true );
 rt( '7: the combined sidebar draws no card of its own', (bool) preg_match( '#\.uc-calendar \.uc-view-panels-combined \.uc-sidebar \{[^}]*border: 0; padding: 0; background: none;[^}]*box-shadow: none; border-radius: 0;\s*\}#', $css ), true );
 rt( '7: the month buttons lay out over the button\'s own inline-flex', (bool) preg_match( '#\.uc-sidebar \.uc-month-tab \{\s*flex: 1 1 0; min-width: 0;\s*display: flex;#', $css ), true );

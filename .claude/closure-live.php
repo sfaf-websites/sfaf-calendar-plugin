@@ -41,6 +41,17 @@
 
 require __DIR__ . '/wp-kit.php';
 
+/* THE DATES MOVE WITH THE CLOCK (2026-12-02). Written for November and December
+ * 2026, the check went blind once those days passed: the editor does not warn
+ * about a past day. Every date below is moved forward by whole 52-week steps,
+ * the fewest that put the earliest (the weekly repeat's Nov 19) on or after
+ * today, so each keeps its weekday and its month. cl_d() is the moved date,
+ * cl_ap() the same day as the warning prints it. */
+$CL_SHIFT = 0;
+while ( ( new DateTimeImmutable( '2026-11-19', new DateTimeZone( 'UTC' ) ) )->modify( '+' . $CL_SHIFT . ' days' )->format( 'Y-m-d' ) < date( 'Y-m-d' ) ) { $CL_SHIFT += 364; }
+function cl_d( $ymd ) { return ( new DateTimeImmutable( $ymd, new DateTimeZone( 'UTC' ) ) )->modify( '+' . $GLOBALS['CL_SHIFT'] . ' days' )->format( 'Y-m-d' ); }
+function cl_ap( $ymd ) { return ( new DateTimeImmutable( cl_d( $ymd ), new DateTimeZone( 'UTC' ) ) )->format( 'M j, Y' ); }
+
 $fails = array();
 function cl_check( $ok, $why ) { global $fails; if ( ! $ok ) { $fails[] = $why; } }
 function cl_capture( $fn ) {
@@ -69,17 +80,17 @@ function cl_query( $a ) {
 }
 $GLOBALS['kit_query'] = 'cl_query';
 
-$thanks = SFAF_Closures::save( '', 'Thanksgiving', '2026-11-26', '2026-11-27', '', array(
+$thanks = SFAF_Closures::save( '', 'Thanksgiving', cl_d( '2026-11-26' ), cl_d( '2026-11-27' ), '', array(
     array( 'venue' => 11, 'from' => '10:00', 'to' => '14:00' ),
     array( 'venue' => 12, 'from' => '09:30', 'to' => '17:00' ),
 ) );
-SFAF_Closures::save( '', 'Winter break', '2026-12-24', '2026-12-25' );
+SFAF_Closures::save( '', 'Winter break', cl_d( '2026-12-24' ), cl_d( '2026-12-25' ) );
 $en    = "\xE2\x80\x93";
 $LINES = array( 'Alpha open 10 am' . $en . '2 pm', 'Beta open 9:30 am' . $en . '5 pm' );
 
 /* The series' last event has an address of its own, for the prefill. */
 $last = kit_write_post( array( 'post_type' => 'uc_event', 'post_status' => 'publish', 'post_title' => 'Coffee social' ) );
-foreach ( array( '_uc_event_date' => '2026-10-01', '_uc_start_time' => '10:00', '_uc_end_time' => '11:30',
+foreach ( array( '_uc_event_date' => cl_d( '2026-10-01' ), '_uc_start_time' => '10:00', '_uc_end_time' => '11:30',
     '_uc_location' => '470 Castro St, San Francisco, CA 94114', '_uc_location_name' => 'Strut',
     '_uc_location_street' => '470 Castro St', '_uc_location_city' => 'San Francisco', '_uc_location_state' => 'CA', '_uc_location_zip' => '94114' ) as $k => $v ) {
     update_post_meta( $last, $k, $v );
@@ -89,11 +100,11 @@ update_term_meta( 11, SFAF_Series::META_DONATE, 'https://donate.sfaf.org/campaig
 
 /* A live event on a closed day, and an import waiting on one. */
 $live = kit_write_post( array( 'post_type' => 'uc_event', 'post_status' => 'publish', 'post_title' => 'Holiday walk', 'post_content' => '<p>Words.</p>' ) );
-foreach ( array( '_uc_event_date' => '2026-11-26', '_uc_start_time' => '10:00', '_uc_end_time' => '11:00', '_uc_location' => '1 Main St' ) as $k => $v ) { update_post_meta( $live, $k, $v ); }
+foreach ( array( '_uc_event_date' => cl_d( '2026-11-26' ), '_uc_start_time' => '10:00', '_uc_end_time' => '11:00', '_uc_location' => '1 Main St' ) as $k => $v ) { update_post_meta( $live, $k, $v ); }
 wp_set_object_terms( $live, array( 12 ), 'uc_event_category' );
 wp_set_object_terms( $live, array( 11 ), 'uc_organizer' );
 $imp = kit_write_post( array( 'post_type' => 'uc_event', 'post_status' => 'uc_imported', 'post_title' => 'Imported walk' ) );
-update_post_meta( $imp, '_uc_event_date', '2026-11-26' );
+update_post_meta( $imp, '_uc_event_date', cl_d( '2026-11-26' ) );
 
 /* The registrations table. */
 $GLOBALS['cl_rows'] = array(
@@ -122,7 +133,7 @@ function cl_public( $body ) {
         . "<script src=\"../public/js/calendar.js\"></script></body></html>";
 }
 
-$grid = cl_capture( function () use ( $sc ) { $r = $sc->render_calendar_block( array( 'view' => 'calendar', 'month' => '2026-11', 'show_filters' => 'no' ) ); echo $r['html']; } );
+$grid = cl_capture( function () use ( $sc ) { $r = $sc->render_calendar_block( array( 'view' => 'calendar', 'month' => substr( cl_d( '2026-11-26' ), 0, 7 ), 'show_filters' => 'no' ) ); echo $r['html']; } );
 $closures_admin = cl_capture( function () use ( $admin ) { $_GET = array( 'edit' => $GLOBALS['thanks'] ); $admin->render_closures_page(); } );
 $complete = array( 'title' => 'Drop-in group', 'category[]' => '12', 'organizer[]' => '11', 'description' => '<p>A weekly group.</p>',
     'location_mode' => 'custom', 'location_street' => '470 Castro St', 'location_city' => 'San Francisco',
@@ -135,13 +146,13 @@ $pages = array(
     'grid-desktop'   => array( 'w' => 1200, 'html' => cl_public( $grid ) ),
     'grid-phone'     => array( 'w' => 420,  'html' => cl_public( $grid ) ),
     'list-card'      => array( 'w' => 900,  'html' => cl_public( '<div class="uc-calendar"><div class="uc-events-list">' . $sc->render_closure_card( SFAF_Closures::get( $thanks ) ) . '</div></div>' ) ),
-    'editor-draft'   => array( 'w' => 1200, 'html' => $new_event, 'set' => array( 'title' => 'Half done', 'date' => '2026-11-26' ), 'press' => 'draft' ),
-    'editor-no'      => array( 'w' => 1200, 'html' => $new_event, 'set' => $complete + array( 'date' => '2026-11-26' ), 'press' => 'publish', 'answer' => 'cancel' ),
-    'editor-yes'     => array( 'w' => 1200, 'html' => $new_event, 'set' => $complete + array( 'date' => '2026-11-26' ), 'press' => 'publish', 'answer' => 'ok' ),
-    'editor-repeat'  => array( 'w' => 1200, 'html' => $new_event, 'set' => array( 'date' => '2026-11-19', 'repeat_mode' => 'weekly', 'repeat_days[]' => '4', 'repeat_ends' => 'on', 'repeat_until' => '2026-12-31' ) ),
+    'editor-draft'   => array( 'w' => 1200, 'html' => $new_event, 'set' => array( 'title' => 'Half done', 'date' => cl_d( '2026-11-26' ) ), 'press' => 'draft' ),
+    'editor-no'      => array( 'w' => 1200, 'html' => $new_event, 'set' => $complete + array( 'date' => cl_d( '2026-11-26' ) ), 'press' => 'publish', 'answer' => 'cancel' ),
+    'editor-yes'     => array( 'w' => 1200, 'html' => $new_event, 'set' => $complete + array( 'date' => cl_d( '2026-11-26' ) ), 'press' => 'publish', 'answer' => 'ok' ),
+    'editor-repeat'  => array( 'w' => 1200, 'html' => $new_event, 'set' => array( 'date' => cl_d( '2026-11-19' ), 'repeat_mode' => 'weekly', 'repeat_days[]' => '4', 'repeat_ends' => 'on', 'repeat_until' => cl_d( '2026-12-31' ) ) ),
     'editor-saved'   => array( 'w' => 1200, 'html' => cl_screen( 'render_event_form', array( $user, $live ) ), 'press' => 'keep' ),
-    'request-form'   => array( 'w' => 900,  'html' => cl_capture( function () { SFAF_Submissions::page_open( 'Request' ); kit_call( 'SFAF_Request', 'render_form', null, array( 'someone@sfaf.org', array(), array() ) ); SFAF_Submissions::page_close(); } ), 'set' => array( 'date' => '2026-12-25' ) ),
-    'submit-form'    => array( 'w' => 900,  'html' => cl_capture( function () { SFAF_Submissions::page_open( 'Submit' ); kit_call( 'SFAF_Submit', 'render_form', null, array( (object) array( 'slug' => 'cycle-to-zero', 'name' => 'Cycle to Zero', 'term_id' => 11 ), array(), array() ) ); SFAF_Submissions::page_close(); } ), 'set' => array( 'date' => '2026-11-27' ) ),
+    'request-form'   => array( 'w' => 900,  'html' => cl_capture( function () { SFAF_Submissions::page_open( 'Request' ); kit_call( 'SFAF_Request', 'render_form', null, array( 'someone@sfaf.org', array(), array() ) ); SFAF_Submissions::page_close(); } ), 'set' => array( 'date' => cl_d( '2026-12-25' ) ) ),
+    'submit-form'    => array( 'w' => 900,  'html' => cl_capture( function () { SFAF_Submissions::page_open( 'Submit' ); kit_call( 'SFAF_Submit', 'render_form', null, array( (object) array( 'slug' => 'cycle-to-zero', 'name' => 'Cycle to Zero', 'term_id' => 11 ), array(), array() ) ); SFAF_Submissions::page_close(); } ), 'set' => array( 'date' => cl_d( '2026-11-27' ) ) ),
     'pending'        => array( 'w' => 1200, 'html' => cl_screen( 'render_pending', array( $user ) ) ),
     'rsvps'          => array( 'w' => 1200, 'html' => cl_screen( 'render_rsvps', array( $user ), array( 'event_id' => $live ) ) ),
     'donate'         => array( 'w' => 1200, 'html' => $new_event ),
@@ -326,6 +337,7 @@ window.addEventListener('load', function () { setTimeout(function () {
 }, 400); });
 })();
 JS;
+$probe = strtr( $probe, array( '2026-11-26' => cl_d( '2026-11-26' ) ) );
 
 $files = array();
 foreach ( $pages as $name => $p ) {
@@ -401,7 +413,7 @@ if ( in_array( '--run', array_slice( $argv, 1 ), true ) ) {
     cl_check( $card && $cw && $card[0]['top'] > $cw[0]['top'], 'list-card: the open line is not on its own row under the word and the dates' );
 
     /* ---- B. The closed-day warning. ---- */
-    $want_one = 'SFAF is closed on Nov 26, 2026 (Thanksgiving).';
+    $want_one = 'SFAF is closed on ' . cl_ap( '2026-11-26' ) . ' (Thanksgiving).';
     $d = (array) $v( 'editor-draft', 'warn' );
     cl_check( isset( $d['text'] ) && $want_one === $d['text'] && $d['seen'], 'editor-draft: the line under the date reads ' . json_encode( $d ) );
     cl_check( isset( $d['color'] ) && $closed_ink === $d['color'], 'editor-draft: the line is not the closure red ink: ' . ( isset( $d['color'] ) ? $d['color'] : '' ) );
@@ -411,7 +423,7 @@ if ( in_array( '--run', array_slice( $argv, 1 ), true ) ) {
     $posted = array_column( (array) $v( 'editor-draft', 'posted' ), 1, 0 );
     cl_check( isset( $posted['save_mode'] ) && 'draft' === $posted['save_mode'], 'PLANT: Save draft on a closed day did not post' );
 
-    $ask = 'SFAF is closed on Nov 26, 2026 (Thanksgiving). Hold the event anyway?';
+    $ask = 'SFAF is closed on ' . cl_ap( '2026-11-26' ) . ' (Thanksgiving). Hold the event anyway?';
     foreach ( array( 'editor-no' => null, 'editor-yes' => 'publish' ) as $page => $want ) {
         $dl = (array) $v( $page, 'dialogs' );
         cl_check( 1 === count( array_keys( $dl, $ask, true ) ), "$page: Publish did not ask once, naming the date and the closure: " . json_encode( $dl ) );
@@ -423,14 +435,14 @@ if ( in_array( '--run', array_slice( $argv, 1 ), true ) ) {
         }
     }
     $rep = (array) $v( 'editor-repeat', 'warn' );
-    cl_check( isset( $rep['text'] ) && 'SFAF is closed on Nov 26, 2026 (Thanksgiving) and Dec 24, 2026 (Winter break).' === $rep['text'],
+    cl_check( isset( $rep['text'] ) && 'SFAF is closed on ' . cl_ap( '2026-11-26' ) . ' (Thanksgiving) and ' . cl_ap( '2026-12-24' ) . ' (Winter break).' === $rep['text'],
         'editor-repeat: a weekly event does not name every generated date on a closure: ' . json_encode( $rep ) );
     $sv = (array) $v( 'editor-saved', 'atLoad' );
     cl_check( isset( $sv['text'] ) && $want_one === $sv['text'] && $sv['seen'], 'editor-saved: a live event on a closed day does not say so on load: ' . json_encode( $sv ) );
     cl_check( array() === (array) $v( 'editor-saved', 'dialogs' ), 'editor-saved: Save changes asked about the closure' );
     $sp = array_column( (array) $v( 'editor-saved', 'posted' ), 1, 0 );
     cl_check( isset( $sp['save_mode'] ) && 'keep' === $sp['save_mode'], 'editor-saved: Save changes did not post' );
-    foreach ( array( 'request-form' => 'SFAF is closed on Dec 25, 2026 (Winter break).', 'submit-form' => 'SFAF is closed on Nov 27, 2026 (Thanksgiving).' ) as $page => $want ) {
+    foreach ( array( 'request-form' => 'SFAF is closed on ' . cl_ap( '2026-12-25' ) . ' (Winter break).', 'submit-form' => 'SFAF is closed on ' . cl_ap( '2026-11-27' ) . ' (Thanksgiving).' ) as $page => $want ) {
         $w = (array) $v( $page, 'warn' );
         cl_check( isset( $w['text'] ) && $want === $w['text'] && $w['seen'], "$page: the line under the date reads " . json_encode( $w ) );
         cl_check( isset( $w['color'] ) && $closed_ink === $w['color'], "$page: the line is " . ( isset( $w['color'] ) ? $w['color'] : '' ) . ' on a public form, not the palette\'s red ink' );
