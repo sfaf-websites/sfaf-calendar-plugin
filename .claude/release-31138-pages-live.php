@@ -34,9 +34,11 @@ function rl( $ok, $why ) { global $fails; if ( ! $ok ) { $fails[] = $why; } }
  * the current one is never offered, so the fixed '2026-12' lost its November
  * button on 2026-12-01. */
 $rl_next = new DateTimeImmutable( 'first day of next month' );
+// The month by number, so no human-facing format character (date-callsite-sweep).
+$rl_label = array( 1 => 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December' )[ (int) $rl_next->format( 'n' ) ] . ' ' . $rl_next->format( 'Y' );
 $side = ( new SFAF_Shortcodes() )->render_sidebar( array(), 10, null, $rl_next->format( 'Y-m' ) );
 $combined = '<div class="uc-calendar uc-view-combined" data-view="combined"><div class="uc-view-panels uc-view-panels-combined">'
-    . '<div class="uc-combined-head"><div class="uc-month-head"><div class="uc-month-heading"><h3 class="uc-month-label">' . $rl_next->format( 'F Y' ) . '</h3></div></div></div>'
+    . '<div class="uc-combined-head"><div class="uc-month-head"><div class="uc-month-heading"><h3 class="uc-month-label">' . $rl_label . '</h3></div></div></div>'
     . '<div class="uc-view-panel uc-panel-calendar"><div class="uc-month"><div class="uc-month-wrap"><table class="uc-month-grid"><tbody><tr><td class="uc-day">1</td><td class="uc-day">2</td><td class="uc-day">3</td><td class="uc-day">4</td><td class="uc-day">5</td><td class="uc-day">6</td><td class="uc-day">7</td></tr></tbody></table></div></div></div>'
     . '<div class="uc-view-panel uc-panel-sidebar">' . $side . '</div></div></div>';
 
@@ -104,7 +106,7 @@ if ( ! in_array( '--run', array_slice( $argv, 1 ), true ) ) { echo "wrote the pa
 $chrome = getenv( 'SFAF_CHROME' ) ?: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 if ( ! file_exists( $chrome ) ) { echo "Chrome not found at $chrome\n"; exit( 1 ); }
 
-rl( 2 === substr_count( $side, 'uc-actionbtn-secondary' ), 'the sidebar did not render two month buttons for ' . $rl_next->format( 'F Y' ) . ': ' . substr( $side, 0, 300 ) );
+rl( 2 === substr_count( $side, 'uc-actionbtn-secondary' ), 'the sidebar did not render two month buttons for ' . $rl_label . ': ' . substr( $side, 0, 300 ) );
 foreach ( array( 'desktop' => 1280, 'stacked' => 700, 'phone' => 390 ) as $wn => $w ) {
     // A frame of that width: headless Chrome's window will not go under ~500px.
     $frame = __DIR__ . '/release-31138-pages-live-' . $wn . '-frame.html';

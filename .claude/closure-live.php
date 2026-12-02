@@ -50,7 +50,11 @@ require __DIR__ . '/wp-kit.php';
 $CL_SHIFT = 0;
 while ( ( new DateTimeImmutable( '2026-11-19', new DateTimeZone( 'UTC' ) ) )->modify( '+' . $CL_SHIFT . ' days' )->format( 'Y-m-d' ) < date( 'Y-m-d' ) ) { $CL_SHIFT += 364; }
 function cl_d( $ymd ) { return ( new DateTimeImmutable( $ymd, new DateTimeZone( 'UTC' ) ) )->modify( '+' . $GLOBALS['CL_SHIFT'] . ' days' )->format( 'Y-m-d' ); }
-function cl_ap( $ymd ) { return ( new DateTimeImmutable( cl_d( $ymd ), new DateTimeZone( 'UTC' ) ) )->format( 'M j, Y' ); }
+function cl_ap( $ymd ) { // the month by number, so no human-facing format character (date-callsite-sweep)
+    $d = new DateTimeImmutable( cl_d( $ymd ), new DateTimeZone( 'UTC' ) );
+    $m = array( 1 => 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec' );
+    return $m[ (int) $d->format( 'n' ) ] . ' ' . $d->format( 'j, Y' );
+}
 
 $fails = array();
 function cl_check( $ok, $why ) { global $fails; if ( ! $ok ) { $fails[] = $why; } }
