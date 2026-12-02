@@ -9190,6 +9190,17 @@ Decisions settled in conversation that have no code yet. They live here because
 a chat ends and this file does not. Move an entry into the body of this document
 when it ships, and delete it here.
 
+### Several series in one embed snippet (agreed 2026-12-02, for 3.147.0)
+
+The embed snippet builder (WP admin Calendar > Embed Code) lets you pick several
+series instead of one. The embed then shows the events of every chosen series,
+including events added to any of them through "Also show this event in series".
+Private, draft, hidden cancelled and past events stay out, as they do for one
+series. **Existing single-series snippets keep working unchanged**: one integer in
+`data-series` or `series="..."` still resolves through `SFAF_Series::resolve()`,
+legacy parent id first. An embed change, so `embed-identity-test.php` runs
+against 3.146.0.
+
 ### Series followers count events shown in the series (agreed 2026-11-19)
 
 Nothing tells series followers about new dates yet (they get only the follow
