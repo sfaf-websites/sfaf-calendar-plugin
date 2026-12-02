@@ -105,6 +105,7 @@
                            >
                             <span class="uc-nav-icon"><svg class="sfaf-icon sfaf-icon-clock" width="20px" height="20px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>
                             <span class="uc-nav-label">Pending</span>
+                                                            <span class="uc-nav-badge">1<span class="uc-visually-hidden"> waiting for review</span></span>
                                                     </a>
                                                                     <a href="https://resources.sfaf.org/caladmin/users"
                            class="uc-nav-item"
@@ -247,7 +248,7 @@
                                         <label class="uc-field">
                         <span class="uc-field-label">Date<span class="uc-req" aria-hidden="true">*</span> </span>
                         <input type="date" name="date" value="" />
-                                                <span class="uc-closed-warn" data-uc-closed-warn role="status" hidden></span><script type="application/json" data-uc-closures>[{"start":"2026-12-24","end":"2026-12-25","name":"Winter break"}]</script>                    </label>
+                                                <span class="uc-closed-warn" data-uc-closed-warn role="status" hidden></span><script type="application/json" data-uc-closures>[{"start":"2027-11-25","end":"2027-11-26","name":"Thanksgiving"},{"start":"2027-12-23","end":"2027-12-24","name":"Winter break"}]</script>                    </label>
                     <div class="uc-field-row">
                         <label class="uc-field">
                             <span class="uc-field-label">Start<span class="uc-req" aria-hidden="true">*</span> </span>
@@ -1358,7 +1359,7 @@
 <script src="../public/js/caladmin-session.js?ver=3.146.0"></script>
 <script type="application/json" id="uc-rich-settings">{"tinymce":{"toolbar1":"formatselect,bold,italic,bullist,numlist,link,unlink,undo,redo","toolbar2":"","toolbar3":"","block_formats":"Paragraph=p;Heading=h3","menubar":false,"statusbar":true,"elementpath":false,"resize":true,"min_height":220,"content_css":"..\/public\/css\/editor-content.css?ver=3.146.0"},"quicktags":false,"mediaButtons":false}</script><script src="../public/js/sfaf-email.js?ver=3.146.0"></script>
 <script src="../public/js/portal.js?ver=3.146.0"></script>
-<script>window.CL_PAGE="editor-repeat";window.CL_CASE={"set":{"date":"2026-11-19","repeat_mode":"weekly","repeat_days[]":"4","repeat_ends":"on","repeat_until":"2026-12-31"},"press":"","answer":""};window.CL_SERIES="11";(function () {
+<script>window.CL_PAGE="editor-repeat";window.CL_CASE={"set":{"date":"2027-11-18","repeat_mode":"weekly","repeat_days[]":"4","repeat_ends":"on","repeat_until":"2027-12-30"},"press":"","answer":""};window.CL_SERIES="11";(function () {
 var P = window.CL_PAGE, C = window.CL_CASE || {}, out = { page: P, errors: [], posted: null, dialogs: [] };
 window.addEventListener('error', function (e) { out.errors.push(String(e.message)); });
 function text(el) { return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; }
@@ -1458,10 +1459,10 @@ window.addEventListener('load', function () { setTimeout(function () {
     return finish();
   }
   if (P === 'grid-desktop' || P === 'grid-phone') {
-    var cell = document.querySelector('td[data-day="2026-11-26"]');
+    var cell = document.querySelector('td[data-day="2027-11-25"]');
     out.label = cell ? cell.getAttribute('aria-label') : '';
-    out.cell = lines('td[data-day="2026-11-26"] .uc-closed-open');
-    out.word = lines('td[data-day="2026-11-26"] .uc-closed-word');
+    out.cell = lines('td[data-day="2027-11-25"] .uc-closed-open');
+    out.word = lines('td[data-day="2027-11-25"] .uc-closed-word');
     if (P === 'grid-phone' && cell) { cell.click(); }
     return setTimeout(function () { out.panel = lines('.uc-day-panel-closed .uc-closed-open'); out.panelWord = lines('.uc-day-panel-closed .uc-closed-word'); finish(); }, 300);
   }

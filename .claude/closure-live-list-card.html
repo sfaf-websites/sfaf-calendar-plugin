@@ -4,7 +4,7 @@
                     <span class="uc-closed-word">Closed</span>
                                             <span class="uc-closed-name">Thanksgiving</span>
                                     </span>
-                <span class="uc-closure-when">Thursday, November 26, 2026 to Friday, November 27, 2026</span>
+                <span class="uc-closure-when">Thursday, November 25, 2027 to Friday, November 26, 2027</span>
                                     <span class="uc-closed-open">Alpha open 10 am–2 pm</span>
                                     <span class="uc-closed-open">Beta open 9:30 am–5 pm</span>
                                             </span>
@@ -109,10 +109,10 @@ window.addEventListener('load', function () { setTimeout(function () {
     return finish();
   }
   if (P === 'grid-desktop' || P === 'grid-phone') {
-    var cell = document.querySelector('td[data-day="2026-11-26"]');
+    var cell = document.querySelector('td[data-day="2027-11-25"]');
     out.label = cell ? cell.getAttribute('aria-label') : '';
-    out.cell = lines('td[data-day="2026-11-26"] .uc-closed-open');
-    out.word = lines('td[data-day="2026-11-26"] .uc-closed-word');
+    out.cell = lines('td[data-day="2027-11-25"] .uc-closed-open');
+    out.word = lines('td[data-day="2027-11-25"] .uc-closed-word');
     if (P === 'grid-phone' && cell) { cell.click(); }
     return setTimeout(function () { out.panel = lines('.uc-day-panel-closed .uc-closed-open'); out.panelWord = lines('.uc-day-panel-closed .uc-closed-word'); finish(); }, 300);
   }

@@ -73,7 +73,7 @@
                 <label class="uc-field">
                     <span class="uc-field-label">Date<span class="uc-req" data-uc-req-mark="date" aria-hidden="true">*</span></span>
                     <input type="date" name="date" required value="" />
-                                        <span class="uc-closed-warn" data-uc-closed-warn role="status" hidden></span><script type="application/json" data-uc-closures>[{"start":"2026-12-24","end":"2026-12-25","name":"Winter break"}]</script>                                    </label>
+                                        <span class="uc-closed-warn" data-uc-closed-warn role="status" hidden></span><script type="application/json" data-uc-closures>[{"start":"2027-11-25","end":"2027-11-26","name":"Thanksgiving"},{"start":"2027-12-23","end":"2027-12-24","name":"Winter break"}]</script>                                    </label>
 
                 <div class="uc-field-row">
                     <label class="uc-field">
@@ -381,7 +381,7 @@
         </div>
         </div>
 <script type="application/json" id="uc-rich-settings">{"tinymce":{"toolbar1":"formatselect,bold,italic,bullist,numlist,link,unlink,undo,redo","toolbar2":"","toolbar3":"","block_formats":"Paragraph=p;Heading=h3","menubar":false,"statusbar":true,"elementpath":false,"resize":true,"min_height":220,"content_css":"..\/public\/css\/editor-content.css?ver=3.146.0"},"quicktags":false,"mediaButtons":false}</script><script src="../public/js/portal.js?ver=3.146.0"></script>
-<script>window.CL_PAGE="submit-form";window.CL_CASE={"set":{"date":"2026-11-27"},"press":"","answer":""};window.CL_SERIES="11";(function () {
+<script>window.CL_PAGE="submit-form";window.CL_CASE={"set":{"date":"2027-11-26"},"press":"","answer":""};window.CL_SERIES="11";(function () {
 var P = window.CL_PAGE, C = window.CL_CASE || {}, out = { page: P, errors: [], posted: null, dialogs: [] };
 window.addEventListener('error', function (e) { out.errors.push(String(e.message)); });
 function text(el) { return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; }
@@ -481,10 +481,10 @@ window.addEventListener('load', function () { setTimeout(function () {
     return finish();
   }
   if (P === 'grid-desktop' || P === 'grid-phone') {
-    var cell = document.querySelector('td[data-day="2026-11-26"]');
+    var cell = document.querySelector('td[data-day="2027-11-25"]');
     out.label = cell ? cell.getAttribute('aria-label') : '';
-    out.cell = lines('td[data-day="2026-11-26"] .uc-closed-open');
-    out.word = lines('td[data-day="2026-11-26"] .uc-closed-word');
+    out.cell = lines('td[data-day="2027-11-25"] .uc-closed-open');
+    out.word = lines('td[data-day="2027-11-25"] .uc-closed-word');
     if (P === 'grid-phone' && cell) { cell.click(); }
     return setTimeout(function () { out.panel = lines('.uc-day-panel-closed .uc-closed-open'); out.panelWord = lines('.uc-day-panel-closed .uc-closed-word'); finish(); }, 300);
   }

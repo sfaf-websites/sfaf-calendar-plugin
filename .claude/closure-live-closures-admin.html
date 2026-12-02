@@ -16,7 +16,7 @@
                 </p>
                 <form method="post">
                     <input type="hidden" name="uc_closure_nonce" value="nonce" />                    <input type="hidden" name="uc_closure_action" value="save" />
-                    <input type="hidden" name="closure_id" value="c20261126" />
+                    <input type="hidden" name="closure_id" value="c20271125" />
                     <p>
                         <label for="uc_closure_label">What to call it</label><br />
                         <input type="text" name="closure_label" id="uc_closure_label" class="regular-text"
@@ -25,11 +25,11 @@
                     </p>
                     <p>
                         <label for="uc_closure_start">First day</label><br />
-                        <input type="date" name="closure_start" id="uc_closure_start" value="2026-11-26" required />
+                        <input type="date" name="closure_start" id="uc_closure_start" value="2027-11-25" required />
                     </p>
                     <p>
                         <label for="uc_closure_end">Last day</label><br />
-                        <input type="date" name="closure_end" id="uc_closure_end" value="2026-11-27" />
+                        <input type="date" name="closure_end" id="uc_closure_end" value="2027-11-26" />
                         <br /><span class="description">Leave empty for a single day.</span>
                     </p>
                     <p>
@@ -420,8 +420,7 @@
                         <tbody>
                                                             <tr>
                                     <td>
-                                        Thursday, November 26, 2026 to Friday, November 27, 2026                                                                                    <br /><span class="uc-muted">Past</span>
-                                                                            </td>
+                                        Thursday, November 25, 2027 to Friday, November 26, 2027                                                                            </td>
                                     <td>
                                         Closed for Thanksgiving                                                                                                                                                                    <br /><span class="uc-muted">Alpha open 10 am–2 pm</span>
                                                                                     <br /><span class="uc-muted">Beta open 9:30 am–5 pm</span>
@@ -430,25 +429,25 @@
                                     <td>
                                         <form method="post" onsubmit="return confirm('Remove this closure? Events on those days are not affected.');">
                                             <input type="hidden" name="uc_closure_nonce" value="nonce" />                                            <input type="hidden" name="uc_closure_action" value="delete" />
-                                                                                        <input type="hidden" name="closure_id" value="c20261126" />
+                                                                                        <input type="hidden" name="closure_id" value="c20271125" />
                                             <a class="button button-small"
-                                               href="https://resources.sfaf.org/wp-admin/edit.php?post_type=uc_event&amp;page=uc-closures?edit=c20261126">Edit</a>
+                                               href="https://resources.sfaf.org/wp-admin/edit.php?post_type=uc_event&amp;page=uc-closures?edit=c20271125">Edit</a>
                                             <button type="submit" class="button button-small uc-button-danger-outline">Remove</button>
                                         </form>
                                     </td>
                                 </tr>
                                                             <tr>
                                     <td>
-                                        Thursday, December 24, 2026 to Friday, December 25, 2026                                                                            </td>
+                                        Thursday, December 23, 2027 to Friday, December 24, 2027                                                                            </td>
                                     <td>
                                         Closed for Winter break                                                                                                                                                            </td>
                                     <td>2</td>
                                     <td>
                                         <form method="post" onsubmit="return confirm('Remove this closure? Events on those days are not affected.');">
                                             <input type="hidden" name="uc_closure_nonce" value="nonce" />                                            <input type="hidden" name="uc_closure_action" value="delete" />
-                                                                                        <input type="hidden" name="closure_id" value="c20261224" />
+                                                                                        <input type="hidden" name="closure_id" value="c20271223" />
                                             <a class="button button-small"
-                                               href="https://resources.sfaf.org/wp-admin/edit.php?post_type=uc_event&amp;page=uc-closures?edit=c20261224">Edit</a>
+                                               href="https://resources.sfaf.org/wp-admin/edit.php?post_type=uc_event&amp;page=uc-closures?edit=c20271223">Edit</a>
                                             <button type="submit" class="button button-small uc-button-danger-outline">Remove</button>
                                         </form>
                                     </td>
@@ -619,10 +618,10 @@ window.addEventListener('load', function () { setTimeout(function () {
     return finish();
   }
   if (P === 'grid-desktop' || P === 'grid-phone') {
-    var cell = document.querySelector('td[data-day="2026-11-26"]');
+    var cell = document.querySelector('td[data-day="2027-11-25"]');
     out.label = cell ? cell.getAttribute('aria-label') : '';
-    out.cell = lines('td[data-day="2026-11-26"] .uc-closed-open');
-    out.word = lines('td[data-day="2026-11-26"] .uc-closed-word');
+    out.cell = lines('td[data-day="2027-11-25"] .uc-closed-open');
+    out.word = lines('td[data-day="2027-11-25"] .uc-closed-word');
     if (P === 'grid-phone' && cell) { cell.click(); }
     return setTimeout(function () { out.panel = lines('.uc-day-panel-closed .uc-closed-open'); out.panelWord = lines('.uc-day-panel-closed .uc-closed-word'); finish(); }, 300);
   }
