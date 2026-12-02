@@ -422,6 +422,9 @@ $ALLOWED = array(
     // knows it is not happening.
     'POST:cancel_event'           => array( 'event' ),
     'POST:duplicate_event'        => array( 'event' ),
+    // Restore a deleted event as a draft (3.146.0): SFAF_Deleted::is_listed(),
+    // then the one gate, the same as Delete.
+    'POST:restore_event'          => array( 'event' ),
     /*
      * The events list's bulk actions (3.73.0, renamed 3.79.0). ONE ROUTE, TWO
      * VERBS: `uc_do` picks between adding a category and publishing, because

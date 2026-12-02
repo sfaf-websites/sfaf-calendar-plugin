@@ -548,6 +548,10 @@ $WHITELIST = array(
      */
     'class-sfaf-request.php::create_event' => 'creates one pending event; it selects nothing',
     'class-sfaf-submit.php::create_event'  => 'creates one pending event; it selects nothing',
+    // 3.146.0: a deleted private event must still be listed under Deleted, for
+    // the people who may restore it, and must still be removed after 60 days.
+    'class-sfaf-deleted.php::listing' => 'the Deleted list: a private event must still appear under Deleted',
+    'class-sfaf-deleted.php::purge'   => 'the 60-day removal: a private event must still be removed',
     'sfaf-sample-data.php'           => 'first-run seeding, before any event exists',
     'class-sfaf-admin.php'           => 'the WordPress admin, an administrator screen',
 

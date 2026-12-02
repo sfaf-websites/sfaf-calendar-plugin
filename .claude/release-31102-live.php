@@ -176,6 +176,9 @@ window.addEventListener('load', function () { setTimeout(function () {
     }, 400);
     return;
   }
+  /* Calendar users starts folded and shut from 3.146.0, so it is opened
+     first, as a person would, before anything in it is measured or read. */
+  var usersFold = q('[data-uc-users-fold]'); if (usersFold) { usersFold.open = true; }
   out.small = phone ? small(main) : [];
   out.past = past(main);
   /* B: the Users table. */

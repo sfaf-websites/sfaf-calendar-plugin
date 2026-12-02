@@ -3593,7 +3593,7 @@ body.uc-modal-open { overflow: hidden; }
 .uc-member-in:not(:checked) ~ .uc-member-x { opacity: 1; color: var(--p-danger); }
 .uc-member-in:not(:checked) ~ .uc-member-admin { opacity: 0.4; }
 /* The Team admin column: 76px wide, the heading centred over the boxes. */
-.uc-member-admin { flex: 0 0 76px; display: inline-flex; justify-content: center; align-items: center;
+.uc-member-admin { flex: 0 0 76px; display: inline-flex; justify-content: center; align-items: flex-start;
     margin: 0; padding: 6px 0; cursor: pointer; }
 .uc-member-admin input { width: 16px; height: 16px; margin: 0; cursor: pointer; }
 .uc-member-head { display: flex; justify-content: flex-end; margin: 0; padding: 0 31px 2px 0; }
