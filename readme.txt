@@ -531,6 +531,14 @@ restriction is what makes a key that is visible by design safe to have visible.
 
 == Changelog ==
 
+= 3.147.0 =
+
+**One embed, several series.** An embed change: against 3.146.0, embed-identity-test.php finds only the embed route's series argument, now text so it can take a list; every embed answer, a single-series snippet's among them, and every public file are 3.146.0's.
+
+* **Embed Code: Series is a tick per series.** Tick one or several; the snippet carries them as data-series="12,34", and its comment names them. The embed shows the events of every ticked series, including events shown in any of them through Also show this event in series. Private, draft, hidden canceled and past events stay out.
+* **Every existing snippet keeps working unchanged**, the ones naming one series included.
+* A block scoped to several series offers no Series filter row, as one scoped to one does not, and its See all events link names every ticked series.
+
 = 3.146.0 =
 
 **Deleted events, team admins, and Calendar users folded.** caladmin only, not an embed change: against 3.145.0, embed-identity-test.php finds no difference.

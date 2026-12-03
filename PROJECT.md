@@ -3843,6 +3843,20 @@ series filter does, by the same clause, with the same exclusions; a series
 nothing is shown in keeps its term-id taxonomy clause. The snippet contract is
 unchanged: one integer, and no snippet needs regenerating.
 
+**Several series in one snippet (3.147.0).** The Embed Code builder's Series is
+a tick per series, written as `data-series="12,34"` in the list's order; one tick
+writes the one number every earlier snippet carries. `SFAF_Shortcodes::series_list()`
+reads the attribute everywhere it arrives (the shortcode, the embed route, whose
+`series` argument is a string so a list is not refused, and admin-ajax): each part
+as `absint()` always read the one number, zeros dropped, each once, at most 50.
+`series_terms()` resolves each through `SFAF_Series::resolve()`, legacy id first,
+and `apply_series_scope()` hands them all to `apply_series_terms()`, so several
+series are an OR over each one's own events and the ones also shown in it, with
+the same exclusions: private, draft, hidden cancelled and past stay out. One
+series keeps its scalar term-id clause, and `embed-identity-test.php` holds a
+single-series snippet to 3.146.0's answer. A scoped block offers no group row,
+one series or several, and See all events names every chosen series in `uc_group`.
+
 **The rules that keep it one series.** Its own series is never stored as an extra:
 `set_also_for_event()` drops it, the field hides it (`initAlsoSeries()` follows the
 Series select) and moving the event into an extra series takes that one off.
@@ -9189,17 +9203,6 @@ and asserts the message is in the window.
 Decisions settled in conversation that have no code yet. They live here because
 a chat ends and this file does not. Move an entry into the body of this document
 when it ships, and delete it here.
-
-### Several series in one embed snippet (agreed 2026-12-02, for 3.147.0)
-
-The embed snippet builder (WP admin Calendar > Embed Code) lets you pick several
-series instead of one. The embed then shows the events of every chosen series,
-including events added to any of them through "Also show this event in series".
-Private, draft, hidden cancelled and past events stay out, as they do for one
-series. **Existing single-series snippets keep working unchanged**: one integer in
-`data-series` or `series="..."` still resolves through `SFAF_Series::resolve()`,
-legacy parent id first. An embed change, so `embed-identity-test.php` runs
-against 3.146.0.
 
 ### Series followers count events shown in the series (agreed 2026-11-19)
 

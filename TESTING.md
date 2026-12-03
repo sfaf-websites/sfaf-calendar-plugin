@@ -9,7 +9,7 @@ reading the repository. Each item says what to do and why it needs a person.
 backlog, not a record of what has been checked. What a test proved, if it is
 worth keeping, belongs in `PROJECT.md`.
 
-**Outstanding: 462 items.** Quick 370, needs real conditions 87, blocked on other
+**Outstanding: 463 items.** Quick 371, needs real conditions 87, blocked on other
 people 5.
 
 ---
@@ -4937,6 +4937,18 @@ ticked. Untick one person's membership and save: they are out of the team and
 no longer its admin.
 
 **Why it needs a person:** the real screen and real saves.
+
+### 1.373 An embed of several series (3.147.0)
+
+In WP admin, Calendar > Embed Code, set Limit to to Series and tick two series,
+one of them with an event shown in it through Also show this event in series.
+The preview shows the events of both, that event included, and the snippet's
+comment names both. Paste the snippet into a test page on sfaf.org: the same
+events, and no private, draft or past one. Then open a page whose existing
+snippet names one series: it shows what it showed before installing.
+
+**Why it needs a person:** the live endpoint, a real page on sfaf.org, and its
+cache.
 
 ### 1.370 Long words in the month grid break with a hyphen in every browser (3.145.0)
 
