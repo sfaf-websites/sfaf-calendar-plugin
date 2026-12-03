@@ -19,7 +19,8 @@
  *      except embed.js's EMBED_JS_VERSION line, and the caladmin files in
  *      CALADMIN_ONLY, which no public calendar page loads.
  *
- * BASE is the release compared against: 3.145.0's released commit, 7806179b, for 3.146.0
+ * BASE is the release compared against: 3.146.0's released commit, 701e08ea, for 3.147.0
+ * (3.145.0's, 7806179b, for 3.146.0)
  * (3.144.2's, 9ef4d7d1, for 3.145.0)
  * (3.144.1's, f01766a0, for 3.144.2)
  * (3.144.0's, 56a1e1fa, for 3.144.1)
@@ -66,13 +67,14 @@
  * name, in ALLOWED or ALLOWED_FILES.
  */
 
-const BASE      = '7806179b';
-const BASE_NAME = '3.145.0';
+const BASE      = '701e08ea';
+const BASE_NAME = '3.146.0';
 
 /* Files under public/ and templates/ a release means to change, as path =>
    why. Probe A still compares every embed answer, so none of these can reach
    the embed unseen. */
 const ALLOWED_FILES = array(
+    // None in 3.147.0: the series list is read on the server; embed.js passes data-series through as it always did.
     // None in 3.146.0: the Deleted tab, the Team admin column and the folded Calendar users are portal.css and caladmin, CALADMIN_ONLY; the team admins' email is includes/.
     // 3.145.0 named public/css/calendar.css, the grid title comment naming the soft hyphens.
     // None in 3.144.2: the toggle's teal edge is portal.css, the message replied to is caladmin, both CALADMIN_ONLY.
@@ -103,6 +105,11 @@ const CALADMIN_ONLY = array( 'public/css/portal.css', 'public/js/portal.js', 'pu
 
 /* Differences a release means to make, as 'key path' => why. None in 3.113.0 to 3.113.2. */
 const ALLOWED = array(
+    // 3.147.0: several series in one snippet, data-series="12,34". The route's series argument is a string read by
+    // SFAF_Shortcodes::series_list(), so a list is not refused as not an integer; one number reads as absint() read it.
+    'rest > sfaf-calendar/v1/embed > args > series > type'              => 'a string, so a list of series is accepted',
+    'rest > sfaf-calendar/v1/embed > args > series > default'           => 'empty text for no series, as 0 was',
+    'rest > sfaf-calendar/v1/embed > args > series > sanitize_callback' => 'SFAF_Shortcodes::series_list(), absint() on each number',
     // None in 3.132.0 or 3.131.0. 3.130.0 named 'rest > sfaf-calendar/v1/twilio/incoming', replies and STOP.
     // None in 3.113.8. 3.113.6 named 'localized > sfaf-calendar-public ucData',
     // the form's words in both languages.
@@ -113,6 +120,7 @@ $root    = str_replace( '\\', '/', dirname( __DIR__ ) );
    this tree's text (3.113.8). Applied to the base's answers before they are
    compared, so the embed may differ by exactly these and by nothing else. */
 const EXPECTED_EDITS = array(
+    // None in 3.147.0: every probe snippet names one series or none, and answers exactly as before.
     // None in 3.146.0: caladmin only.
     // None in 3.145.0: no title in the probe's answers is 8 letters long and no event in its series is shown there by Also show; release-31450-test covers both.
     // None in 3.144.2, 3.144.1, 3.144.0 or 3.143.2. 3.143.1: each grid title carried its event's language, for hyphens: auto.

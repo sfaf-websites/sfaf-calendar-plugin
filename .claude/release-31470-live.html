@@ -1,0 +1,256 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Embed Code: several series</title><link rel="stylesheet" href="../admin/css/admin.css"><script>(function () {
+  var out = { errors: [], steps: {} };
+  window.addEventListener('error', function (e) { out.errors.push(String(e.message)); });
+  function q(s) { return document.querySelector(s); }
+  function qa(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
+  function rect(el) { if (!el) { return null; } var r = el.getBoundingClientRect(); return { left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top), bottom: Math.round(r.bottom), w: Math.round(r.width), h: Math.round(r.height) }; }
+  function shown(el) { return !!el && !el.closest('[hidden]') && el.getClientRects().length > 0; }
+  function code() { var c = q('#uc-embed-code'); return c ? c.value : ''; }
+  function tick(i, on) { var b = qa('.uc-embed-series-id')[i]; if (b.checked !== on) { b.click(); } }
+  window.addEventListener('load', function () { setTimeout(function () {
+    out.before = shown(q('#uc-embed-series'));
+    var type = q('#uc-embed-filter-type');
+    type.value = 'series'; type.dispatchEvent(new Event('change', { bubbles: true }));
+    out.after = shown(q('#uc-embed-series'));
+    out.none = code();
+    tick(0, true); out.steps.one = code();
+    tick(1, true); out.steps.two = code();
+    tick(0, false); out.steps.second = code();
+    tick(1, false); out.steps.zero = code();
+    tick(1, true); tick(0, true);
+    out.steps.again = code();
+    out.list = rect(q('#uc-embed-series'));
+    out.card = rect(q('.uc-embed-options'));
+    out.pageWidth = document.documentElement.scrollWidth;
+    out.vw = document.documentElement.clientWidth;
+    var pre = document.createElement('pre'); pre.id = 'out'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre);
+  }, 300); });
+})();</script></head><body class="wp-admin" style="margin:0">        <div class="wrap uc-admin-wrap uc-embed-gen"
+             data-script-url="../public/js/embed.js">
+
+            <div class="uc-admin-header">
+                <div>
+                    <h1>Embed Code</h1>
+                    <p class="uc-subtitle">Build a calendar block, then paste it into any page on any site.</p>
+                </div>
+            </div>
+
+            <div class="uc-admin-card uc-embed-note">
+                <p>
+                    <strong>This block works on any site or page</strong>: another WordPress site, or a
+                    platform where you can only add an HTML block. Nothing is installed on the other
+                    site and no events are copied to it. The block asks this calendar for its events
+                    each time someone opens the page, so what visitors see is always current, and every
+                    RSVP still happens here.
+                </p>
+            </div>
+
+            <div class="uc-embed-layout">
+                <div class="uc-admin-card uc-embed-options">
+                    <h2>What should this calendar show?</h2>
+
+                                        <div class="uc-embed-field">
+                        <span class="uc-embed-label">Display mode</span>
+                        <div class="uc-radio-stack">
+                                                            <label class="uc-radio-opt">
+                                    <input type="radio" name="uc_embed_view" class="uc-embed-view"
+                                           value="list"  checked="checked" />
+                                    List: one card per event, with images and details                                </label>
+                                                            <label class="uc-radio-opt">
+                                    <input type="radio" name="uc_embed_view" class="uc-embed-view"
+                                           value="calendar"  />
+                                    Calendar: a month grid                                </label>
+                                                            <label class="uc-radio-opt">
+                                    <input type="radio" name="uc_embed_view" class="uc-embed-view"
+                                           value="combined"  />
+                                    Combined: the month grid and the upcoming dates sidebar side by side, stacking below 888px                                </label>
+                                                            <label class="uc-radio-opt">
+                                    <input type="radio" name="uc_embed_view" class="uc-embed-view"
+                                           value="sidebar"  />
+                                    Sidebar: a narrow column of upcoming dates                                </label>
+                                                    </div>
+                    </div>
+
+                                        <div class="uc-embed-field" data-when-view="list calendar">
+                        <span class="uc-embed-label">Visitor view toggle</span>
+                        <label class="uc-check">
+                            <input type="checkbox" id="uc-embed-toggle" checked />
+                            Let visitors switch between list and calendar
+                        </label>
+                        <p class="description">The mode chosen above is what the block opens on. A visitor who switches keeps their choice for this block only.</p>
+                    </div>
+
+                                        <div class="uc-embed-field">
+                        <span class="uc-embed-label">Host page styles</span>
+                        <label class="uc-check">
+                            <input type="checkbox" id="uc-embed-isolate" />
+                            Protect from the host page's styles
+                        </label>
+                        <p class="description">
+                            Tick this for a site whose theme recolors the calendar. The calendar then keeps its own look
+                            there, and a translation plugin on that site, such as Weglot, cannot translate it.
+                        </p>
+                    </div>
+
+                    <div class="uc-embed-field">
+                        <span class="uc-embed-label">Where events open</span>
+                        <label class="uc-check">
+                            <input type="checkbox" id="uc-embed-source-links"
+                                    />
+                            Open events at their source listing
+                        </label>
+                        <p class="description">
+                            Ticked, an imported event links straight to its page on the platform it came from, so a
+                            GoFundMe Pro ride sends visitors to donate.sfaf.org rather than through an event page here.
+                            Events created on this calendar have no other page and always open here, in the same block.
+                        </p>
+                        <p class="description">
+                            Leave it unticked and every event opens on this site, where the map, the series dates and
+                            add to calendar are, and registration hands off to the source. That is the right choice
+                            for most blocks and is what this calendar has always done.
+                        </p>
+                    </div>
+
+                    <div class="uc-embed-field" data-when-view="sidebar combined">
+                        <label class="uc-embed-label" for="uc-embed-count">How many to show</label>
+                        <input type="number" id="uc-embed-count" class="uc-input uc-input-narrow"
+                               value="10" min="1" max="50" />
+                        <p class="description">The next N dates. Occurrences, so a weekly group appears once per date. Fewer are shown if fewer exist.</p>
+                    </div>
+
+                    <div class="uc-embed-field" data-when-view="sidebar">
+                        <label class="uc-embed-label" for="uc-embed-heading">Heading above the list</label>
+                        <input type="text" id="uc-embed-heading" class="uc-input"
+                               value="Upcoming event dates" maxlength="80" />
+                        <p class="description">Clear this field for no heading at all. The block is embedded inside a page that has its own headings, so it renders as an H3 and never claims a level above the section it sits in.</p>
+                    </div>
+
+                                        <div class="uc-embed-field">
+                        <label class="uc-embed-label" for="uc-embed-filter-type">Limit to</label>
+                        <select id="uc-embed-filter-type" class="uc-input">
+                            <option value="" selected>All events</option>
+                            <option value="organizer">One organizer</option>
+                            <option value="series">Series</option>
+                            <option value="category">One category</option>
+                        </select>
+                        <p class="description">All events is the default, so a block shows the whole calendar unless it is deliberately narrowed. Organizer is usually the right narrowing for a program page: a team&rsquo;s work is often several series and several categories.</p>
+                    </div>
+
+                    <div class="uc-embed-field" data-when-filter="organizer" hidden>
+                        <label class="uc-embed-label" for="uc-embed-organizer">Which organizer</label>
+                        <select id="uc-embed-organizer" class="uc-input uc-embed-which">
+                                                                                                <option value="alpha"
+                                            data-name="Alpha">Alpha</option>
+                                                                    <option value="beta"
+                                            data-name="Beta">Beta</option>
+                                                                    <option value="cycle-to-zero"
+                                            data-name="Cycle to Zero">Cycle to Zero</option>
+                                                                    <option value="world-aids-day"
+                                            data-name="World AIDS Day">World AIDS Day</option>
+                                                                                    </select>
+                    </div>
+
+                                        <div class="uc-embed-field" data-when-filter="series" hidden>
+                        <span class="uc-embed-label" id="uc-embed-series-label">Which series</span>
+                                                    <div class="uc-embed-pins" id="uc-embed-series" role="group" aria-labelledby="uc-embed-series-label">
+                                                                    <label class="uc-embed-check">
+                                        <input type="checkbox" class="uc-embed-series-id" value="11"
+                                               data-name="Alpha" />
+                                        Alpha                                    </label>
+                                                                    <label class="uc-embed-check">
+                                        <input type="checkbox" class="uc-embed-series-id" value="12"
+                                               data-name="Beta" />
+                                        Beta                                    </label>
+                                                                    <label class="uc-embed-check">
+                                        <input type="checkbox" class="uc-embed-series-id" value="13"
+                                               data-name="Cycle to Zero" />
+                                        Cycle to Zero                                    </label>
+                                                                    <label class="uc-embed-check">
+                                        <input type="checkbox" class="uc-embed-series-id" value="14"
+                                               data-name="World AIDS Day" />
+                                        World AIDS Day                                    </label>
+                                                            </div>
+                                            </div>
+
+                    <div class="uc-embed-field" data-when-filter="category" hidden>
+                        <label class="uc-embed-label" for="uc-embed-category">Which category</label>
+                        <select id="uc-embed-category" class="uc-input uc-embed-which">
+                                                                                                <option value="alpha"
+                                            data-name="Alpha">Alpha</option>
+                                                                    <option value="beta"
+                                            data-name="Beta">Beta</option>
+                                                                    <option value="cycle-to-zero"
+                                            data-name="Cycle to Zero">Cycle to Zero</option>
+                                                                    <option value="world-aids-day"
+                                            data-name="World AIDS Day">World AIDS Day</option>
+                                                                                    </select>
+                    </div>
+
+                                        <div class="uc-embed-field" data-when-view="list calendar sidebar">
+                        <label class="uc-embed-label" for="uc-embed-pin-search">Pin an event</label>
+                                                    <input type="search" id="uc-embed-pin-search" class="uc-input" placeholder="Search by title" autocomplete="off" />
+                            <div class="uc-embed-pins" id="uc-embed-pins" role="group" aria-label="Upcoming events">
+                                                                    <label class="uc-embed-check uc-embed-pin" data-uc-pin-title="world aids day vigil">
+                                        <input type="checkbox" class="uc-embed-pin-id" value="501" />
+                                        World AIDS Day vigil                                        <span class="uc-embed-pin-date">Dec 2, 2026</span>
+                                    </label>
+                                                                    <label class="uc-embed-check uc-embed-pin" data-uc-pin-title="cycle to zero ride">
+                                        <input type="checkbox" class="uc-embed-pin-id" value="502" />
+                                        Cycle to Zero ride                                        <span class="uc-embed-pin-date">Dec 2, 2026</span>
+                                    </label>
+                                                                    <label class="uc-embed-check uc-embed-pin" data-uc-pin-title="cycle to zero social">
+                                        <input type="checkbox" class="uc-embed-pin-id" value="503" />
+                                        Cycle to Zero social                                        <span class="uc-embed-pin-date">Dec 2, 2026</span>
+                                    </label>
+                                                                    <label class="uc-embed-check uc-embed-pin" data-uc-pin-title="alpha meetup">
+                                        <input type="checkbox" class="uc-embed-pin-id" value="504" />
+                                        Alpha meetup                                        <span class="uc-embed-pin-date">Dec 2, 2026</span>
+                                    </label>
+                                                                    <label class="uc-embed-check uc-embed-pin" data-uc-pin-title="transformaciones">
+                                        <input type="checkbox" class="uc-embed-pin-id" value="510" />
+                                        Transformaciones                                        <span class="uc-embed-pin-date">Dec 2, 2026</span>
+                                    </label>
+                                                            </div>
+                            <p class="description">Ticked events show first, marked Featured, in the list and the sidebar.</p>
+                                            </div>
+
+                    <div class="uc-embed-field" data-when-view="list calendar">
+                        <label class="uc-embed-label" for="uc-embed-per-page">Events per page</label>
+                        <input type="number" id="uc-embed-per-page" class="uc-input uc-input-narrow"
+                               value="12" min="1" max="100" />
+                        <p class="description">Visitors load the next batch with a button. Applies to the list; the calendar shows a whole month.</p>
+                    </div>
+
+                                        <div class="uc-embed-field" data-when-view="list calendar combined">
+                        <span class="uc-embed-label">Filters visitors can use</span>
+                        <div class="uc-embed-checks">
+                            <label class="uc-embed-check"><input type="checkbox" id="uc-embed-filter-category" checked /> Category</label>
+                            <label class="uc-embed-check"><input type="checkbox" id="uc-embed-filter-organizer" checked /> Organizer</label>
+                            <label class="uc-embed-check"><input type="checkbox" id="uc-embed-filter-series" checked /> Series</label>
+                        </div>
+                        <p class="description">Any combination, including none. The search box appears whenever at least one is on.</p>
+                    </div>
+                </div>
+
+                <div class="uc-admin-card uc-embed-output">
+                    <h2>Your block</h2>
+                    <textarea id="uc-embed-code" class="uc-embed-code" readonly rows="9"
+                              onfocus="this.select();"></textarea>
+                    <div class="uc-embed-actions">
+                        <button type="button" class="button button-primary" id="uc-embed-copy">Copy block</button>
+                        <span class="uc-embed-copied" id="uc-embed-copied" aria-live="polite"></span>
+                    </div>
+                    <p class="description">
+                        Paste it into an HTML or Custom HTML block. To filter by venue as well, add
+                        <code>data-venue="venue-slug"</code> to the block by hand.
+                    </p>
+                </div>
+            </div>
+
+            <div class="uc-admin-card uc-embed-preview-card">
+                <h2>Preview</h2>
+                <p class="description">This is the block above, running for real against the embed endpoint.</p>
+                <div class="uc-embed-preview" id="uc-embed-preview"></div>
+            </div>
+        </div>
+        <script src="vendor/jquery-3.7.1.min.js"></script><script src="../admin/js/admin.js"></script></body></html>

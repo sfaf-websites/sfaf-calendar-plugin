@@ -241,7 +241,10 @@ class SFAF_Embed {
                 'category'     => array( 'type' => 'string',  'default' => '',      'sanitize_callback' => 'sanitize_text_field' ),
                 'organizer'    => array( 'type' => 'string',  'default' => '',      'sanitize_callback' => 'sanitize_text_field' ),
                 'venue'        => array( 'type' => 'string',  'default' => '',      'sanitize_callback' => 'sanitize_text_field' ),
-                'series'       => array( 'type' => 'integer', 'default' => 0,       'sanitize_callback' => 'absint' ),
+                // One series or several, comma separated (3.147.0). A string, so a
+                // list is not refused as "not an integer"; one number is read as
+                // absint() always read it. See SFAF_Shortcodes::series_list().
+                'series'       => array( 'type' => 'string',  'default' => '',      'sanitize_callback' => function ( $value ) { return SFAF_Shortcodes::series_list( $value ); } ),
                 // The search box. sanitize_text_field is a WordPress userland
                 // function, so it tolerates the three arguments core passes a
                 // sanitize_callback: see the long note above.
@@ -482,7 +485,7 @@ class SFAF_Embed {
             'filters'            => (string) $request->get_param( 'filters' ),
             'pin'                => SFAF_Shortcodes::pin_list( (string) $request->get_param( 'pin' ) ),
             'venue'        => (string) $request->get_param( 'venue' ),
-            'series'       => absint( $request->get_param( 'series' ) ),
+            'series'       => SFAF_Shortcodes::series_list( $request->get_param( 'series' ) ),
             /*
              * Capped, because this is a public endpoint and the search term is
              * the one parameter a caller can put arbitrary length into.

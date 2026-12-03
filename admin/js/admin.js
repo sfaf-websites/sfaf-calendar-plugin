@@ -800,6 +800,16 @@
             var $which = type ? $('#uc-embed-' + type) : $();
             var value = $which.length ? ($which.val() || '') : '';
             var name = $which.length ? ($which.find('option:selected').attr('data-name') || '') : '';
+            /* Series are ticks, one or several (3.147.0): the ids in list
+             * order, comma separated, and their names for the comment. */
+            if (type === 'series') {
+                var $ticked = $('.uc-embed-series-id:checked');
+                value = $ticked.map(function () { return this.value; }).get().join(',');
+                var names = $ticked.map(function () { return $(this).attr('data-name') || ''; }).get();
+                name = names.length > 1
+                    ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1]
+                    : (names[0] || '');
+            }
 
             return {
                 view: view,

@@ -55,7 +55,7 @@ class SFAF_Shortcodes {
      * added here reaches all three at once.
      *
      * @param array $raw Any array with some of: category, organizer, series, venue.
-     * @return array{category:string,organizer:string,series:int,venue:string}
+     * @return array{category:string,organizer:string,series:string,venue:string}
      */
     private function normalize_filters( $raw ) {
         return array(
@@ -64,7 +64,8 @@ class SFAF_Shortcodes {
             'category'  => SFAF_Slug_Aliases::resolve_list( 'uc_event_category', $this->slug_list( isset( $raw['category'] ) ? $raw['category'] : '' ) ),
             'organizer' => SFAF_Slug_Aliases::resolve_list( 'uc_organizer', $this->slug_list( isset( $raw['organizer'] ) ? $raw['organizer'] : '' ) ),
             'venue'     => $this->slug_list( isset( $raw['venue'] ) ? $raw['venue'] : '' ),
-            'series'    => isset( $raw['series'] ) ? absint( $raw['series'] ) : 0,
+            // One series or several (3.147.0); see series_list().
+            'series'    => isset( $raw['series'] ) ? self::series_list( $raw['series'] ) : '',
             /*
              * SEARCH IS A FILTER LIKE THE REST OF THEM.
              *
@@ -119,6 +120,59 @@ class SFAF_Shortcodes {
             /* Pinned event ids, as the snippet wrote them (3.111.0). See pinned_ids(). */
             'pin'       => self::pin_list( isset( $raw['pin'] ) ? $raw['pin'] : '' ),
         );
+    }
+
+    /**
+     * A block's series scope as text (3.147.0): one number, as every snippet
+     * before 3.147.0 carries, or several separated by commas. Each part is read
+     * as absint() always read the one number, zeros are dropped, each number
+     * is kept once in the order given, at most 50. One number comes back as
+     * absint() made it, so a single-series snippet renders exactly as before.
+     *
+     * @param mixed $raw
+     * @return string '' for none.
+     */
+    public static function series_list( $raw ) {
+        $out = array();
+        foreach ( explode( ',', (string) $raw ) as $part ) {
+            $n = absint( trim( $part ) );
+            if ( $n > 0 && ! in_array( $n, $out, true ) ) {
+                $out[] = $n;
+            }
+            if ( count( $out ) >= 50 ) {
+                break;
+            }
+        }
+        return implode( ',', $out );
+    }
+
+    /**
+     * The series terms a scope names, each number resolved as one always was
+     * (SFAF_Series::resolve(), the legacy parent id first). Unknown ones drop.
+     *
+     * @param string $list series_list() text.
+     * @return int[]
+     */
+    private function series_terms( $list ) {
+        $ids = array();
+        foreach ( explode( ',', (string) $list ) as $part ) {
+            $id = SFAF_Series::resolve( (int) $part );
+            if ( $id > 0 && ! in_array( $id, $ids, true ) ) {
+                $ids[] = $id;
+            }
+        }
+        return $ids;
+    }
+
+    /**
+     * The scope as a data attribute: the list, or "0" for none, as the single
+     * number always printed.
+     *
+     * @param string $list
+     * @return string
+     */
+    private function series_attr( $list ) {
+        return '' === (string) $list ? '0' : (string) $list;
     }
 
     /**
@@ -522,7 +576,7 @@ class SFAF_Shortcodes {
         // "This series" includes the events shown in it through "Also show
         // this event in series" since 3.145.0, as the series filter has since
         // 3.143.1. See apply_series_scope().
-        $this->apply_series_scope( $args, SFAF_Series::resolve( $filters['series'] ) );
+        $this->apply_series_scope( $args, $this->series_terms( $filters['series'] ) );
 
         /*
          * THE GROUPS THE VISITOR CHOSE. Several slugs are an OR, because
@@ -578,21 +632,23 @@ class SFAF_Shortcodes {
     /**
      * A snippet's series scope, series="123", as a clause on $args (3.145.0):
      * the events in that series and the ones shown in it through "Also show
-     * this event in series", by the groups' own mechanism. The number is
-     * resolved as it always was (SFAF_Series::resolve()).
+     * this event in series", by the groups' own mechanism. Each number is
+     * resolved as it always was (series_terms()). Several series (3.147.0)
+     * are an OR: an event in any of them, or shown in any of them.
      *
-     * @param array $args    WP_Query args, changed in place.
-     * @param int   $term_id The resolved series term, 0 for none.
+     * @param array $args     WP_Query args, changed in place.
+     * @param int[] $term_ids The resolved series terms, empty for none.
      */
-    private function apply_series_scope( &$args, $term_id ) {
-        $term_id = (int) $term_id;
-        if ( $term_id <= 0 ) {
+    private function apply_series_scope( &$args, $term_ids ) {
+        $term_ids = array_values( array_filter( array_map( 'intval', (array) $term_ids ) ) );
+        if ( ! $term_ids ) {
             return;
         }
-        $this->apply_series_terms( $args, array( $term_id ), array(
+        $this->apply_series_terms( $args, $term_ids, array(
             'taxonomy' => SFAF_Series::TAXONOMY,
             'field'    => 'term_id',
-            'terms'    => $term_id,
+            // One series keeps the clause it always had.
+            'terms'    => 1 === count( $term_ids ) ? $term_ids[0] : $term_ids,
         ) );
     }
 
@@ -1166,7 +1222,7 @@ class SFAF_Shortcodes {
         }
         // Same resolution as list_query_args(); see the note there on why the
         // number in an existing snippet keeps meaning what it always meant.
-        $this->apply_series_scope( $args, SFAF_Series::resolve( $filters['series'] ) );
+        $this->apply_series_scope( $args, $this->series_terms( $filters['series'] ) );
 
         // The chosen groups, so the grid cannot contradict the list beside it.
         // Already clamped by whoever built these filters.
@@ -1940,10 +1996,14 @@ class SFAF_Shortcodes {
      */
     private function see_all_url( $filters ) {
         $group = '';
-        if ( $filters['series'] ) {
-            $term  = get_term( SFAF_Series::resolve( $filters['series'] ), SFAF_Series::TAXONOMY );
-            $group = ( $term && ! is_wp_error( $term ) ) ? (string) $term->slug : '';
+        $slugs = array();
+        foreach ( $this->series_terms( $filters['series'] ) as $term_id ) {
+            $term = get_term( $term_id, SFAF_Series::TAXONOMY );
+            if ( $term && ! is_wp_error( $term ) ) {
+                $slugs[] = (string) $term->slug;
+            }
         }
+        $group = implode( ',', $slugs );
 
         $home = sfaf_calendar_home_url();
         if ( '' !== $home ) {
@@ -3528,7 +3588,7 @@ class SFAF_Shortcodes {
          * can only ever contain the one thing the block already is, and a filter
          * whose only option is "what you are looking at" is furniture.
          */
-        $available_groups = ( empty( $rows['series'] ) || $filters['series'] > 0 )
+        $available_groups = ( empty( $rows['series'] ) || '' !== $filters['series'] )
             ? array()
             : $this->available_groups( $filters );
         $requested_groups = ( null === $args['active_groups'] )
@@ -3677,7 +3737,7 @@ class SFAF_Shortcodes {
              data-active-organizer="<?php echo esc_attr( $active_organizer ); ?>"
              data-filter-category="<?php echo esc_attr( $filters['category'] ); ?>"
              data-filter-organizer="<?php echo esc_attr( $filters['organizer'] ); ?>"
-             data-filter-series="<?php echo (int) $filters['series']; ?>"
+             data-filter-series="<?php echo esc_attr( $this->series_attr( $filters['series'] ) ); ?>"
              data-filter-venue="<?php echo esc_attr( $filters['venue'] ); ?>"
              <?php // Carried so paging and "load more" keep the search applied. ?>
              data-filter-s="<?php echo esc_attr( $filters['s'] ); ?>"
@@ -4270,7 +4330,7 @@ class SFAF_Shortcodes {
              data-per-page="<?php echo (int) $per_page; ?>"
              data-filter-category="<?php echo esc_attr( $filters['category'] ); ?>"
              data-filter-organizer="<?php echo esc_attr( $filters['organizer'] ); ?>"
-             data-filter-series="<?php echo (int) $filters['series']; ?>"
+             data-filter-series="<?php echo esc_attr( $this->series_attr( $filters['series'] ) ); ?>"
              data-filter-venue="<?php echo esc_attr( $filters['venue'] ); ?>"
              data-pagination="<?php echo esc_attr( $style ); ?>"
              data-page="<?php echo (int) $paged; ?>"
@@ -4376,7 +4436,7 @@ class SFAF_Shortcodes {
              * the block was generated without. */
             'filters'         => isset( $_POST['filters'] ) ? sanitize_text_field( wp_unslash( $_POST['filters'] ) ) : '',
             'venue'           => isset( $_POST['venue'] ) ? sanitize_text_field( wp_unslash( $_POST['venue'] ) ) : '',
-            'series'          => isset( $_POST['series'] ) ? absint( $_POST['series'] ) : 0,
+            'series'          => isset( $_POST['series'] ) ? self::series_list( wp_unslash( $_POST['series'] ) ) : '',
             's'               => isset( $_POST['s'] ) ? sanitize_text_field( wp_unslash( $_POST['s'] ) ) : '',
             'pin'             => isset( $_POST['pin'] ) ? self::pin_list( wp_unslash( $_POST['pin'] ) ) : '',
             'per_page'        => isset( $_POST['per_page'] ) ? intval( $_POST['per_page'] ) : '',

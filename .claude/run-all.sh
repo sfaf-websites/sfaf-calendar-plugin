@@ -282,6 +282,8 @@ for f in .claude/*.php; do
     plant-31450.php) continue ;;       # a fault planter for the 3.145.0 checks, run with the release, and it drives Chrome
     release-31460-live.php) continue ;;  # run below with --run
     plant-31460.php) continue ;;       # a fault planter for the 3.146.0 checks, run with the release, and it drives Chrome
+    release-31470-live.php) continue ;;  # run below with --run
+    plant-31470.php) continue ;;       # a fault planter for the 3.147.0 checks, run with the release, and it drives Chrome
     series-filter-kit.php) continue ;;  # loaded by the 3.143.1 checks, not a check
     release-31390-live.php) continue ;;  # run below with --run
     plant-31390.php) continue ;;       # a fault planter for the 3.139.0 check, run with the release, and it drives Chrome
@@ -627,6 +629,7 @@ run "release-31441-live --run" php .claude/release-31441-live.php --run
 run "release-31442-live --run" php .claude/release-31442-live.php --run
 run "release-31450-live --run" php .claude/release-31450-live.php --run
 run "release-31460-live --run" php .claude/release-31460-live.php --run
+run "release-31470-live --run" php .claude/release-31470-live.php --run
 # The embed in its shadow root under a hostile host stylesheet, and the combined
 # sidebar ending at its content (3.111.0 J and K), at 1280px and 390px.
 run "embed-isolation-live --run" php .claude/embed-isolation-live.php --run

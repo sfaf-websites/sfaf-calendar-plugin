@@ -160,6 +160,9 @@ $cases = array(
     'a search'               => array_merge( $sfaf, array( 's' => 'Event 1' ) ),
     'a pinned event'         => array_merge( $sfaf, array( 'pin' => '7' ) ),
     'isolated'               => array_merge( $sfaf, array( 'isolate' => 'yes' ) ),
+    // One series, as every snippet before 3.147.0 names it (3.147.0 reads a list there).
+    'one series'             => array_merge( $sfaf, array( 'series' => 11 ) ),
+    'one series, sidebar'    => array_merge( $sfaf, array( 'view' => 'sidebar', 'count' => 4, 'series' => '12' ) ),
 );
 $out['embed'] = array();
 foreach ( $cases as $name => $p ) {

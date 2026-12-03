@@ -2091,7 +2091,7 @@ class SFAF_Admin {
                         <select id="uc-embed-filter-type" class="uc-input">
                             <option value="" selected>All events</option>
                             <option value="organizer">One organizer</option>
-                            <option value="series">One series</option>
+                            <option value="series">Series</option>
                             <option value="category">One category</option>
                         </select>
                         <p class="description">All events is the default, so a block shows the whole calendar unless it is deliberately narrowed. Organizer is usually the right narrowing for a program page: a team&rsquo;s work is often several series and several categories.</p>
@@ -2111,18 +2111,28 @@ class SFAF_Admin {
                         </select>
                     </div>
 
+                    <?php
+                    /*
+                     * SEVERAL SERIES (3.147.0): ticks, written to the snippet as
+                     * data-series="12,34". One tick writes the one number every
+                     * earlier snippet carries. Drawn as the pin list is.
+                     */
+                    ?>
                     <div class="uc-embed-field" data-when-filter="series" hidden>
-                        <label class="uc-embed-label" for="uc-embed-series">Which series</label>
-                        <select id="uc-embed-series" class="uc-input uc-embed-which">
-                            <?php if ( empty( $series ) ) : ?>
-                                <option value="">No series yet</option>
-                            <?php else : ?>
+                        <span class="uc-embed-label" id="uc-embed-series-label">Which series</span>
+                        <?php if ( empty( $series ) ) : ?>
+                            <p class="description">No series yet.</p>
+                        <?php else : ?>
+                            <div class="uc-embed-pins" id="uc-embed-series" role="group" aria-labelledby="uc-embed-series-label">
                                 <?php foreach ( $series as $term_id => $title ) : ?>
-                                    <option value="<?php echo (int) $term_id; ?>"
-                                            data-name="<?php echo esc_attr( $title ); ?>"><?php echo esc_html( $title ); ?></option>
+                                    <label class="uc-embed-check">
+                                        <input type="checkbox" class="uc-embed-series-id" value="<?php echo (int) $term_id; ?>"
+                                               data-name="<?php echo esc_attr( $title ); ?>" />
+                                        <?php echo esc_html( $title ); ?>
+                                    </label>
                                 <?php endforeach; ?>
-                            <?php endif; ?>
-                        </select>
+                            </div>
+                        <?php endif; ?>
                     </div>
 
                     <div class="uc-embed-field" data-when-filter="category" hidden>
