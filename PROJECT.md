@@ -9204,6 +9204,43 @@ Decisions settled in conversation that have no code yet. They live here because
 a chat ends and this file does not. Move an entry into the body of this document
 when it ships, and delete it here.
 
+### 3.148.0: Add attendee, check-in columns, the post-event report (agreed 2026-12-07)
+
+caladmin only; the embed must not change (`embed-identity-test.php` against
+3.147.0). Built only after 3.147.0 is released, and nothing else goes in it.
+
+- **Add attendee**: a green button above the registrations on the RSVP page
+  opens a dialog with large, simple fields, for the guest or the staff member
+  checking people in: First name and Last name (required), Email (optional),
+  Phone (optional) with Text or WhatsApp. A phone and a channel show the public
+  RSVP form's own consent line and tick, and the tick is then required. The
+  event's own RSVP questions follow, all optional here. Saving registers the
+  person, checks them in at once and marks them **Walk-in**, shown on the RSVP
+  page. It adds one more attendee even when the event is full or has a
+  waitlist. **No confirmation is sent**: no email, text or WhatsApp.
+- **CSV export** gains, on every row: Checked in (yes or no), the check-in
+  time, and the Walk-in mark.
+- **A PDF post-event report** from a button on the RSVP page, branded per the
+  brand guide and `DESIGN.md` (logo, Montserrat headings, the approved
+  palette). Header: event name, date and location. Summary: registered ahead,
+  checked in, didn't come, walk-ins, canceled, attendance rate. Then every
+  registration with its check-in status and the Walk-in mark. Two ticks before
+  it is made, "Include phone numbers" and "Include emails", both off by
+  default; with neither, the list is names only.
+- **"Team admin" (3.146.0) is renamed "Change notifications"** everywhere it
+  shows: the column heading and ticks on Users & Teams, and the change emails'
+  wording ("You're getting this because you get change notifications for
+  [team]"). Label and wording only; who gets the emails does not change.
+
+### 3.149.0: Last name required (agreed 2026-12-07)
+
+An embed change (`embed-identity-test.php` against 3.148.0, every difference
+reported). Built only after 3.148.0 is released, and nothing else goes in it.
+A "Last name required" tick in Edit event's RSVP settings, off by default (and
+on Add event, which offers the same settings, CLAUDE.md 7). Ticked, the public
+RSVP form for that event will not submit without a last name; a single letter,
+an initial, counts. The error is in English and Spanish.
+
 ### Series followers count events shown in the series (agreed 2026-11-19)
 
 Nothing tells series followers about new dates yet (they get only the follow
