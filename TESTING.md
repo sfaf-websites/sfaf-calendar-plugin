@@ -9,7 +9,7 @@ reading the repository. Each item says what to do and why it needs a person.
 backlog, not a record of what has been checked. What a test proved, if it is
 worth keeping, belongs in `PROJECT.md`.
 
-**Outstanding: 463 items.** Quick 371, needs real conditions 87, blocked on other
+**Outstanding: 467 items.** Quick 374, needs real conditions 88, blocked on other
 people 5.
 
 ---
@@ -4931,8 +4931,8 @@ from Deleted. A rejected submission is not listed under Deleted.
 ### 1.372 Team admin boxes, and Calendar users folded (3.146.0)
 
 On Users & Teams, Calendar users is shut on arrival and opens on its heading.
-Open a team: each member has a Team admin box just before the x, under a Team
-admin heading. Tick two people, save, and reopen the team: both are still
+Open a team: each member has a box just before the x, under a Change
+notifications heading (Team admin until 3.148.0). Tick two people, save, and reopen the team: both are still
 ticked. Untick one person's membership and save: they are out of the team and
 no longer its admin.
 
@@ -4950,6 +4950,40 @@ snippet names one series: it shows what it showed before installing.
 **Why it needs a person:** the live endpoint, a real page on sfaf.org, and its
 cache.
 
+### 1.374 Add attendee, on a phone at the door (3.148.0)
+
+On a phone, open a real event's RSVP page in caladmin and press Add attendee.
+The dialog fills the screen with the first name ready to type into. Add one
+person with a first and last name only: the page says they were added and
+checked in, and their row says Walk-in and Checked in. Add a second with an
+email, Text and a real phone of yours, and the consent tick: no confirmation
+email or text arrives. Try a third with Text and no tick: it refuses, keeps
+what was typed, and says why. Then do it on an event that is full: it still
+adds them. Say whether the fields are big enough to use standing up.
+
+**Why it needs a person:** a real phone, real Twilio and mail settings, and
+whether nothing really is sent.
+
+### 1.375 The CSV's check-in columns (3.148.0)
+
+On an event with some people checked in and one walk-in, press Export CSV and
+open it in Excel. Every row has Checked In (Yes or No), Check-in Time (the
+time for those who came) and Walk-in (Yes for the walk-in only).
+
+**Why it needs a person:** Excel's reading of the real file.
+
+### 1.376 The post-event report (3.148.0)
+
+On the same event, press Post-event report and Create PDF with both boxes
+off: the PDF opens in a new tab with the SFAF logo, the event's name, date and
+place, six figures and every registration by name only, walk-ins marked.
+Check the figures against the RSVP page. Make it again with Include emails and
+Include phone numbers ticked: those columns appear. Print one page, and open
+it on a phone. Say whether it looks right beside the brand guide, and whether
+a name with an accent (é, ñ) reads correctly.
+
+**Why it needs a person:** a real PDF reader and printer, and a judgment
+against the brand guide.
 ### 1.370 Long words in the month grid break with a hyphen in every browser (3.145.0)
 
 On sfaf.org's calendar page, in Chrome on Windows, Chrome on Android, Safari
@@ -6207,6 +6241,9 @@ The team admin gets an email for each, saying who made it and what it was
 before and after ("Time changed from 6 pm to 7 pm by ..."), with a link that
 opens the event. Make one change as the team admin: no email to them. Change
 the time on all upcoming dates of a repeating event: one email listing them.
+From 3.148.0 each email ends "You're getting this because you get change
+notifications for" the team's name; ticked on two teams that both have the
+event, it names both.
 
 **Why it needs a person:** the build has no WordPress, so the hooks a real save
 fires were run by hand in the test; real saves and real mail.
@@ -6218,6 +6255,16 @@ page is gone from WordPress's trash and the event is still under Deleted.
 After 61 days the event is gone too.
 
 **Why it needs a person:** WordPress's daily job over real weeks.
+
+### 2.90 Schema 21 on install, and a big event's report (3.148.0)
+
+After installing 3.148.0, open any event's RSVP page: it loads, and Add
+attendee works (schema 21 adds the walk_in column; if it did not run, the save
+fails with "Something went wrong"). Then, on the largest real event with
+check-ins, make the report: say how long it took and how many pages it ran to.
+
+**Why it needs a person:** the real database's upgrade and a real event's
+size.
 
 ## 3. Blocked on other people
 

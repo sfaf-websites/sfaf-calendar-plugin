@@ -829,6 +829,12 @@ class SFAF_Portal {
                 return;
             }
         }
+        // The post-event report, a PDF (3.148.0).
+        if ( isset( $segments[0], $segments[1] ) && $segments[0] === 'rsvps' && $segments[1] === 'report' ) {
+            if ( $this->export_report() ) {
+                return;
+            }
+        }
         if ( isset( $segments[0], $segments[1] ) && $segments[0] === 'optins' && $segments[1] === 'export' ) {
             if ( $this->export_optins_csv() ) {
                 return;
@@ -2474,6 +2480,32 @@ class SFAF_Portal {
                 }
                 SFAF_Checkin::set_count( $event_id, isset( $_POST['attendance'] ) ? (int) $_POST['attendance'] : 0 );
                 $this->redirect( 'rsvps', array( 'event_id' => $event_id, 'msg' => 'attendance_saved' ) );
+                break;
+
+            /* ---- Add attendee (3.148.0). See SFAF_RSVP::add_walk_in(). ---- */
+            case 'add_attendee':
+                $event_id = isset( $_POST['event_id'] ) ? (int) $_POST['event_id'] : 0;
+                $post     = $event_id ? get_post( $event_id ) : null;
+                if ( ! $post || 'uc_event' !== $post->post_type || ! $this->can_edit_event( $user, $post ) ) {
+                    wp_die( 'Denied' );
+                }
+                $typed = array(
+                    'first_name'   => wp_unslash( (string) ( $_POST['wi_first'] ?? '' ) ),
+                    'last_name'    => wp_unslash( (string) ( $_POST['wi_last'] ?? '' ) ),
+                    'email'        => wp_unslash( (string) ( $_POST['wi_email'] ?? '' ) ),
+                    'phone'        => sanitize_text_field( wp_unslash( (string) ( $_POST['wi_phone'] ?? '' ) ) ),
+                    'text_channel' => sanitize_key( wp_unslash( (string) ( $_POST['wi_channel'] ?? '' ) ) ),
+                    'consent'      => ! empty( $_POST['wi_consent'] ),
+                    'answers'      => isset( $_POST['wi_q'] ) && is_array( $_POST['wi_q'] ) ? map_deep( wp_unslash( $_POST['wi_q'] ), 'sanitize_text_field' ) : array(),
+                    'answers_more' => isset( $_POST['wi_q_more'] ) && is_array( $_POST['wi_q_more'] ) ? map_deep( wp_unslash( $_POST['wi_q_more'] ), 'sanitize_text_field' ) : array(),
+                );
+                $added = SFAF_RSVP::add_walk_in( $event_id, $typed );
+                if ( empty( $added['success'] ) ) {
+                    // Back to the dialog, open, with what was typed and why it was refused.
+                    set_transient( 'sfaf_walkin_said_' . $user->ID, array( 'event_id' => $event_id, 'error' => (string) $added['message'], 'typed' => $typed ), 5 * MINUTE_IN_SECONDS );
+                    $this->redirect( 'rsvps', array( 'event_id' => $event_id ) );
+                }
+                $this->redirect( 'rsvps', array( 'event_id' => $event_id, 'msg' => 'attendee_added' ) );
                 break;
 
             /* ---- Email registrants (3.110.0). See SFAF_Registrant_Mail. --- */
@@ -4701,16 +4733,44 @@ class SFAF_Portal {
         // exports of the same table with different headings is how the wrong
         // one gets pasted into Salesforce.
         $out = fopen( 'php://output', 'w' );
-        fputcsv( $out, array( 'Event', 'First Name', 'Last Name', 'Email', 'Phone', 'Status', 'Date Registered' ) );
+        // Checked In, Check-in Time and Walk-in on every row (3.148.0).
+        fputcsv( $out, array( 'Event', 'First Name', 'Last Name', 'Email', 'Phone', 'Status', 'Date Registered', 'Checked In', 'Check-in Time', 'Walk-in' ) );
         foreach ( $rsvps as $r ) {
             $title = SFAF_RSVP::event_label( $r );
+            $in    = ! empty( $r->checked_in_at );
             fputcsv( $out, array(
                 $this->csv( $title ), $this->csv( $r->first_name ), $this->csv( $r->last_name ),
                 $this->csv( $r->email ),
                 $this->csv( $r->phone ), $this->csv( $r->status ), $this->csv( $r->created_at ),
+                $in ? 'Yes' : 'No', $in ? $this->csv( $r->checked_in_at ) : '', ! empty( $r->walk_in ) ? 'Yes' : 'No',
             ) );
         }
         fclose( $out );
+        exit;
+    }
+
+    /**
+     * THE POST-EVENT REPORT (3.148.0): one event's, by the event gate alone.
+     * There is no report of every event, so no unscoped case to keep to admins.
+     */
+    private function export_report() {
+        $nonce = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '';
+        if ( ! is_user_logged_in() || ! wp_verify_nonce( $nonce, 'uc_portal_report' ) ) {
+            return $this->session_ended( 'download' );
+        }
+        $event_id = isset( $_GET['event_id'] ) ? intval( $_GET['event_id'] ) : 0;
+        $event    = $event_id ? get_post( $event_id ) : null;
+        if ( ! $event || 'uc_event' !== $event->post_type || ! $this->can_edit_event( wp_get_current_user(), $event ) ) {
+            wp_die( 'Denied' );
+        }
+        $bytes = SFAF_Event_Report::pdf( $event_id, ! empty( $_GET['phones'] ), ! empty( $_GET['emails'] ) );
+        if ( '' === $bytes ) {
+            wp_die( 'The report could not be made: its fonts are missing from the plugin.' );
+        }
+        header( 'Content-Type: application/pdf' );
+        header( 'Content-Disposition: inline; filename="' . SFAF_Event_Report::filename( $event_id ) . '"' );
+        header( 'Content-Length: ' . strlen( $bytes ) );
+        echo $bytes; // phpcs:ignore WordPress.Security.EscapeOutput -- a PDF's bytes
         exit;
     }
 
@@ -5300,6 +5360,7 @@ class SFAF_Portal {
             // Preferences (3.102.0).
             'prefs_saved'   => 'Preferences saved.',
             'attendance_saved' => 'Attendance saved.',
+            'attendee_added'   => 'Added and checked in. Nothing was sent to them.',
             'password_changed' => 'Password changed. You are still signed in.',
         );
         $key = sanitize_key( $_GET['msg'] );
@@ -19345,8 +19406,10 @@ class SFAF_Portal {
                 <?php endif; ?>
                 <a href="<?php echo esc_url( $this->url( 'events' ) ); ?>" class="uc-btn">&larr; Events</a>
                 <a href="<?php echo esc_url( $export ); ?>" class="uc-btn">Export CSV</a>
+                <?php if ( $event ) { $this->render_report_button( $event_id ); } ?>
             </div>
         </div>
+        <?php if ( $event ) { $this->render_report_panel( $event_id ); } ?>
 
         <?php
         /*
@@ -19572,7 +19635,7 @@ class SFAF_Portal {
         ?>
 
         <div class="uc-card">
-            <div class="uc-card-head"><h2><?php echo count( $rsvps ); ?> registrations</h2></div>
+            <div class="uc-card-head"><h2><?php echo count( $rsvps ); ?> registrations</h2><?php if ( $event && ! empty( $ck_edit ) ) { $this->render_add_attendee( $user, $event_id ); } ?></div>
             <?php if ( $event && ! empty( $ck_edit ) ) : // Check-in, above the table (3.110.1). ?>
                 <div class="uc-checkin-bar" data-uc-checkin-bar>
                     <form method="post" action="<?php echo esc_url( $this->url( 'rsvps' ) ); ?>" class="uc-checkin-mode" aria-label="How to record who came">
@@ -19702,6 +19765,9 @@ class SFAF_Portal {
                                 $last = trim( (string) $r->last_name );
                                 echo '' !== $last ? ' ' . esc_html( $last ) : '';
                                 echo self::lang_tag( SFAF_Texts::lang_of( $r ) );
+                                if ( ! empty( $r->walk_in ) ) {
+                                    echo ' <span class="uc-texts-mark uc-walkin-mark" data-uc-walkin-mark>Walk-in</span>';
+                                }
                             ?></td>
                             <td class="uc-rc-email<?php echo '' === (string) $r->email ? ' uc-rc-none' : ''; ?>"><?php echo '' !== (string) $r->email ? esc_html( $r->email ) : '<span class="uc-muted">&ndash;</span>'; ?></td>
                             <td class="uc-rc-phone<?php echo '' === trim( (string) $r->phone ) ? ' uc-rc-none' : ''; ?>"><?php echo esc_html( $r->phone ); ?><?php if ( '' !== (string) ( $r->text_channel ?? '' ) ) : ?> <span class="uc-texts-mark" data-uc-texts-mark="<?php echo esc_attr( $r->text_channel ); ?>"><?php echo esc_html( SFAF_Texts::channel_label( $r->text_channel ) ); ?></span><?php elseif ( ! empty( $r->text_opt_in ) ) : ?> <span class="uc-texts-mark uc-texts-mark-old" data-uc-texts-mark="old" title="Ticked &quot;Text me about this event&quot; before 3.130.0. Gets no texts.">Old text tick</span><?php endif; ?></td>
@@ -19823,6 +19889,138 @@ class SFAF_Portal {
      * passed in the route. Preview answers JSON; send redirects with what it
      * did in a transient the list reads once.
      */
+    /**
+     * ADD ATTENDEE (3.148.0): the button above the registrations and its
+     * dialog, the centred dialog component Cancel event uses. With no script
+     * the panel stays in the page and its form works as it reads. A refused
+     * save comes back with the dialog open, what was typed in it, and why.
+     * Nothing is sent to the person added (SFAF_RSVP::add_walk_in()).
+     */
+    private function render_add_attendee( $user, $event_id ) {
+        $said = get_transient( 'sfaf_walkin_said_' . $user->ID );
+        if ( is_array( $said ) && (int) ( $said['event_id'] ?? 0 ) === (int) $event_id ) {
+            delete_transient( 'sfaf_walkin_said_' . $user->ID );
+        } else {
+            $said = null;
+        }
+        $t        = $said ? (array) $said['typed'] : array();
+        $v        = function ( $k ) use ( $t ) { return isset( $t[ $k ] ) && is_string( $t[ $k ] ) ? $t[ $k ] : ''; };
+        $channels = SFAF_Texts::form_channels();
+        $channel  = in_array( $v( 'text_channel' ), $channels, true ) ? $v( 'text_channel' ) : '';
+        $format   = SFAF_Online::is_hybrid( $event_id ) ? SFAF_Online::MODE_IN_PERSON : '';
+        $picked   = isset( $t['answers'] ) && is_array( $t['answers'] ) ? $t['answers'] : array();
+        $more     = isset( $t['answers_more'] ) && is_array( $t['answers_more'] ) ? $t['answers_more'] : array();
+        $form_id  = 'uc-walkin-form';
+        ?>
+        <button type="button" class="uc-btn uc-btn-primary" data-uc-dialog-open="uc-walkin" data-uc-walkin-open>Add attendee</button>
+        <div class="uc-dialog-panel uc-walkin" id="uc-walkin" data-uc-dialog-panel data-uc-walkin
+             role="group" aria-labelledby="uc-walkin-title"<?php echo $said ? ' data-uc-dialog-autoopen' : ''; ?>>
+            <h2 class="uc-dialog-title" id="uc-walkin-title">Add attendee</h2>
+            <p class="uc-dialog-lead">They are registered and checked in. Nothing is sent to them.</p>
+            <?php if ( $said ) : ?>
+                <p class="uc-notice uc-notice-error" role="alert" data-uc-walkin-error><?php echo esc_html( (string) $said['error'] ); ?></p>
+            <?php endif; ?>
+            <form method="post" action="<?php echo esc_url( $this->url( 'rsvps' ) ); ?>" id="<?php echo esc_attr( $form_id ); ?>" class="uc-walkin-form">
+                <input type="hidden" name="uc_action" value="add_attendee" />
+                <input type="hidden" name="event_id" value="<?php echo (int) $event_id; ?>" />
+                <?php wp_nonce_field( 'uc_portal_add_attendee', 'uc_nonce' ); ?>
+                <div class="uc-walkin-names">
+                    <label class="uc-field">
+                        <span class="uc-field-label">First name</span>
+                        <input type="text" name="wi_first" required autocomplete="off" value="<?php echo esc_attr( $v( 'first_name' ) ); ?>" data-uc-dialog-focus />
+                    </label>
+                    <label class="uc-field">
+                        <span class="uc-field-label">Last name</span>
+                        <input type="text" name="wi_last" required autocomplete="off" value="<?php echo esc_attr( $v( 'last_name' ) ); ?>" />
+                    </label>
+                </div>
+                <label class="uc-field">
+                    <span class="uc-field-label">Email (optional)</span>
+                    <input type="email" name="wi_email" autocomplete="off" inputmode="email" value="<?php echo esc_attr( $v( 'email' ) ); ?>" />
+                </label>
+                <label class="uc-field">
+                    <span class="uc-field-label">Phone (optional)</span>
+                    <input type="tel" name="wi_phone" autocomplete="off" inputmode="tel" value="<?php echo esc_attr( $v( 'phone' ) ); ?>" data-uc-walkin-phone />
+                </label>
+                <?php if ( $channels ) : ?>
+                    <fieldset class="uc-walkin-channel" data-uc-walkin-channel>
+                        <legend>Event updates by</legend>
+                        <label class="uc-check"><input type="radio" name="wi_channel" value=""<?php checked( '', $channel ); ?> /> No updates</label>
+                        <?php foreach ( $channels as $c ) : ?>
+                            <label class="uc-check"><input type="radio" name="wi_channel" value="<?php echo esc_attr( $c ); ?>"<?php checked( $c, $channel ); ?> /> <?php echo esc_html( SFAF_Texts::channel_label( $c ) ); ?></label>
+                        <?php endforeach; ?>
+                        <label class="uc-check uc-walkin-consent" data-uc-walkin-consent<?php echo '' === $channel ? ' hidden' : ''; ?>>
+                            <input type="checkbox" name="wi_consent" value="1"<?php checked( ! empty( $t['consent'] ) ); ?> />
+                            <span>
+                                <span data-uc-walkin-consent-for="sms"<?php echo 'whatsapp' === $channel ? ' hidden' : ''; ?>><?php echo esc_html( SFAF_Messages::label( 'f_text_consent', 'en' ) ); ?></span>
+                                <span data-uc-walkin-consent-for="whatsapp"<?php echo 'whatsapp' !== $channel ? ' hidden' : ''; ?>><?php echo esc_html( SFAF_Messages::label( 'f_wa_consent', 'en' ) ); ?></span>
+                                <a href="https://www.sfaf.org/privacy-policy/" target="_blank" rel="noopener">Privacy policy</a><span aria-hidden="true"> &middot; </span><a href="https://www.sfaf.org/calendar/events-calendar-terms-conditions/" target="_blank" rel="noopener">Terms</a>
+                            </span>
+                        </label>
+                    </fieldset>
+                <?php endif; ?>
+                <?php foreach ( SFAF_Questions::for_event( $event_id ) as $q ) :
+                    if ( ! SFAF_Questions::asked( $q, $event_id, $format ) ) {
+                        continue;
+                    }
+                    $qid  = (string) $q['id'];
+                    $mine = isset( $picked[ $qid ] ) ? array_map( 'strval', (array) $picked[ $qid ] ) : array();
+                    ?>
+                    <fieldset class="uc-walkin-q" data-uc-walkin-q>
+                        <legend><?php echo esc_html( $q['text'] ); ?> <span class="uc-muted">(optional)</span></legend>
+                        <?php foreach ( $q['options'] as $o ) :
+                            $oid = (string) $o['id'];
+                            ?>
+                            <label class="uc-check">
+                                <input type="<?php echo 'one' === $q['style'] ? 'radio' : 'checkbox'; ?>" name="wi_q[<?php echo esc_attr( $qid ); ?>][]" value="<?php echo esc_attr( $oid ); ?>"<?php checked( in_array( $oid, $mine, true ) ); ?> />
+                                <?php echo esc_html( $o['text'] ); ?>
+                            </label>
+                            <?php if ( ! empty( $o['more'] ) ) : ?>
+                                <input type="text" class="uc-walkin-more" name="wi_q_more[<?php echo esc_attr( $qid ); ?>][<?php echo esc_attr( $oid ); ?>]" aria-label="<?php echo esc_attr( $o['text'] . ': more' ); ?>"
+                                       value="<?php echo esc_attr( isset( $more[ $qid ][ $oid ] ) && is_string( $more[ $qid ][ $oid ] ) ? $more[ $qid ][ $oid ] : '' ); ?>" />
+                            <?php endif; ?>
+                        <?php endforeach; ?>
+                    </fieldset>
+                <?php endforeach; ?>
+                <div class="uc-dialog-actions">
+                    <button type="button" class="uc-btn" data-uc-dialog-close form="<?php echo esc_attr( $form_id ); ?>" hidden>Cancel</button>
+                    <button type="submit" class="uc-btn uc-btn-primary">Add and check in</button>
+                </div>
+            </form>
+        </div>
+        <?php
+    }
+
+    /**
+     * THE POST-EVENT REPORT (3.148.0): its button beside Export CSV and the
+     * dialog with the two ticks, both off. The PDF is SFAF_Event_Report's.
+     */
+    private function render_report_button( $event_id ) {
+        ?>
+        <button type="button" class="uc-btn" data-uc-dialog-open="uc-report" data-uc-report-open>Post-event report</button>
+        <?php
+    }
+
+    /** The report's dialog, after the page head, so with no script it is a block of its own. */
+    private function render_report_panel( $event_id ) {
+        ?>
+        <div class="uc-dialog-panel uc-report-ask" id="uc-report" data-uc-dialog-panel data-uc-report role="group" aria-labelledby="uc-report-title">
+            <h2 class="uc-dialog-title" id="uc-report-title">Post-event report</h2>
+            <p class="uc-dialog-lead">A PDF of who registered and who came. With neither box ticked, the list is names only.</p>
+            <form method="get" action="<?php echo esc_url( $this->url( 'rsvps/report' ) ); ?>" id="uc-report-form" class="uc-report-form" target="_blank">
+                <input type="hidden" name="event_id" value="<?php echo (int) $event_id; ?>" />
+                <input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( 'uc_portal_report' ) ); ?>" />
+                <label class="uc-check"><input type="checkbox" name="phones" value="1" /> Include phone numbers</label>
+                <label class="uc-check"><input type="checkbox" name="emails" value="1" /> Include emails</label>
+                <div class="uc-dialog-actions">
+                    <button type="button" class="uc-btn" data-uc-dialog-close form="uc-report-form" hidden>Cancel</button>
+                    <button type="submit" class="uc-btn uc-btn-primary">Create PDF</button>
+                </div>
+            </form>
+        </div>
+        <?php
+    }
+
     private function registrant_mail_route( $user, $event_id, $send ) {
         $rm_subject = trim( sanitize_text_field( wp_unslash( $_POST['rm_subject'] ?? '' ) ) );
         // Bold, italics and links are kept; nothing else (3.110.2).
@@ -23754,7 +23952,7 @@ class SFAF_Portal {
                             <?php else : ?>
                                 <ul class="uc-member-list">
                                     <?php // The column's heading (3.146.0). Each box names itself, so this is for the eye only. ?>
-                                    <li class="uc-member-head" aria-hidden="true"><span class="uc-member-admin-head">Team admin</span></li>
+                                    <li class="uc-member-head" aria-hidden="true"><span class="uc-member-admin-head">Change notifications</span></li>
                                     <?php foreach ( $team_members as $m ) :
                                         $box = 'uc-member-' . sanitize_html_class( $id ) . '-' . (int) $m->ID;
                                         ?>
@@ -23771,10 +23969,11 @@ class SFAF_Portal {
                                              * else" address pills.
                                              *
                                              * THE BOX COMES FIRST AND THE ROW'S LABELS POINT AT
-                                             * IT (3.146.0), so the Team admin box between the
-                                             * name and the x is its own control and not inside
-                                             * another label. Team admins are emailed when an
-                                             * event this team has changes (SFAF_Team_Alerts).
+                                             * IT (3.146.0), so the Change notifications box (Team
+                                             * admin until 3.148.0) between the name and the x is
+                                             * its own control and not inside another label. Those
+                                             * ticked are emailed when an event this team has
+                                             * changes (SFAF_Team_Alerts).
                                              */
                                             ?>
                                             <input type="checkbox" class="uc-member-in" id="<?php echo esc_attr( $box ); ?>" name="team_users[]" value="<?php echo (int) $m->ID; ?>" checked />
@@ -23787,7 +23986,7 @@ class SFAF_Portal {
                                             </label>
                                             <label class="uc-member-admin">
                                                 <input type="checkbox" name="team_admins[]" value="<?php echo (int) $m->ID; ?>"<?php echo in_array( (int) $m->ID, $team['admins'], true ) ? ' checked' : ''; ?> />
-                                                <span class="uc-visually-hidden">Team admin: <?php echo esc_html( $m->display_name ); ?></span>
+                                                <span class="uc-visually-hidden">Change notifications: <?php echo esc_html( $m->display_name ); ?></span>
                                             </label>
                                             <label class="uc-member-x" for="<?php echo esc_attr( $box ); ?>" aria-hidden="true"><?php echo sfaf_icon( 'x', array( 'size' => '14px' ) ); ?></label>
                                             <input type="hidden" name="team_offered[]" value="<?php echo (int) $m->ID; ?>" />

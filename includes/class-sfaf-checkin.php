@@ -76,6 +76,16 @@ class SFAF_Checkin {
     }
 
     /**
+     * Somebody was added at the door, checked in (3.148.0). By name, the
+     * figure is recounted; a typed count is left as it was typed.
+     */
+    public static function walked_in( $event_id ) {
+        if ( 'name' === self::mode( $event_id ) ) {
+            self::recount( $event_id );
+        }
+    }
+
+    /**
      * Check a registered row in, or, if it is checked in, take it back.
      *
      * @return array|null checked: bool, at: 'Y-m-d H:i:s' or '', count: the

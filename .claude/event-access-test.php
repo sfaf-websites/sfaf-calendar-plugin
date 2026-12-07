@@ -580,6 +580,7 @@ $ALLOWED = array(
     'POST:checkin_mode'           => array( 'event' ),    // 3.110.0: SFAF_Checkin, the event gate
     'POST:checkin_toggle'         => array( 'event' ),    // 3.110.0: the row's event, the event gate
     'POST:attendance_save'        => array( 'event' ),    // 3.110.0
+    'POST:add_attendee'           => array( 'event' ),    // 3.148.0: SFAF_RSVP::add_walk_in(), the event gate
     'POST:registrant_mail_preview' => array( 'event' ),   // 3.110.0: SFAF_Registrant_Mail, the event gate
     'POST:registrant_mail_send'   => array( 'event' ),    // 3.110.0
     'POST:text_registrants_send'  => array( 'event' ),    // 3.130.0: SFAF_Texts, the event gate
@@ -740,6 +741,22 @@ foreach ( array(
     }
     if ( ! in_array( 'caladmin', $gates, true ) || in_array( 'viewall', $gates, true ) ) {
         $fails[] = "PLANT B.5: $label does not keep the unscoped list to admins (3.110.1), so an editor could read the whole calendar's registrations.";
+    }
+}
+
+/*
+ * THE POST-EVENT REPORT (3.148.0), GET:rsvps/report: one event's, so the
+ * event gate and nothing wider. There is no report of every event.
+ */
+if ( ! preg_match( '#function export_report\s*\(\s*\)\s*\{#', $portal, $fm, PREG_OFFSET_CAPTURE ) ) {
+    $fails[] = 'GET:rsvps/report: export_report() not found';
+} else {
+    $gates = gate_keys( substr( $portal, $fm[0][1], 1500 ) );
+    if ( ! in_array( 'event', $gates, true ) ) {
+        $fails[] = 'PLANT R.1: GET:rsvps/report does not ask the event gate, so anybody signed in could download any event\'s registrations as a PDF.';
+    }
+    if ( in_array( 'viewall', $gates, true ) ) {
+        $fails[] = 'GET:rsvps/report asks can_view_all, a second rule beside the event gate.';
     }
 }
 

@@ -3,7 +3,7 @@
  * Plugin Name: SFAF Calendar
  * Plugin URI: https://sfaf.org
  * Description: The San Francisco AIDS Foundation event calendar. Staff manage events, RSVPs, reminders, and recurring series in one place, through the WordPress admin or the /caladmin front-end portal, and display them on this site with the [sfaf_calendar] shortcode or embed them on any other site with a small block of HTML.
- * Version: 3.147.0
+ * Version: 3.148.0
  * Author: San Francisco AIDS Foundation
  * Author URI: https://sfaf.org
  * License: GPL v2 or later
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'SFAF_VERSION', '3.147.0' );
+define( 'SFAF_VERSION', '3.148.0' );
 
 /**
  * Schema version for the plugin's own tables.
@@ -24,7 +24,7 @@ define( 'SFAF_VERSION', '3.147.0' );
  * hook — still gets its new tables, instead of throwing "table doesn't exist"
  * the first time the runner looks for one.
  */
-define( 'SFAF_DB_VERSION', '20' );
+define( 'SFAF_DB_VERSION', '21' );
 define( 'SFAF_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SFAF_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
@@ -189,8 +189,11 @@ $sfaf_includes = array(
     'includes/class-sfaf-no-picture.php',
     // Deleted events: who, when, sixty days, Restore (3.146.0).
     'includes/class-sfaf-deleted.php',
-    // Team admins told when their team's events change (3.146.0).
+    // Change notifications: a team's ticked members told when its events change (3.146.0).
     'includes/class-sfaf-team-alerts.php',
+    // The post-event report as a PDF, and the writer it draws with (3.148.0).
+    'includes/class-sfaf-pdf.php',
+    'includes/class-sfaf-event-report.php',
     'includes/sfaf-sample-data.php',
     // Updates from GitHub releases. Last, because it depends on SFAF_VERSION
     // and on nothing else in the plugin.
@@ -1051,6 +1054,10 @@ function sfaf_install_tables() {
      * besides email, 'sms', 'whatsapp' or '' for Neither. '' is every row
      * before, those that ticked the old text_opt_in included: that column is
      * kept as it was and sends nothing. See SFAF_Texts.
+     *
+     * SCHEMA 21 (3.148.0): walk_in, 1 for somebody added at the door with Add
+     * attendee on the RSVP page, checked in as they were added. 0 is every row
+     * before. See SFAF_RSVP::add_walk_in().
      */
     $sql[] = "CREATE TABLE $rsvps (
         id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -1076,6 +1083,7 @@ function sfaf_install_tables() {
         lang varchar(5) NOT NULL DEFAULT '',
         lists varchar(255) NOT NULL DEFAULT '',
         text_channel varchar(10) NOT NULL DEFAULT '',
+        walk_in tinyint(1) NOT NULL DEFAULT 0,
         PRIMARY KEY (id),
         KEY event_id (event_id),
         KEY email (email),

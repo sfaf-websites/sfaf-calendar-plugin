@@ -78,7 +78,7 @@ $plants = array(
         array( $P, "                                            <label class=\"uc-member-admin\">\n", "                                            <label class=\"uc-member-x\" for=\"<?php echo esc_attr( \$box ); ?>\" aria-hidden=\"true\"><?php echo sfaf_icon( 'x', array( 'size' => '14px' ) ); ?></label>\n                                            <label class=\"uc-member-admin\">\n" ),
     ) ),
     'no Team admin heading' => array( $T, 'T: a Team admin heading over the column', array(
-        array( $P, "<li class=\"uc-member-head\" aria-hidden=\"true\"><span class=\"uc-member-admin-head\">Team admin</span></li>", '' ),
+        array( $P, "<li class=\"uc-member-head\" aria-hidden=\"true\"><span class=\"uc-member-admin-head\">Change notifications</span></li>", '' ),
     ) ),
     'the heading off the column, in Chrome' => array( $L, 'PLANT T: ', array(
         array( $CS, ".uc-member-head { display: flex; justify-content: flex-end; margin: 0; padding: 0 31px 2px 0; }", ".uc-member-head { display: flex; justify-content: flex-end; margin: 0; padding: 0 0 2px 0; }" ),

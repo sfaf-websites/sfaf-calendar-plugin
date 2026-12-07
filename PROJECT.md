@@ -7324,6 +7324,50 @@ event (`_uc_checkin_mode`, `name` by default):
   (3.110.1); see `DESIGN.md`.
 - `.claude/checkin-test.php` runs it; plant F.1 makes the second press not
   revert.
+
+**Add attendee (3.148.0)** is a green button in the registrations card's head,
+for whoever passes the event gate (`add_attendee` in the route whitelist). Its
+dialog asks First name and Last name (required), Email and Phone (optional),
+Text or WhatsApp when texts are on, and the event's questions, every one
+optional here (`SFAF_Questions::clean()`'s `$optional`). `SFAF_RSVP::add_walk_in()`
+inserts a `confirmed` row with `checked_in_at` set and **`walk_in` 1 (schema
+21)**, shown as Walk-in on the list, in the CSV and in the report:
+
+- **Capacity and the waitlist are not asked.** Somebody standing at the door
+  is there.
+- **Nothing is sent**: `uc_rsvp_submitted` is not fired, so no confirmation,
+  text or WhatsApp, and no organizer alert. A walk-in with an email still gets
+  later announcements and reminders, as any registration does.
+- **A channel needs a number and a consent tick.** The public form's channel
+  box is itself the consent; here a staff member ticks for the person, so the
+  dialog shows the same consent words with their own required tick.
+- An email already registered for the event is refused: check them in instead.
+- By name, the attendance figure is recounted (`SFAF_Checkin::walked_in()`); a
+  typed count is left as typed.
+- A refused save comes back with the reason and what was typed, the dialog
+  open (`sfaf_walkin_said_{user}`, one read).
+
+**The CSV** carries Checked In (Yes or No), Check-in Time and Walk-in on every
+row (3.148.0).
+
+**The post-event report (3.148.0)** is a PDF from Post-event report on the RSVP
+page, `rsvps/report`, behind its own nonce and the event gate.
+`SFAF_Event_Report` reads the rows and lays out the logo, the event, six
+figures (registered ahead, checked in, didn't come, walk-ins, canceled,
+attendance rate) and every registration by last name. **Include phone numbers
+and Include emails both start off**; with neither the list is names only.
+Attendance rate is the registered-ahead who came over the registered-ahead;
+walk-ins are in Checked in and not in the rate. In count mode Checked in is the
+typed count and there is no rate.
+
+- **There is no PDF library on the server**, so `SFAF_PDF`
+  (`includes/class-sfaf-pdf.php`) writes one: Letter, Montserrat Regular and
+  Bold embedded whole as CID fonts with a ToUnicode map (any letter Montserrat
+  has, copyable), the logo a PNG composited on white. The fonts are
+  `includes/report/`, under the OFL, about 900 KB of the plugin; a report is
+  about 400 KB.
+- `.claude/release-31480-test.php` reads the PDF's own cross-reference table
+  and checks it lands on every object.
 ### Cancellation tokens
 
 A registration gets a **128-bit token** (`SFAF_Reminders::new_token()`). The
@@ -8054,9 +8098,10 @@ an event deleted before 3.146.0.
   covers a site whose own period is longer. Any deletion outside that job is
   never held.
 
-### Team admins (3.146.0)
+### Change notifications (3.146.0, "Team admin" until 3.148.0)
 
-A team's admins are members ticked "Team admin" on Users & Teams, stored as
+A team's admins are members ticked under Change notifications on Users & Teams
+(the label until 3.148.0 was "Team admin"; the code still says admins), stored as
 `admins` beside `users` in `sfaf_teams`, read through `SFAF_Teams::admins()`.
 **An admin is always a member**: `all()` intersects them, and every path that
 takes somebody out of a team (`save()`, `set_for_user()`, `forget_user()`)
@@ -8082,6 +8127,9 @@ time, title or location, or is canceled, deleted or restored**:
   scheduled job or an import sends nothing, there being nobody to name. A new
   event sends nothing. Only to a team admin the gate admits, so every link
   opens.
+- **It says why** (3.148.0): "You're getting this because you get change
+  notifications for Ops and Events.", naming every team of that event the
+  person gets them for (`teams_for()`, `why_line()`, AP style, no serial comma).
 
 ## 6. Built but never exercised
 
@@ -9203,36 +9251,6 @@ and asserts the message is in the window.
 Decisions settled in conversation that have no code yet. They live here because
 a chat ends and this file does not. Move an entry into the body of this document
 when it ships, and delete it here.
-
-### 3.148.0: Add attendee, check-in columns, the post-event report (agreed 2026-12-07)
-
-caladmin only; the embed must not change (`embed-identity-test.php` against
-3.147.0). Built only after 3.147.0 is released, and nothing else goes in it.
-
-- **Add attendee**: a green button above the registrations on the RSVP page
-  opens a dialog with large, simple fields, for the guest or the staff member
-  checking people in: First name and Last name (required), Email (optional),
-  Phone (optional) with Text or WhatsApp. A phone and a channel show the public
-  RSVP form's own consent line and tick, and the tick is then required. The
-  event's own RSVP questions follow, all optional here. Saving registers the
-  person, checks them in at once and marks them **Walk-in**, shown on the RSVP
-  page. It adds one more attendee even when the event is full or has a
-  waitlist. **No confirmation is sent**: no email, text or WhatsApp.
-- **CSV export** gains, on every row: Checked in (yes or no), the check-in
-  time, and the Walk-in mark.
-- **A PDF post-event report** from a button on the RSVP page, branded per the
-  brand guide and `DESIGN.md` (logo, Montserrat headings, the approved
-  palette). Header: event name, date and location. Summary: registered ahead,
-  checked in, didn't come, walk-ins, canceled, attendance rate. Then every
-  registration with its check-in status and the Walk-in mark. Two ticks before
-  it is made, "Include phone numbers" and "Include emails", both off by
-  default; with neither, the list is names only.
-- **"Team admin" (3.146.0) is renamed "Change notifications"** everywhere it
-  shows: the column heading and ticks on Users & Teams, and the change emails'
-  wording. The emails had no such wording, so on Mark's decision (2026-12-07)
-  each change email gains a closing line, "You're getting this because you
-  get change notifications for [team].", naming the team or teams that brought
-  that person the email. Who gets the emails does not change.
 
 ### 3.149.0: Last name required (agreed 2026-12-07)
 

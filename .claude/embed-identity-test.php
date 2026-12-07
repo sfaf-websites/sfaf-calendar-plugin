@@ -19,8 +19,8 @@
  *      except embed.js's EMBED_JS_VERSION line, and the caladmin files in
  *      CALADMIN_ONLY, which no public calendar page loads.
  *
- * BASE is the release compared against: 3.146.0's released commit, 701e08ea, for 3.147.0
- * (3.145.0's, 7806179b, for 3.146.0)
+ * BASE is the release compared against: 3.147.0's released commit, 5d4b4b9c, for 3.148.0
+ * (3.146.0's, 701e08ea, for 3.147.0; 3.145.0's, 7806179b, for 3.146.0)
  * (3.144.2's, 9ef4d7d1, for 3.145.0)
  * (3.144.1's, f01766a0, for 3.144.2)
  * (3.144.0's, 56a1e1fa, for 3.144.1)
@@ -67,13 +67,14 @@
  * name, in ALLOWED or ALLOWED_FILES.
  */
 
-const BASE      = '701e08ea';
-const BASE_NAME = '3.146.0';
+const BASE      = '5d4b4b9c';
+const BASE_NAME = '3.147.0';
 
 /* Files under public/ and templates/ a release means to change, as path =>
    why. Probe A still compares every embed answer, so none of these can reach
    the embed unseen. */
 const ALLOWED_FILES = array(
+    // None in 3.148.0: Add attendee, the report and Change notifications are portal.css, portal.js and caladmin, CALADMIN_ONLY; the PDF and the email are includes/.
     // None in 3.147.0: the series list is read on the server; embed.js passes data-series through as it always did.
     // None in 3.146.0: the Deleted tab, the Team admin column and the folded Calendar users are portal.css and caladmin, CALADMIN_ONLY; the team admins' email is includes/.
     // 3.145.0 named public/css/calendar.css, the grid title comment naming the soft hyphens.
@@ -120,6 +121,7 @@ $root    = str_replace( '\\', '/', dirname( __DIR__ ) );
    this tree's text (3.113.8). Applied to the base's answers before they are
    compared, so the embed may differ by exactly these and by nothing else. */
 const EXPECTED_EDITS = array(
+    // None in 3.148.0: caladmin only.
     // None in 3.147.0: every probe snippet names one series or none, and answers exactly as before.
     // None in 3.146.0: caladmin only.
     // None in 3.145.0: no title in the probe's answers is 8 letters long and no event in its series is shown there by Also show; release-31450-test covers both.

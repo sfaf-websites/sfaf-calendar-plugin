@@ -557,6 +557,101 @@ class SFAF_RSVP {
     }
 
     /**
+     * ADD ATTENDEE (3.148.0): somebody added at the door, from the RSVP page.
+     *
+     * Registered, checked in at once and marked walk_in (schema 21). Capacity
+     * and the waitlist are not consulted: it adds one more. Nothing is sent:
+     * uc_rsvp_submitted is not fired, so no confirmation by email, text or
+     * WhatsApp and no notification. A first and a last name are required; an
+     * email, a phone and the event's questions are optional. Text or WhatsApp
+     * needs a number Twilio can use and the consent tick.
+     *
+     * The caller has asked the event gate.
+     *
+     * @param int   $event_id
+     * @param array $data first_name, last_name, email, phone, text_channel,
+     *                    consent, answers, answers_more
+     * @return array{success:bool,message?:string,rsvp_id?:int}
+     */
+    public static function add_walk_in( $event_id, $data ) {
+        global $wpdb;
+        $table    = $wpdb->prefix . 'uc_rsvps';
+        $event_id = (int) $event_id;
+        $event    = get_post( $event_id );
+        if ( ! $event || 'uc_event' !== $event->post_type ) {
+            return array( 'success' => false, 'message' => 'That event no longer exists.' );
+        }
+
+        $first = trim( sanitize_text_field( (string) ( $data['first_name'] ?? '' ) ) );
+        $last  = trim( sanitize_text_field( (string) ( $data['last_name'] ?? '' ) ) );
+        $email = trim( sanitize_email( (string) ( $data['email'] ?? '' ) ) );
+        if ( '' === $first || '' === $last ) {
+            return array( 'success' => false, 'message' => 'Enter a first name and a last name.' );
+        }
+        if ( '' !== $email && ! is_email( $email ) ) {
+            return array( 'success' => false, 'message' => 'Check the email address, or leave it empty.' );
+        }
+        if ( '' !== $email ) {
+            $already = (int) $wpdb->get_var( $wpdb->prepare(
+                "SELECT COUNT(*) FROM $table WHERE event_id = %d AND email = %s AND status = 'confirmed'",
+                $event_id,
+                $email
+            ) );
+            if ( $already > 0 ) {
+                return array( 'success' => false, 'message' => 'Somebody with that email address is already registered. Check them in from the list.' );
+            }
+        }
+
+        $phone   = self::format_phone( (string) ( $data['phone'] ?? '' ) );
+        $channel = (string) ( $data['text_channel'] ?? '' );
+        $offered = class_exists( 'SFAF_Texts' ) ? SFAF_Texts::form_channels() : array();
+        if ( ! in_array( $channel, $offered, true ) ) {
+            $channel = '';
+        }
+        if ( '' !== $channel ) {
+            if ( '' === SFAF_Texts::e164( $phone ) ) {
+                return array( 'success' => false, 'message' => 'Enter a phone number for updates by text or WhatsApp.' );
+            }
+            if ( empty( $data['consent'] ) ) {
+                return array( 'success' => false, 'message' => 'Tick the box under Text or WhatsApp, or choose No updates.' );
+            }
+        }
+
+        $format  = SFAF_Online::is_hybrid( $event_id ) ? SFAF_Online::MODE_IN_PERSON : '';
+        $checked = SFAF_Questions::clean( $event_id, $format, $data['answers'] ?? array(), $data['answers_more'] ?? array(), 'en', true );
+        if ( isset( $checked['error'] ) ) {
+            return array( 'success' => false, 'message' => $checked['error'] );
+        }
+
+        $now      = current_time( 'mysql' );
+        $inserted = $wpdb->insert( $table, array(
+            'event_id'      => $event_id,
+            'name'          => trim( $first . ' ' . $last ),
+            'first_name'    => $first,
+            'last_name'     => $last,
+            'email'         => $email,
+            'phone'         => $phone,
+            'status'        => 'confirmed',
+            'token'         => SFAF_Reminders::new_token(),
+            'created_at'    => $now,
+            'format'        => $format,
+            'lang'          => '',
+            'lists'         => '',
+            'text_channel'  => $channel,
+            'checked_in_at' => $now,
+            'walk_in'       => 1,
+        ), array( '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d' ) );
+        if ( ! $inserted ) {
+            return array( 'success' => false, 'message' => 'Something went wrong, and nobody was added. Try again.' );
+        }
+        $rsvp_id = (int) $wpdb->insert_id;
+        sfaf_clear_rsvp_count_cache( $event_id );
+        SFAF_Questions::store( $rsvp_id, $event_id, $checked['rows'] );
+        SFAF_Checkin::walked_in( $event_id );
+        return array( 'success' => true, 'rsvp_id' => $rsvp_id );
+    }
+
+    /**
      * Route a confirmed RSVP: confirmation email + organizer notification.
      * Pardot / Google Sheets are mocked for the demo (action stubs only).
      *

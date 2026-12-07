@@ -4,7 +4,7 @@ Tags: calendar, events, rsvp, nonprofit, embed
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 3.147.0
+Stable tag: 3.148.0
 License: GPLv2 or later
 
 The San Francisco AIDS Foundation event calendar: manage events, RSVPs, reminders, and recurring series in one place, display them on this site, and embed them on any other site with a small block of HTML.
@@ -530,6 +530,15 @@ it against this account from their own site indefinitely. The referrer
 restriction is what makes a key that is visible by design safe to have visible.
 
 == Changelog ==
+
+= 3.148.0 =
+
+**Add attendee, check-in in the CSV, the post-event report, Change notifications.** caladmin only, not an embed change: against 3.147.0, embed-identity-test.php finds no difference.
+
+* **Add attendee** on the RSVP page, a green button above the registrations. A dialog with large fields: first and last name (required), email and phone (optional), Text or WhatsApp with the RSVP form's consent words and a tick that is then required, and the event's questions, all optional. Saving registers the person, checks them in and marks them Walk-in, even when the event is full or has a waitlist. Nothing is sent to them: no email, text or WhatsApp.
+* **The CSV export** has Checked In, Check-in Time and Walk-in on every row.
+* **Post-event report**, a PDF from the RSVP page: the SFAF logo, the event's name, date and place, registered ahead, checked in, didn't come, walk-ins, canceled and the attendance rate, then every registration with whether they came and the Walk-in mark. Include phone numbers and Include emails start off; with neither, names only.
+* **Team admin is now Change notifications** on Users & Teams, and each change email ends "You're getting this because you get change notifications for" the team or teams. Who gets them is unchanged.
 
 = 3.147.0 =
 

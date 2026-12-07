@@ -3578,7 +3578,7 @@ body.uc-modal-open { overflow: hidden; }
    Same pattern, and the same reasoning, as the "anyone else" address pills.
    ------------------------------------------------------------------------- */
 /* THE BOX IS THE ROW'S FIRST CHILD (3.146.0), and the name and the x are
-   labels pointing at it, so the Team admin box between them is a control of
+   labels pointing at it, so the Change notifications box between them is a control of
    its own rather than a box inside another label. */
 .uc-member-row { position: relative; display: flex; align-items: center; gap: 9px; padding-right: 8px; border-radius: 6px; }
 .uc-member-row:hover { background: var(--p-bg); }
@@ -3592,12 +3592,13 @@ body.uc-modal-open { overflow: hidden; }
 .uc-member-in:not(:checked) ~ .uc-member-chip .uc-member-body { text-decoration: line-through; opacity: 0.55; }
 .uc-member-in:not(:checked) ~ .uc-member-x { opacity: 1; color: var(--p-danger); }
 .uc-member-in:not(:checked) ~ .uc-member-admin { opacity: 0.4; }
-/* The Team admin column: 76px wide, the heading centred over the boxes. */
-.uc-member-admin { flex: 0 0 76px; display: inline-flex; justify-content: center; align-items: flex-start;
+/* The Change notifications column (Team admin until 3.148.0): 96px wide, the
+   heading centred over the boxes on two lines. */
+.uc-member-admin { flex: 0 0 96px; display: inline-flex; justify-content: center; align-items: flex-start;
     margin: 0; padding: 6px 0; cursor: pointer; }
 .uc-member-admin input { width: 16px; height: 16px; margin: 0; cursor: pointer; }
 .uc-member-head { display: flex; justify-content: flex-end; margin: 0; padding: 0 31px 2px 0; }
-.uc-member-admin-head { flex: 0 0 76px; text-align: center; font-size: 12px; color: var(--p-muted); }
+.uc-member-admin-head { flex: 0 0 96px; text-align: center; line-height: 1.25; font-size: 12px; color: var(--p-muted); }
 .uc-member-name { font-weight: 600; white-space: nowrap; }
 .uc-member-email { flex: 1 1 auto; min-width: 0; font-size: 12px;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -5834,3 +5835,31 @@ body.uc-modal-open { overflow: hidden; }
    and its fields wait hidden until registrations come back here. */
 .uc-portal .uc-notify-away[hidden],
 .uc-portal .uc-notify-fields[hidden] { display: none; }
+
+/* ---------------------------------------------------------------------------
+   ADD ATTENDEE (3.148.0): the dialog for somebody at the door, filled in by
+   them or by whoever is checking people in, so its fields are large: 18px
+   type in 48px fields, 16px choices with 20px boxes. The first and last name
+   side by side where they fit, one above the other on a phone.
+   (0,2,1) and up: the field baseline is (0,1,1).
+   --------------------------------------------------------------------------- */
+.uc-walkin [hidden] { display: none; }
+.uc-walkin .uc-walkin-form { display: flex; flex-direction: column; gap: 14px; }
+.uc-walkin .uc-walkin-names { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+.uc-walkin .uc-field { font-size: 15px; }
+.uc-walkin .uc-field input[type="text"],
+.uc-walkin .uc-field input[type="email"],
+.uc-walkin .uc-field input[type="tel"],
+.uc-walkin input.uc-walkin-more {
+    box-sizing: border-box; min-height: 48px; padding: 10px 12px; font-size: 18px;
+}
+.uc-walkin input.uc-walkin-more { margin: 0 0 8px 30px; width: calc(100% - 30px); }
+.uc-walkin legend { font-size: 15px; }
+.uc-walkin .uc-check { font-size: 16px; line-height: 1.4; margin-bottom: 10px; }
+.uc-walkin .uc-check input[type="checkbox"],
+.uc-walkin .uc-check input[type="radio"] { width: 20px; height: 20px; margin: 1px 0 0; }
+.uc-walkin .uc-walkin-consent { margin-top: 4px; font-size: 14px; }
+.uc-walkin .uc-walkin-consent > span > span { display: block; margin-bottom: 4px; }
+.uc-walkin .uc-walkin-consent > span > [hidden] { display: none; }
+.uc-walkin .uc-dialog-actions .uc-btn { min-height: 44px; }
+.uc-report-ask .uc-report-form { display: flex; flex-direction: column; gap: 4px; }

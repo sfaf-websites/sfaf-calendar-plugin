@@ -216,7 +216,7 @@ t( 'T: more than one admin', SFAF_Teams::admins( 'ops' ), array( 11, 12, 15 ) );
 // The row.
 $row = t_cap( function () use ( $portal ) { kit_call( 'SFAF_Portal', 'render_team_row', $portal, array( SFAF_Teams::get( 'ops' ), array() ) ); } );
 t( 'T: the row rendered', 0 === strpos( $row, 'THREW' ), false );
-t( 'T: a Team admin heading over the column, before the rows', false !== strpos( $row, '<span class="uc-member-admin-head">Team admin</span>' ) && strpos( $row, 'uc-member-admin-head' ) < strpos( $row, 'class="uc-member-row"' ), true );
+t( 'T: a Team admin heading over the column, before the rows', false !== strpos( $row, '<span class="uc-member-admin-head">Change notifications</span>' ) && strpos( $row, 'uc-member-admin-head' ) < strpos( $row, 'class="uc-member-row"' ), true );
 preg_match_all( '#<li class="uc-member-row">(.*?)</li>#s', $row, $rows );
 t( 'T: four member rows', count( $rows[1] ), 4 );
 $order_ok = $nest_ok = true; $ticked = 0;
@@ -231,7 +231,7 @@ t( 'T: the Team admin box is not inside the membership label', $nest_ok, true );
 t( 'T: Ana, Ben and Dee ticked', $ticked, 3 );
 t( 'T: the x still toggles membership', preg_match_all( '#<label class="uc-member-x" for="uc-member-ops-\d+"#', $row ), 4 );
 t( 'T: each membership box is offered', substr_count( $row, 'name="team_offered[]"' ), 4 );
-t( 'T: each Team admin box names itself', substr_count( $row, '>Team admin: ' ), 4 );
+t( 'T: each Team admin box names itself', substr_count( $row, '>Change notifications: ' ), 4 );
 
 /* ======================================================================== A */
 $GLOBALS['t_mail'] = array();
@@ -244,6 +244,8 @@ t( 'A: a new time emails the team admins the gate admits', $to, array( 'ana@sfaf
 t( 'A: it says what changed, before and after, and who', isset( $sent[0] ) && false !== strpos( $sent[0]['text'], 'Time changed from 6 pm to 7 pm by Maria.' ), true );
 t( 'A: it links to the event', isset( $sent[0] ) && false !== strpos( $sent[0]['text'], 'events/edit/' . $e1 ) && false !== strpos( $sent[0]['html'], 'events/edit/' . $e1 ), true );
 t( 'A: the subject names the event', isset( $sent[0] ) ? $sent[0]['subject'] : '', 'Event changed: Support group' );
+// 3.148.0: the closing line names the team it came through.
+t( 'A: it ends with why, in the text and the HTML (3.148.0)', isset( $sent[0] ) && false !== strpos( $sent[0]['text'], "You're getting this because you get change notifications for Ops." ) && false !== strpos( $sent[0]['html'], 'You&#039;re getting this because you get change notifications for Ops.' ), true );
 t( 'A: it went through wp_mail', count( $GLOBALS['t_mail'] ), 2 );
 t( 'A: Dee, a team admin with no calendar access, is not mailed', in_array( 'dee@sfaf.org', $to, true ), false );
 

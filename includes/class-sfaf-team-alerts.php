@@ -1,8 +1,9 @@
 <?php
 /**
- * TEAM ADMINS ARE TOLD (3.146.0).
+ * CHANGE NOTIFICATIONS (3.146.0; "Team admin" on screen until 3.148.0).
  *
- * A team's admins (ticked on Users & Teams, SFAF_Teams::admins()) get an email
+ * The members ticked for Change notifications on Users & Teams
+ * (SFAF_Teams::admins(), the stored name it kept) get an email
  * when an event their team has under Team and access gets a new date or time,
  * a new title or a new location, or is canceled, deleted or restored. The
  * email names the person who did it, says what it was before and after, and
@@ -202,6 +203,38 @@ class SFAF_Team_Alerts {
     }
 
     /**
+     * The event's teams on which this person gets change notifications
+     * (3.148.0), for the email's closing line.
+     *
+     * @return string[] team id => team name
+     */
+    public static function teams_for( $event_id, $uid ) {
+        $out = array();
+        foreach ( SFAF_Access::teams( (int) $event_id ) as $tid ) {
+            if ( in_array( (int) $uid, array_map( 'intval', SFAF_Teams::admins( $tid ) ), true ) ) {
+                $team = SFAF_Teams::get( $tid );
+                $out[ (string) $tid ] = $team ? (string) $team['name'] : '';
+            }
+        }
+        return array_filter( $out, 'strlen' );
+    }
+
+    /**
+     * "You're getting this because you get change notifications for X."
+     * (3.148.0), the teams in the order they were named, joined as AP style
+     * joins them.
+     */
+    public static function why_line( $teams ) {
+        $teams = array_values( array_unique( array_filter( array_map( 'strval', (array) $teams ), 'strlen' ) ) );
+        if ( ! $teams ) {
+            return '';
+        }
+        $last  = array_pop( $teams );
+        $names = $teams ? implode( ', ', $teams ) . ' and ' . $last : $last;
+        return "You're getting this because you get change notifications for " . $names . '.';
+    }
+
+    /**
      * Compare and send, once per request. Public so a check can call it.
      *
      * @return array[] What was sent: array{to:string,user:int,subject:string,text:string,html:string,events:int[]} each.
@@ -220,6 +253,7 @@ class SFAF_Team_Alerts {
         $by  = $who ? (string) $who->display_name : 'somebody';
 
         $per = array();
+        $why = array();
         foreach ( $before as $event_id => $was ) {
             if ( ! empty( $new[ $event_id ] ) || 'auto-draft' === $was['status'] || '' === $was['status'] ) {
                 continue;
@@ -230,6 +264,9 @@ class SFAF_Team_Alerts {
             }
             foreach ( self::recipients( $event_id, $actor ) as $uid ) {
                 $per[ $uid ][ $event_id ] = $what;
+                foreach ( self::teams_for( $event_id, $uid ) as $tid => $tname ) {
+                    $why[ $uid ][ $tid ] = $tname;
+                }
             }
         }
 
@@ -239,7 +276,7 @@ class SFAF_Team_Alerts {
             if ( ! $u ) {
                 continue;
             }
-            $mail = self::message( $events );
+            $mail = self::message( $events, isset( $why[ $uid ] ) ? array_values( $why[ $uid ] ) : array() );
             if ( SFAF_Email::send( $u->user_email, $mail['subject'], $mail['html'], $mail['text'] ) ) {
                 $sent[] = array(
                     'to'      => (string) $u->user_email,
@@ -257,10 +294,11 @@ class SFAF_Team_Alerts {
     /**
      * One message about one or more events.
      *
-     * @param array[] $events event id => array{kind:string,lines:string[]}
+     * @param array[]  $events event id => array{kind:string,lines:string[]}
+     * @param string[] $teams  the teams it comes through, for the closing line (3.148.0)
      * @return array{subject:string,html:string,text:string}
      */
-    public static function message( $events ) {
+    public static function message( $events, $teams = array() ) {
         $verbs = array( 'deleted' => 'Event deleted', 'canceled' => 'Event canceled', 'restored' => 'Event restored', 'changed' => 'Event changed' );
         $html  = '';
         $text  = '';
@@ -294,6 +332,13 @@ class SFAF_Team_Alerts {
                 $html .= SFAF_Email::link_para( $link, 'Open the event in caladmin' );
                 $text .= 'Open the event in caladmin: ' . $link . "\n";
             }
+        }
+        $why_line = self::why_line( $teams );
+        if ( '' !== $why_line ) {
+            $html .= SFAF_Email::rule() . SFAF_Email::small_para( esc_html( $why_line ) );
+            $text .= "
+" . $why_line . "
+";
         }
         return array(
             'subject' => $subject,

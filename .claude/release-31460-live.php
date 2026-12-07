@@ -104,6 +104,9 @@ document.addEventListener('DOMContentLoaded', function () { setTimeout(function 
       if (team) { team.open = true; }
       var head = q('.uc-member-admin-head');
       out.head = rect(head);
+      // 3.148.0: the heading's words, and whether they fit its column.
+      out.headText = head ? head.textContent.trim() : '';
+      out.headFits = head ? head.scrollWidth <= head.clientWidth + 1 : false;
       out.rows = qa('.uc-member-row').map(function (li) {
         var box = q('.uc-member-admin input', li), x = q('.uc-member-x', li), name = q('.uc-member-name', li), mem = q('.uc-member-in', li);
         return { box: rect(box), x: rect(x), name: rect(name), checked: box ? box.checked : null, member: mem ? mem.checked : null, li: rect(li) };
@@ -186,6 +189,7 @@ foreach ( $g as $name => $r ) {
         rl( is_array( $a ) && true === $a['open'] && true === $a['cardShown'] && 'true' === $a['expanded'], "PLANT U: $name: pressing its head does not open it: " . json_encode( $a ) );
         $rows = $r['rows']; $h = $r['head'];
         rl( 3 === count( $rows ) && is_array( $h ), "PLANT T: $name: no Team admin column: " . json_encode( array( $h, count( $rows ) ) ) );
+        rl( 'Change notifications' === ( $r['headText'] ?? '' ) && true === ( $r['headFits'] ?? false ), "PLANT N: $name: the column heading is not Change notifications, or does not fit its column: " . json_encode( array( $r['headText'] ?? null, $r['headFits'] ?? null, $h ) ) );
         $ticked = 0;
         foreach ( $rows as $i => $row ) {
             if ( ! $row['box'] || ! $row['x'] ) { rl( false, "PLANT T: $name: row $i has no Team admin box or x" ); continue; }
