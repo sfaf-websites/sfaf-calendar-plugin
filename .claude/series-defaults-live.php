@@ -21,6 +21,10 @@
 
 require __DIR__ . '/wp-kit.php';
 
+// Ten days ahead, from the clock: a fixed date went past on 2026-12-03 and
+// every row stopped waiting in Pending.
+define( 'SD_DATE', date( 'Y-m-d', strtotime( current_time( 'Y-m-d' ) . ' +10 days' ) ) );
+
 $fails = array();
 function sl_check( $ok, $why ) { global $fails; if ( ! $ok ) { $fails[] = $why; } }
 
@@ -41,7 +45,7 @@ update_term_meta( 11, SFAF_Series::META_ORGANIZERS, array( 11 ) );
 
 function sl_event( $status, $terms = array(), $content = '' ) {
     $id = kit_write_post( array( 'post_type' => 'uc_event', 'post_status' => $status, 'post_title' => 'Coffee social ' . $GLOBALS['kit_next'], 'post_content' => $content ) );
-    foreach ( array( '_uc_event_date' => '2026-12-03', '_uc_start_time' => '10:00', '_uc_end_time' => '11:30', '_uc_location' => '1035 Market St' ) as $k => $v ) {
+    foreach ( array( '_uc_event_date' => SD_DATE, '_uc_start_time' => '10:00', '_uc_end_time' => '11:30', '_uc_location' => '1035 Market St' ) as $k => $v ) {
         update_post_meta( $id, $k, $v );
     }
     foreach ( $terms as $tax => $ids ) { wp_set_object_terms( $id, $ids, $tax ); }

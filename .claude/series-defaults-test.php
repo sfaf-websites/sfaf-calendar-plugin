@@ -19,6 +19,10 @@
 
 require __DIR__ . '/wp-kit.php';
 
+// Ten days ahead, from the clock: a fixed date went past on 2026-12-03 and
+// every row stopped waiting in Pending.
+define( 'SD_DATE', date( 'Y-m-d', strtotime( current_time( 'Y-m-d' ) . ' +10 days' ) ) );
+
 $fails  = array();
 $checks = 0;
 $portal = ( new ReflectionClass( 'SFAF_Portal' ) )->newInstanceWithoutConstructor();
@@ -60,7 +64,7 @@ function sd_world() {
 
 function sd_event( $status, $terms = array(), $meta = array(), $content = '' ) {
     $id = kit_write_post( array( 'post_type' => 'uc_event', 'post_status' => $status, 'post_title' => 'Coffee social', 'post_content' => $content ) );
-    $meta = array_merge( array( '_uc_event_date' => '2026-12-03', '_uc_start_time' => '10:00', '_uc_end_time' => '11:30', '_uc_location' => '1035 Market St' ), $meta );
+    $meta = array_merge( array( '_uc_event_date' => SD_DATE, '_uc_start_time' => '10:00', '_uc_end_time' => '11:30', '_uc_location' => '1035 Market St' ), $meta );
     foreach ( $meta as $k => $v ) {
         if ( null !== $v ) { update_post_meta( $id, $k, $v ); }
     }
@@ -147,7 +151,7 @@ sd_is( sd_terms( $ea, 'uc_organizer' ), array( 11 ), 'an import into a series re
 
 /* The staff request form: its own categories win, an empty organizer is filled. */
 sd_world();
-$c = array( 'title' => 'Coffee social', 'description' => '', 'date' => '2026-12-03', 'start' => '10:00', 'end' => '11:30',
+$c = array( 'title' => 'Coffee social', 'description' => '', 'date' => SD_DATE, 'start' => '10:00', 'end' => '11:30',
     'venue' => 0, 'venue_other' => '', 'venue_name' => '', 'categories' => array( 11 ), 'series' => 11, 'organizer' => array(),
     'image' => 0, 'capacity' => 0, 'faqs' => array(), 'name' => 'Val', 'notes' => '', 'pattern' => '', 'pattern_dates' => array(),
     'pattern_limit' => 0, 'repeat' => '', 'repeat_until' => '', 'rsvp' => '', 'teams' => array(), 'video' => '' );
@@ -162,7 +166,7 @@ sd_is( sd_terms( $req2, 'uc_organizer' ), array( 12 ), 'the request form keeps t
 /* The community form: nothing of its own, so both are filled. */
 sd_world();
 $series_term = SFAF_Series::get( 11 );
-$c = array( 'title' => 'Coffee social', 'description' => '', 'date' => '2026-12-03', 'start' => '10:00', 'end' => '11:30',
+$c = array( 'title' => 'Coffee social', 'description' => '', 'date' => SD_DATE, 'start' => '10:00', 'end' => '11:30',
     'location' => '', 'venue' => 0, 'venue_name' => '', 'street' => '', 'city' => '', 'state' => '', 'zip' => '',
     'cost' => '', 'cost_other' => '', 'age' => '', 'age_other' => '', 'contact_name' => '', 'contact_email' => '',
     'contact_phone' => '', 'rsvp_url' => '', 'venue_url' => '', 'capacity' => 0, 'faqs' => array(), 'image' => 0,
@@ -174,7 +178,7 @@ sd_is( sd_terms( $sub, 'uc_organizer' ), array( 11 ), 'a community submission re
 /* The editor: giving an event the series fills it, and the note says so. */
 function sd_editor_post( $over = array() ) {
     return array_merge( array(
-        'event_id' => 0, 'save_mode' => 'publish', 'title' => 'Coffee social', 'date' => '2026-12-03',
+        'event_id' => 0, 'save_mode' => 'publish', 'title' => 'Coffee social', 'date' => SD_DATE,
         'start_time' => '10:00', 'end_time' => '11:30', 'uc_organizer_present' => '1',
         'uc_category_present' => '1', 'description' => '', 'uc_online_present' => '1', 'uc_online' => '0',
         'location_mode' => 'custom', 'location_street' => '1035 Market St', 'location_city' => 'San Francisco',
