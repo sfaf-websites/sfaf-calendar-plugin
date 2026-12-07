@@ -9241,6 +9241,21 @@ on Add event, which offers the same settings, CLAUDE.md 7). Ticked, the public
 RSVP form for that event will not submit without a last name; a single letter,
 an initial, counts. The error is in English and Spanish.
 
+### 3.150.0: several categories, and series with categories (agreed 2026-12-07)
+
+An embed change (`embed-identity-test.php` against 3.149.0, every difference
+reported). Built only after 3.149.0 is released, and nothing else goes in it.
+
+- Embed Code's Category becomes a tick per category, as 3.147.0 did for
+  Series.
+- A snippet can name series and categories together. The embed shows the
+  events that match **any** of them: in any chosen series (its own events and
+  those shown in it through "Also show this event in series") or in any chosen
+  category. An event that matches more than one shows once.
+- Private, draft, hidden cancelled and past events stay out, as everywhere.
+- Every existing snippet (one series, several series, one category, or none)
+  behaves exactly as before.
+
 ### Series followers count events shown in the series (agreed 2026-11-19)
 
 Nothing tells series followers about new dates yet (they get only the follow
