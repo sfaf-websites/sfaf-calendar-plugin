@@ -9229,15 +9229,17 @@ caladmin only; the embed must not change (`embed-identity-test.php` against
   default; with neither, the list is names only.
 - **"Team admin" (3.146.0) is renamed "Change notifications"** everywhere it
   shows: the column heading and ticks on Users & Teams, and the change emails'
-  wording ("You're getting this because you get change notifications for
-  [team]"). Label and wording only; who gets the emails does not change.
+  wording. The emails had no such wording, so on Mark's decision (2026-12-07)
+  each change email gains a closing line, "You're getting this because you
+  get change notifications for [team].", naming the team or teams that brought
+  that person the email. Who gets the emails does not change.
 
 ### 3.149.0: Last name required (agreed 2026-12-07)
 
 An embed change (`embed-identity-test.php` against 3.148.0, every difference
 reported). Built only after 3.148.0 is released, and nothing else goes in it.
-A "Last name required" tick in Edit event's RSVP settings, off by default (and
-on Add event, which offers the same settings, CLAUDE.md 7). Ticked, the public
+A "Last name required" tick in the RSVP settings of Edit event and Add event
+(CLAUDE.md 7, confirmed by Mark 2026-12-07), off by default. Ticked, the public
 RSVP form for that event will not submit without a last name; a single letter,
 an initial, counts. The error is in English and Spanish.
 
