@@ -573,7 +573,9 @@ body.uc-portal [data-wg-hidden] { display: none !important; }
     select,
     textarea
 ) {
-    padding: 9px 12px;
+    /* A surface that needs larger fields sets these two on itself, never on
+       the inputs (Add attendee, 3.148.0): the look stays declared here. */
+    padding: var(--p-control-pad, 9px 12px);
     border: 1px solid var(--p-border-strong);
     border-radius: 8px;
     /* background-color, never the shorthand: `background` resets
@@ -584,7 +586,7 @@ body.uc-portal [data-wg-hidden] { display: none !important; }
     background-color: var(--p-control-face);
     color: var(--p-text);
     font-family: inherit;
-    font-size: 14px;
+    font-size: var(--p-control-size, 14px);
     font-weight: 400;
     line-height: 1.4;
     max-width: 100%;
@@ -5841,9 +5843,11 @@ body.uc-modal-open { overflow: hidden; }
    them or by whoever is checking people in, so its fields are large: 18px
    type in 48px fields, 16px choices with 20px boxes. The first and last name
    side by side where they fit, one above the other on a phone.
-   (0,2,1) and up: the field baseline is (0,1,1).
+   The fields' size and padding are the baseline's two properties, set on
+   the dialog; only their height is said here.
    --------------------------------------------------------------------------- */
 .uc-walkin [hidden] { display: none; }
+.uc-walkin { --p-control-pad: 10px 12px; --p-control-size: 18px; }
 .uc-walkin .uc-walkin-form { display: flex; flex-direction: column; gap: 14px; }
 .uc-walkin .uc-walkin-names { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
 .uc-walkin .uc-field { font-size: 15px; }
@@ -5851,7 +5855,7 @@ body.uc-modal-open { overflow: hidden; }
 .uc-walkin .uc-field input[type="email"],
 .uc-walkin .uc-field input[type="tel"],
 .uc-walkin input.uc-walkin-more {
-    box-sizing: border-box; min-height: 48px; padding: 10px 12px; font-size: 18px;
+    box-sizing: border-box; min-height: 48px;
 }
 .uc-walkin input.uc-walkin-more { margin: 0 0 8px 30px; width: calc(100% - 30px); }
 .uc-walkin legend { font-size: 15px; }

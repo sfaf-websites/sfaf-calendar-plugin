@@ -403,7 +403,7 @@ rt( 'E: a typed message without an ending gets one', 'Doors open at 9:45.' === S
  * =================================================================== */
 $main = file_get_contents( dirname( __DIR__ ) . '/sfaf-calendar.php' );
 rt( 'F: schema 18', 1 === preg_match( "/define\( 'SFAF_DB_VERSION', '(\d+)' \);/", $main, $v ) && (int) $v[1] >= 18 );
-rt( 'F: the column on registrations', false !== strpos( $main, "        text_channel varchar(10) NOT NULL DEFAULT '',\n        PRIMARY KEY (id)," ) );
+rt( 'F: the column on registrations', false !== strpos( $main, "        text_channel varchar(10) NOT NULL DEFAULT '',\n" ) ); // the column, not what follows it: schema 21 (3.148.0) adds walk_in after it
 rt( 'F: the old column is kept', false !== strpos( $main, "        text_opt_in tinyint(1) NOT NULL DEFAULT 0,\n" ) );
 rt( 'F: the stops table, one row a number', false !== strpos( $main, "\$stops = \$wpdb->prefix . 'uc_text_stops';" ) && false !== strpos( $main, '        UNIQUE KEY phone (phone)' ) );
 rt( 'F: the class is loaded and registered', false !== strpos( $main, "'includes/class-sfaf-texts.php'," ) && false !== strpos( $main, '    SFAF_Texts::register();' ) );

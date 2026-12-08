@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex,nofollow" />
     <title>Events - SFAF Calendar</title>
-    <link rel="icon" type="image/svg+xml" href="../public/images/favicon-caladmin.svg?ver=3.147.0" />
-<link rel="icon" type="image/png" sizes="32x32" href="../public/images/favicon-caladmin.png?ver=3.147.0" />
-<link rel="apple-touch-icon" href="../public/images/favicon-caladmin-180.png?ver=3.147.0" />
+    <link rel="icon" type="image/svg+xml" href="../public/images/favicon-caladmin.svg?ver=3.148.0" />
+<link rel="icon" type="image/png" sizes="32x32" href="../public/images/favicon-caladmin.png?ver=3.148.0" />
+<link rel="apple-touch-icon" href="../public/images/favicon-caladmin-180.png?ver=3.148.0" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;display=swap" />
-    <link rel="stylesheet" href="../public/css/portal.css?ver=3.147.0" />
+    <link rel="stylesheet" href="../public/css/portal.css?ver=3.148.0" />
     <style>:root{--uc-primary:#FFD900;--uc-accent:#16BECF;}</style>
         <script>
     (function (d) {
@@ -150,9 +150,24 @@
                                     <a href="https://resources.sfaf.org/caladmin/events/edit/501" class="uc-btn">Edit event</a>
                                 <a href="https://resources.sfaf.org/caladmin/events" class="uc-btn">&larr; Events</a>
                 <a href="https://resources.sfaf.org/caladmin/rsvps/export?event_id=501&amp;_wpnonce=nonce" class="uc-btn">Export CSV</a>
-            </div>
+                        <button type="button" class="uc-btn" data-uc-dialog-open="uc-report" data-uc-report-open>Post-event report</button>
+                    </div>
         </div>
-
+                <div class="uc-dialog-panel uc-report-ask" id="uc-report" data-uc-dialog-panel data-uc-report role="group" aria-labelledby="uc-report-title">
+            <h2 class="uc-dialog-title" id="uc-report-title">Post-event report</h2>
+            <p class="uc-dialog-lead">A PDF of who registered and who came. With neither box ticked, the list is names only.</p>
+            <form method="get" action="https://resources.sfaf.org/caladmin/rsvps/report" id="uc-report-form" class="uc-report-form" target="_blank">
+                <input type="hidden" name="event_id" value="501" />
+                <input type="hidden" name="_wpnonce" value="nonce" />
+                <label class="uc-check"><input type="checkbox" name="phones" value="1" /> Include phone numbers</label>
+                <label class="uc-check"><input type="checkbox" name="emails" value="1" /> Include emails</label>
+                <div class="uc-dialog-actions">
+                    <button type="button" class="uc-btn" data-uc-dialog-close form="uc-report-form" hidden>Cancel</button>
+                    <button type="submit" class="uc-btn uc-btn-primary">Create PDF</button>
+                </div>
+            </form>
+        </div>
+        
                             <p class="uc-hint">
                 Registrations for this event only.
                                     <a href="https://resources.sfaf.org/caladmin/rsvps">All registrations across every event</a>.
@@ -445,7 +460,39 @@
                             </p>
             
         <div class="uc-card">
-            <div class="uc-card-head"><h2>3 registrations</h2></div>
+            <div class="uc-card-head"><h2>3 registrations</h2>        <button type="button" class="uc-btn uc-btn-primary" data-uc-dialog-open="uc-walkin" data-uc-walkin-open>Add attendee</button>
+        <div class="uc-dialog-panel uc-walkin" id="uc-walkin" data-uc-dialog-panel data-uc-walkin
+             role="group" aria-labelledby="uc-walkin-title">
+            <h2 class="uc-dialog-title" id="uc-walkin-title">Add attendee</h2>
+            <p class="uc-dialog-lead">They are registered and checked in. Nothing is sent to them.</p>
+                        <form method="post" action="https://resources.sfaf.org/caladmin/rsvps" id="uc-walkin-form" class="uc-walkin-form">
+                <input type="hidden" name="uc_action" value="add_attendee" />
+                <input type="hidden" name="event_id" value="501" />
+                <input type="hidden" name="uc_nonce" value="nonce" />                <div class="uc-walkin-names">
+                    <label class="uc-field">
+                        <span class="uc-field-label">First name</span>
+                        <input type="text" name="wi_first" required autocomplete="off" value="" data-uc-dialog-focus />
+                    </label>
+                    <label class="uc-field">
+                        <span class="uc-field-label">Last name</span>
+                        <input type="text" name="wi_last" required autocomplete="off" value="" />
+                    </label>
+                </div>
+                <label class="uc-field">
+                    <span class="uc-field-label">Email (optional)</span>
+                    <input type="email" name="wi_email" autocomplete="off" inputmode="email" value="" />
+                </label>
+                <label class="uc-field">
+                    <span class="uc-field-label">Phone (optional)</span>
+                    <input type="tel" name="wi_phone" autocomplete="off" inputmode="tel" value="" data-uc-walkin-phone />
+                </label>
+                                                <div class="uc-dialog-actions">
+                    <button type="button" class="uc-btn" data-uc-dialog-close form="uc-walkin-form" hidden>Cancel</button>
+                    <button type="submit" class="uc-btn uc-btn-primary">Add and check in</button>
+                </div>
+            </form>
+        </div>
+        </div>
                             <div class="uc-checkin-bar" data-uc-checkin-bar>
                     <form method="post" action="https://resources.sfaf.org/caladmin/rsvps" class="uc-checkin-mode" aria-label="How to record who came">
                         <input type="hidden" name="uc_action" value="checkin_mode" />
@@ -574,9 +621,9 @@
             </div>
         </div>
         <script type="application/json" id="uc-session-config">{"ajax":"https:\/\/resources.sfaf.org\/wp-admin\/admin-ajax.php","action":"sfaf_caladmin_session","signin":"https:\/\/resources.sfaf.org\/caladmin","screen":"dashboard","signedIn":true}</script>
-<script src="../public/js/caladmin-session.js?ver=3.147.0"></script>
-<script type="application/json" id="uc-rich-settings">{"tinymce":{"toolbar1":"formatselect,bold,italic,bullist,numlist,link,unlink,undo,redo","toolbar2":"","toolbar3":"","block_formats":"Paragraph=p;Heading=h3","menubar":false,"statusbar":true,"elementpath":false,"resize":true,"min_height":220,"content_css":"..\/public\/css\/editor-content.css?ver=3.147.0"},"quicktags":false,"mediaButtons":false}</script><script src="../public/js/sfaf-email.js?ver=3.147.0"></script>
-<script src="../public/js/portal.js?ver=3.147.0"></script>
+<script src="../public/js/caladmin-session.js?ver=3.148.0"></script>
+<script type="application/json" id="uc-rich-settings">{"tinymce":{"toolbar1":"formatselect,bold,italic,bullist,numlist,link,unlink,undo,redo","toolbar2":"","toolbar3":"","block_formats":"Paragraph=p;Heading=h3","menubar":false,"statusbar":true,"elementpath":false,"resize":true,"min_height":220,"content_css":"..\/public\/css\/editor-content.css?ver=3.148.0"},"quicktags":false,"mediaButtons":false}</script><script src="../public/js/sfaf-email.js?ver=3.148.0"></script>
+<script src="../public/js/portal.js?ver=3.148.0"></script>
 <script>window.RV_PAGE="rsvps-wide";(function () {
 var P = window.RV_PAGE, out = { page: P, errors: [] };
 window.addEventListener('error', function (e) { out.errors.push(String(e.message)); });

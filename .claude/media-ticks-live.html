@@ -8089,8 +8089,10 @@ function ucDismissOnBackdrop(dialog) {
         dialog.addEventListener('click', function (e) { if (e.target === dialog) { restore(); } });
         document.body.classList.add('uc-modal-open');
         dialog.showModal();
-        /* The answer that changes nothing has the focus, so a stray Return keeps. */
-        if (closers[0]) { closers[0].focus(); }
+        /* The answer that changes nothing has the focus, so a stray Return keeps;
+           a form to fill in (Add attendee, 3.148.0) names its first field. */
+        var first = panel.querySelector('[data-uc-dialog-focus]');
+        if (first) { first.focus(); } else if (closers[0]) { closers[0].focus(); }
     }
 
     openers.forEach(function (btn) {
@@ -8107,6 +8109,33 @@ function ucDismissOnBackdrop(dialog) {
     if (auto) { openPanel(auto); }
 })();
 
+/* ---------------------------------------------------------------------------
+   ADD ATTENDEE (3.148.0): Text or WhatsApp shows its own consent line and the
+   tick, which is then required, and so is the phone. No updates hides both.
+   The server asks the same of the post (SFAF_RSVP::add_walk_in()).
+   --------------------------------------------------------------------------- */
+(function () {
+    var panel = document.querySelector('[data-uc-walkin]');
+    if (!panel) { return; }
+    var consent = panel.querySelector('[data-uc-walkin-consent]');
+    var phone = panel.querySelector('[data-uc-walkin-phone]');
+    if (!consent || !phone) { return; }
+    var tick = consent.querySelector('input[type="checkbox"]');
+    function sync() {
+        var on = panel.querySelector('input[name="wi_channel"]:checked');
+        var channel = on ? on.value : '';
+        consent.hidden = !channel;
+        tick.required = !!channel;
+        phone.required = !!channel;
+        panel.querySelectorAll('[data-uc-walkin-consent-for]').forEach(function (line) {
+            line.hidden = line.getAttribute('data-uc-walkin-consent-for') !== channel;
+        });
+    }
+    panel.addEventListener('change', function (e) {
+        if (e.target && e.target.name === 'wi_channel') { sync(); }
+    });
+    sync();
+})();
 </script>
 <script>
 window.addEventListener('load', function () {

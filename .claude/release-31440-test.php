@@ -287,7 +287,8 @@ rt( 'P: Twilio off and no replies: no section', '' === trim( $h ) );
  * =================================================================== */
 $root = dirname( __DIR__ );
 $main = file_get_contents( $root . '/sfaf-calendar.php' );
-rt( 'W: schema 20', false !== strpos( $main, "define( 'SFAF_DB_VERSION', '20' );" ) );
+// 20 or later: a later schema keeps uc_text_messages (3.148.0 is 21).
+rt( 'W: schema 20', (bool) preg_match( "/define\( 'SFAF_DB_VERSION', '(\d+)' \);/", $main, $sv ) && (int) $sv[1] >= 20 );
 rt( 'W: the table, with what a thread and an alert need', (bool) preg_match( '/\$msgs\s*=\s*\$wpdb->prefix \. \'uc_text_messages\';\s*\$sql\[\] = "CREATE TABLE \$msgs \((.*?)\) \$charset;";/s', $main, $tm )
     && 12 === count( array_filter( array( 'id bigint', 'event_id bigint', 'rsvp_id bigint', 'phone varchar', 'channel varchar', 'direction varchar', 'kind varchar', 'body text', 'by_user bigint', 'reply_to bigint', 'twilio_sid varchar', 'alerted bigint' ), function ( $c ) use ( $tm ) { return false !== strpos( $tm[1], $c ); } ) )
     && false !== strpos( $tm[1], 'KEY phone_dir (phone, direction)' ) && false !== strpos( $tm[1], 'KEY event_id (event_id)' ) );
