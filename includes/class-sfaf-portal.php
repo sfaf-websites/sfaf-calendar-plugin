@@ -4350,7 +4350,7 @@ class SFAF_Portal {
              * link and the delivery ticks along with it, the same way
              * SFAF_Online::set() clears them on the source.
              */
-            '_uc_rsvp_enabled', '_uc_gofundme_url', '_uc_gofundme_goal', '_uc_donate_choice', '_uc_volunteer_url', '_uc_email_required', '_uc_language',
+            '_uc_rsvp_enabled', '_uc_gofundme_url', '_uc_gofundme_goal', '_uc_donate_choice', '_uc_volunteer_url', '_uc_email_required', '_uc_last_required', '_uc_language',
             SFAF_Questions::META,
             '_uc_pardot_campaigns', '_uc_organizer_email', '_uc_notify_organizer',
             '_uc_email_subject', '_uc_email_body', '_uc_email_replyto',
@@ -4565,7 +4565,7 @@ class SFAF_Portal {
         $copy_keys = array(
             '_uc_start_time', '_uc_end_time', '_uc_location',
             '_uc_capacity', '_uc_rsvp_enabled',
-            '_uc_gofundme_url', '_uc_gofundme_goal', '_uc_donate_choice', '_uc_volunteer_url', '_uc_email_required', '_uc_language', sfaf_fundraising_progress_meta_key(),
+            '_uc_gofundme_url', '_uc_gofundme_goal', '_uc_donate_choice', '_uc_volunteer_url', '_uc_email_required', '_uc_last_required', '_uc_language', sfaf_fundraising_progress_meta_key(),
             SFAF_Questions::META,
             '_uc_pardot_campaigns',
             '_uc_organizer_email', '_uc_notify_organizer',
@@ -15658,7 +15658,7 @@ class SFAF_Portal {
                         <?php
                         $rsvp_placed = array_merge(
                             $rsvp_placed,
-                            (array) $this->render_rsvp_settings( $rsvp_ctx, array( 'email_required', 'capacity' ), $rsvp_placed )
+                            (array) $this->render_rsvp_settings( $rsvp_ctx, array( 'email_required', 'last_required', 'capacity' ), $rsvp_placed )
                         );
                         ?>
                         <?php if ( in_array( 'questions', $this->rsvp_setting_fields( $rsvp_ctx ), true ) ) : ?>
@@ -16971,7 +16971,7 @@ class SFAF_Portal {
          * card asks for by name is the card's business, and the catch-all
          * further down draws anything it did not claim.
          */
-        $fields = array( 'rsvp_enabled', 'email_required', 'capacity', 'capacity_online' );
+        $fields = array( 'rsvp_enabled', 'email_required', 'last_required', 'capacity', 'capacity_online' );
         // On Add event too (3.106.2): nothing is imported before it exists.
         if ( ! $ctx['imported'] ) {
             // Questions for registrants (3.106.2). A third-party event takes
@@ -17112,6 +17112,21 @@ class SFAF_Portal {
                     Email required to register
                 </label>
                 <span class="uc-hint">Turn this on to remove the option to register without an email address.</span>
+                <?php
+                break;
+
+            // Last name required (3.149.0), off unless ticked.
+            case 'last_required':
+                if ( $event_id && SFAF_Sources::takes_rsvps_at_source( $event_id ) ) {
+                    break;
+                }
+                ?>
+                <input type="hidden" name="uc_last_required_present" value="1" />
+                <label class="uc-check" data-uc-last-required-check>
+                    <input type="checkbox" name="last_required" value="1" <?php checked( '1' === (string) $g( '_uc_last_required' ) ); ?> />
+                    Last name required
+                </label>
+                <span class="uc-hint">An initial is enough.</span>
                 <?php
                 break;
 
@@ -17468,6 +17483,10 @@ class SFAF_Portal {
         if ( isset( $_POST['uc_email_required_present'] ) ) {
             $want = isset( $_POST['email_required'] ) || sfaf_email_required_locked( $event_id );
             update_post_meta( $event_id, '_uc_email_required', $want ? '1' : '0' );
+        }
+        // Last name required (3.149.0).
+        if ( isset( $_POST['uc_last_required_present'] ) ) {
+            update_post_meta( $event_id, '_uc_last_required', isset( $_POST['last_required'] ) ? '1' : '0' );
         }
         /*
          * THE PICKER (3.129.0) posts event_replyto_pick: '' for the creator,
@@ -19534,7 +19553,7 @@ class SFAF_Portal {
                     <div class="uc-notify-section">
                         <h4 class="uc-notify-subhead">Registrations</h4>
                         <p class="uc-hint">Whether the form is on the event page, and how many places there are.</p>
-                        <?php $rsvp_placed = $this->render_rsvp_settings( $rsvp_ctx, array( 'rsvp_enabled', 'email_required', 'capacity' ) ); ?>
+                        <?php $rsvp_placed = $this->render_rsvp_settings( $rsvp_ctx, array( 'rsvp_enabled', 'email_required', 'last_required', 'capacity' ) ); ?>
                     </div>
                     <?php
                     // Questions are the editor's (3.106.2): skipped by name here, and

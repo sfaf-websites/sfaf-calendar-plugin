@@ -102,7 +102,7 @@ class SFAF_Recurrence {
         // Both capacities travel, for the reason the format does: an occurrence
         // of a hybrid series runs both formats and needs both limits.
         '_uc_capacity', '_uc_capacity_online',
-        '_uc_rsvp_enabled', '_uc_gofundme_url', '_uc_gofundme_goal', '_uc_donate_choice', '_uc_volunteer_url', '_uc_email_required', '_uc_language',
+        '_uc_rsvp_enabled', '_uc_gofundme_url', '_uc_gofundme_goal', '_uc_donate_choice', '_uc_volunteer_url', '_uc_email_required', '_uc_last_required', '_uc_language',
         // Questions for registrants (3.106.2).
         '_uc_questions',
         '_uc_pardot_campaigns', '_uc_organizer_email', '_uc_notify_organizer',

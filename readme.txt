@@ -4,7 +4,7 @@ Tags: calendar, events, rsvp, nonprofit, embed
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 3.148.0
+Stable tag: 3.149.0
 License: GPLv2 or later
 
 The San Francisco AIDS Foundation event calendar: manage events, RSVPs, reminders, and recurring series in one place, display them on this site, and embed them on any other site with a small block of HTML.
@@ -530,6 +530,13 @@ it against this account from their own site indefinitely. The referrer
 restriction is what makes a key that is visible by design safe to have visible.
 
 == Changelog ==
+
+= 3.149.0 =
+
+**Last name required.** An embed change: against 3.148.0, embed-identity-test.php finds only public/js/calendar.js, the RSVP form; every embed answer is 3.148.0's, because the button says so only on an event that ticks it. The form's words gain the required label and its message in English and Spanish.
+
+* **Last name required**, a tick beside Email required in the RSVP settings of Add event and Edit event, off by default. Ticked, the event's RSVP form labels the field Last Name * (Apellido *) and will not register anybody without one, saying "Please fill in your last name. An initial is enough." ("Escriba su apellido. Basta con la inicial."). A single letter counts.
+* Every other event's form is unchanged: the last name stays optional.
 
 = 3.148.0 =
 

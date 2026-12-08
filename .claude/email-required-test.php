@@ -59,7 +59,7 @@ er( 'the refusal says what to do', $refused['message'], 'This event needs an ema
 /* The editor, the form and the copy lists, read from source. */
 $root = dirname( __DIR__ );
 $port = (string) file_get_contents( $root . '/includes/class-sfaf-portal.php' );
-er( 'the field is in the shared list beside Accept RSVPs', false !== strpos( $port, "array( 'rsvp_enabled', 'email_required', 'capacity', 'capacity_online' )" ), true );
+er( 'the field is in the shared list beside Accept RSVPs', false !== strpos( $port, "array( 'rsvp_enabled', 'email_required', 'last_required', 'capacity', 'capacity_online' )" ), true );
 er( 'the helper text is the brief\'s', false !== strpos( $port, '<span class="uc-hint">Turn this on to remove the option to register without an email address.</span>' ), true );
 er( 'it is checked and disabled when locked', (bool) preg_match( '/checked\( \$req_locked \|\| .1. === \(string\) \$g\( ._uc_email_required. \) \)/', $port ) && false !== strpos( $port, 'disabled( $req_locked )' ), true );
 er( 'the save writes it on for an online event', false !== strpos( $port, "isset( \$_POST['email_required'] ) || sfaf_email_required_locked( \$event_id )" ), true );

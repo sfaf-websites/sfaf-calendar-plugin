@@ -39,8 +39,8 @@ $plants = array(
     ),
     'the Registration card stops drawing the capacity' => array(
         'file' => 'includes/class-sfaf-portal.php',
-        'from' => "array( 'email_required', 'capacity' ), \$rsvp_placed )",
-        'to'   => "array( 'email_required' ), \$rsvp_placed )",
+        'from' => "array( 'email_required', 'last_required', 'capacity' ), \$rsvp_placed )",
+        'to'   => "array( 'email_required', 'last_required' ), \$rsvp_placed )",
     ),
     'the Location card draws Accept RSVPs again' => array(
         'file' => 'includes/class-sfaf-portal.php',

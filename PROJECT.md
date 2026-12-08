@@ -6872,6 +6872,16 @@ ask it:**
 The button carries `data-uc-email-required` for the form. The key travels with
 a repeating event and through the group copy, as every RSVP setting does.
 
+**AN EVENT CAN ASK FOR A LAST NAME (3.149.0).** "Last name required", beside
+Email required on Add event and Edit event, `_uc_last_required`, off by
+default. On, the form's label reads "Last Name *" ("Apellido *") and neither
+the form nor `submit()` takes a registration without one: "Please fill in your
+last name. An initial is enough." in the form's language. **Any one letter
+counts**; only spaces do not. One rule, `sfaf_last_name_required()`. The button
+carries `data-uc-last-required="1"` **only when ticked**, so every other event's
+button, and every embed answer, is what it was. The key travels with the other
+RSVP settings. Add attendee asks for a last name whatever the tick says.
+
 ### Removing a registration (3.105.0)
 
 **Remove on each confirmed row of the caladmin registrations list**, behind a
@@ -9251,15 +9261,6 @@ and asserts the message is in the window.
 Decisions settled in conversation that have no code yet. They live here because
 a chat ends and this file does not. Move an entry into the body of this document
 when it ships, and delete it here.
-
-### 3.149.0: Last name required (agreed 2026-12-07)
-
-An embed change (`embed-identity-test.php` against 3.148.0, every difference
-reported). Built only after 3.148.0 is released, and nothing else goes in it.
-A "Last name required" tick in the RSVP settings of Edit event and Add event
-(CLAUDE.md 7, confirmed by Mark 2026-12-07), off by default. Ticked, the public
-RSVP form for that event will not submit without a last name; a single letter,
-an initial, counts. The error is in English and Spanish.
 
 ### 3.150.0: several categories, and series with categories (agreed 2026-12-07)
 

@@ -1348,7 +1348,10 @@ function sfaf_rsvp_block( $post_id ) {
             /* A box per team whose Mailchimp sign-up this event shows, id and
                name (3.124.0). Only when there is one, so an event with none
                draws the button exactly as before. */
-            + ( ( $mc = SFAF_Mailchimp::form_lists( $post_id ) ) ? array( 'data-uc-lists' => wp_json_encode( $mc ) ) : array() ),
+            + ( ( $mc = SFAF_Mailchimp::form_lists( $post_id ) ) ? array( 'data-uc-lists' => wp_json_encode( $mc ) ) : array() )
+            /* Last name required (3.149.0), only when ticked, so every other
+               event draws the button exactly as before. */
+            + ( sfaf_last_name_required( $post_id ) ? array( 'data-uc-last-required' => '1' ) : array() ),
         ) );
 
     ob_start();
@@ -1401,6 +1404,18 @@ function sfaf_email_required( $event_id, $format = '' ) {
         return true;
     }
     return '1' === (string) get_post_meta( $event_id, '_uc_email_required', true );
+}
+
+/**
+ * Whether this event's RSVP form needs a last name (3.149.0): Last name
+ * required, on the event's RSVP settings, off unless ticked. Any one letter
+ * counts. The one rule the form and SFAF_RSVP::submit() both ask.
+ *
+ * @param int $event_id
+ * @return bool
+ */
+function sfaf_last_name_required( $event_id ) {
+    return '1' === (string) get_post_meta( (int) $event_id, '_uc_last_required', true );
 }
 
 /**

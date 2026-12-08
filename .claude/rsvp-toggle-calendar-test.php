@@ -180,7 +180,7 @@ if ( preg_match( '/if \( isset\( \$_POST\[\'uc_rsvp_toggle_present\'\] \) \) \{(
  * the same shared list by name. */
 check( (bool) preg_match( "/render_rsvp_settings\( \\\$rsvp_ctx, array\( 'rsvp_enabled' \), \\\$rsvp_placed \)/", $portal ),
     'the Registration card no longer draws Accept RSVPs' );
-check( (bool) preg_match( "/render_rsvp_settings\( \\\$rsvp_ctx, array\( 'email_required', 'capacity' \), \\\$rsvp_placed \)/", $portal ),
+check( (bool) preg_match( "/render_rsvp_settings\( \\\$rsvp_ctx, array\( 'email_required', 'last_required', 'capacity' \), \\\$rsvp_placed \)/", $portal ),
     'the Registration card no longer draws Email required and the in-person capacity' );
 check( false === strpos( $portal, '$draw_rsvp(' ),
     'the Location card draws RSVP controls again, so they are drawn in two places' );

@@ -9,7 +9,7 @@ reading the repository. Each item says what to do and why it needs a person.
 backlog, not a record of what has been checked. What a test proved, if it is
 worth keeping, belongs in `PROJECT.md`.
 
-**Outstanding: 467 items.** Quick 374, needs real conditions 88, blocked on other
+**Outstanding: 468 items.** Quick 375, needs real conditions 88, blocked on other
 people 5.
 
 ---
@@ -4950,6 +4950,17 @@ snippet names one series: it shows what it showed before installing.
 **Why it needs a person:** the live endpoint, a real page on sfaf.org, and its
 cache.
 
+### 1.377 Last name required (3.149.0)
+
+On Edit event for a test event with RSVPs, tick Last name required (beside
+Email required) and save. On the event's page on sfaf.org, open the RSVP form:
+the field reads Last Name *, and pressing Register with it empty says "Please
+fill in your last name. An initial is enough." Switch to Español: Apellido *,
+and the message in Spanish. Register with just "R": it goes through. Then
+untick it, save, and reload the page: Last Name (optional), and registering
+without one works. Do the same through an embed on a test page.
+
+**Why it needs a person:** the live page, a real embed and its cache.
 ### 1.374 Add attendee, on a phone at the door (3.148.0)
 
 On a phone, open a real event's RSVP page in caladmin and press Add attendee.

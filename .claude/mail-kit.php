@@ -401,7 +401,7 @@ $mk_port = file_get_contents( $mk_root . '/includes/class-sfaf-portal.php' );
 foreach ( array( 'function sfaf_local_timestamp(', 'function sfaf_ap_date(', 'function sfaf_ap_date_es(', 'function sfaf_ap_time(', 'function sfaf_ap_meridiem(', 'function sfaf_ap_time_range(',
                  'function sfaf_ap_time_zone(', 'function sfaf_ap_zoned(', 'function sfaf_location_part_keys(', 'function sfaf_event_location_name(',
                  'function sfaf_event_location(', 'function sfaf_event_takes_rsvps(', 'function sfaf_flatten_html(',
-                 'function sfaf_email_required_locked(', 'function sfaf_email_required(',
+                 'function sfaf_email_required_locked(', 'function sfaf_email_required(', 'function sfaf_last_name_required(',
                  'function sfaf_event_language(', 'function sfaf_ap_restate(', 'function sfaf_ap_datetime(', 'function sfaf_donate_default_url(',
                  'function sfaf_donate_choice_key(', 'function sfaf_donate_resolve(', 'function sfaf_donate_url(', 'function sfaf_event_datetimes(',
                  // An ended event takes no registrations (3.134.0).

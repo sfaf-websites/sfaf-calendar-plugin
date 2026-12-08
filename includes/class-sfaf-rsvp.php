@@ -242,11 +242,12 @@ class SFAF_RSVP {
         $table = $wpdb->prefix . 'uc_rsvps';
 
         /*
-         * FIRST NAME AND EMAIL. A LAST NAME IS NOT ASKED FOR HERE EITHER.
+         * FIRST NAME AND EMAIL. A LAST NAME ONLY WHEN THE EVENT ASKS (3.149.0).
          *
-         * The field is optional on the form, so it has to be optional in the
-         * validator: a check that quietly required it would turn "optional"
-         * into an error message somebody cannot get past.
+         * The field is optional on the form unless the event ticks Last name
+         * required, so it is optional here on the same terms: a check that
+         * quietly required it would turn "optional" into an error message
+         * somebody cannot get past. sfaf_last_name_required() is the one rule.
          */
         $data['first_name'] = isset( $data['first_name'] ) ? trim( (string) $data['first_name'] ) : '';
         $data['last_name']  = isset( $data['last_name'] ) ? trim( (string) $data['last_name'] ) : '';
@@ -273,6 +274,9 @@ class SFAF_RSVP {
 
         if ( empty( $data['event_id'] ) || '' === $data['first_name'] || ( ! $data['no_email'] && empty( $data['email'] ) ) ) {
             return array( 'success' => false, 'message' => SFAF_Messages::label( 'e_required', $say ) );
+        }
+        if ( '' === $data['last_name'] && sfaf_last_name_required( (int) $data['event_id'] ) ) {
+            return array( 'success' => false, 'message' => SFAF_Messages::label( 'e_need_last', $say ) );
         }
 
         if ( ! $data['no_email'] && ! is_email( $data['email'] ) ) {

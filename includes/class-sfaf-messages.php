@@ -434,6 +434,8 @@ class SFAF_Messages {
                 'f_first_ph'       => array( 'Your first name', 'Su nombre' ),
                 'f_last'           => array( 'Last Name (optional)', 'Apellido (opcional)' ),
                 'f_last_ph'        => array( 'Your last name', 'Su apellido' ),
+                // When the event ticks Last name required (3.149.0).
+                'f_last_req'       => array( 'Last Name *', 'Apellido *' ),
                 'f_email'          => array( 'Email *', 'Correo electrónico *' ),
                 'f_email_ph'       => array( 'your@email.com', 'su@correo.com' ),
                 // Mark's line (3.124.0), now that the form has sign-up boxes.
@@ -475,6 +477,7 @@ class SFAF_Messages {
                 'f_one_full'       => array( 'One option is full. Picking it puts you on its waitlist.', 'Una opción está llena. Si la elige, quedará en su lista de espera.' ),
                 'f_pick_format'    => array( 'Please choose whether you are attending in person or online.', 'Indique si participará en persona o en línea.' ),
                 'f_need_first'     => array( 'Please fill in your first name.', 'Escriba su nombre.' ),
+                'f_need_last'      => array( 'Please fill in your last name. An initial is enough.', 'Escriba su apellido. Basta con la inicial.' ),
                 'f_need_email'     => array( 'Please fill in your email.', 'Escriba su correo electrónico.' ),
                 'f_registered'     => array( 'You are registered!', '¡Su inscripción está confirmada!' ),
                 'f_registered_name'=> array( 'You are registered, %s!', '¡Su inscripción está confirmada, %s!' ),
@@ -489,6 +492,7 @@ class SFAF_Messages {
                 // What the server says back to the form, in the language it was sent in (3.113.6).
                 'e_required'       => array( 'First name and email are required.', 'Escriba su nombre y su correo electrónico.' ),
                 'e_email'          => array( 'Please enter a valid email address.', 'Escriba un correo electrónico válido.' ),
+                'e_need_last'      => array( 'Please fill in your last name. An initial is enough.', 'Escriba su apellido. Basta con la inicial.' ),
                 'e_no_event'       => array( 'This event could not be found.', 'No se encontró este evento.' ),
                 'e_cancelled'      => array( 'This event has been cancelled, so registrations are closed.', 'Este evento se canceló, así que las inscripciones están cerradas.' ),
                 'e_not_live'       => array( 'This event takes registrations once it is published.', 'Este evento acepta inscripciones una vez que se publique.' ),
