@@ -9277,6 +9277,57 @@ reported). Built only after 3.149.0 is released, and nothing else goes in it.
 - Every existing snippet (one series, several series, one category, or none)
   behaves exactly as before.
 
+### 3.151.0: keep my place, and New replies (agreed 2026-12-09)
+
+Started only after 3.150.0 is released. Four parts, in this order; Parts 1, 3
+and 4 change nothing.
+
+**Part 1, investigate and report.** Every screen with filters, search, sort,
+tabs or page numbers, in caladmin and on the public calendar (embed month,
+list, sidebar, series and category pages). For each, report whether anything
+is lost moving between page numbers (a chosen organizer dropped on page 2),
+and after an action: remove, delete, cancel, publish, restore, a bulk action,
+saving an event and coming back, Back from Edit event. Reported to Mark before
+Part 2 is built.
+
+**Part 2, the build. caladmin only; the embed must not change**
+(`embed-identity-test.php` against 3.150.0).
+
+1. Keep my place, on every caladmin list (Events, Dashboard, and any other
+   Part 1 finds):
+   - filters, search, sort, tab and page number all survive moving between
+     page numbers;
+   - after any action listed in Part 1, the person returns to the same view
+     (My events or All events, tab, filters, search, sort and page), scrolled
+     to the event acted on;
+   - My events or All events is remembered between visits, per person.
+2. Replies:
+   - a **New replies** tab on Events with its count, "New replies (5)": every
+     event with unread replies that the person can edit
+     (`SFAF_Portal::user_can_edit_event()`), past or upcoming, newest reply
+     first, each with its count, linking to that event's Replies section;
+   - the red badge beside Events in the sidebar opens that tab;
+   - a past event stops counting towards the badges 14 days after the event;
+     its replies stay on the RSVP page;
+   - **Mark as read** per event (on the RSVP page and in the New replies tab)
+     and for all (in the New replies tab). Read state stays per person.
+
+**Part 3, report only.** Anything Part 1 finds lost on the public calendar is
+reported, not fixed: it is an embed change and gets its own release once Mark
+approves it.
+
+**Part 4, report only.** Code that appears unused (functions, classes, files,
+CSS, JS, options, routes), with the evidence for each and roughly how much
+(files and lines). Nothing is removed; Mark decides from the report.
+
+**Checks.** Every standard check: lint and callable audit on the working tree
+and the extracted zip, the full suite, the planter, browser checks at 1280,
+430 and 390px, the login and name check, and the shrink check. **If any check
+fails, even one that passes on a rerun, stop and tell Mark, and wait.** This
+is stricter than the usual rule, which lets a rerun stand. When everything
+passes, `publish.sh --release`, and the report carries the GitHub link with
+the Part 3 and Part 4 reports.
+
 ### Series followers count events shown in the series (agreed 2026-11-19)
 
 Nothing tells series followers about new dates yet (they get only the follow
