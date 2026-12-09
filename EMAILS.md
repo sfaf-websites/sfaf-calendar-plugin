@@ -278,6 +278,7 @@ Labels, buttons and the calendar file's words. These are not edited on the Templ
 | Your first name | Su nombre |
 | Last Name (optional) | Apellido (opcional) |
 | Your last name | Su apellido |
+| Last Name * | Apellido * |
 | Email * | Correo electrónico * |
 | your@email.com | su@correo.com |
 | We use your email for this event, and only add it to a list if you tick a box below. | Usamos su correo electrónico para este evento, y solo lo agregamos a una lista si marca una casilla abajo. |
@@ -311,6 +312,7 @@ Labels, buttons and the calendar file's words. These are not edited on the Templ
 | One option is full. Picking it puts you on its waitlist. | Una opción está llena. Si la elige, quedará en su lista de espera. |
 | Please choose whether you are attending in person or online. | Indique si participará en persona o en línea. |
 | Please fill in your first name. | Escriba su nombre. |
+| Please fill in your last name. An initial is enough. | Escriba su apellido. Basta con la inicial. |
 | Please fill in your email. | Escriba su correo electrónico. |
 | You are registered! | ¡Su inscripción está confirmada! |
 | You are registered, %s! | ¡Su inscripción está confirmada, %s! |
@@ -324,6 +326,7 @@ Labels, buttons and the calendar file's words. These are not edited on the Templ
 | Network error. Please try again. | Error de conexión. Inténtelo de nuevo. |
 | First name and email are required. | Escriba su nombre y su correo electrónico. |
 | Please enter a valid email address. | Escriba un correo electrónico válido. |
+| Please fill in your last name. An initial is enough. | Escriba su apellido. Basta con la inicial. |
 | This event could not be found. | No se encontró este evento. |
 | This event has been cancelled, so registrations are closed. | Este evento se canceló, así que las inscripciones están cerradas. |
 | This event takes registrations once it is published. | Este evento acepta inscripciones una vez que se publique. |

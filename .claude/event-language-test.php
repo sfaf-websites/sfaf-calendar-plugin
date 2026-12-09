@@ -97,7 +97,7 @@ el( get_post_meta( $g, '_uc_language', true ), 'en', 'an unknown language is sto
 $root = dirname( __DIR__ );
 $port = (string) file_get_contents( $root . '/includes/class-sfaf-portal.php' );
 $rec  = (string) file_get_contents( $root . '/includes/class-sfaf-recurrence.php' );
-el( substr_count( $port, "'_uc_email_required', '_uc_language'" ), 2, 'the key is in both of the editor\'s copy lists' );
+el( preg_match_all( "/'_uc_email_required',[^\\n]*'_uc_language',/", $port ), 2,'the key is in both of the editor\'s copy lists' );
 el( false !== strpos( $rec, "'_uc_language'" ), true, 'and travels with a repeating event' );
 el( false !== strpos( $port, 'data-uc-series-langs' ), true, 'the field carries the series\' languages for the form to follow' );
 
