@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex,nofollow" />
     <title>Events - SFAF Calendar</title>
-    <link rel="icon" type="image/svg+xml" href="../public/images/favicon-caladmin.svg?ver=3.148.0" />
-<link rel="icon" type="image/png" sizes="32x32" href="../public/images/favicon-caladmin.png?ver=3.148.0" />
-<link rel="apple-touch-icon" href="../public/images/favicon-caladmin-180.png?ver=3.148.0" />
+    <link rel="icon" type="image/svg+xml" href="../public/images/favicon-caladmin.svg?ver=3.149.0" />
+<link rel="icon" type="image/png" sizes="32x32" href="../public/images/favicon-caladmin.png?ver=3.149.0" />
+<link rel="apple-touch-icon" href="../public/images/favicon-caladmin-180.png?ver=3.149.0" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;display=swap" />
-    <link rel="stylesheet" href="../public/css/portal.css?ver=3.148.0" />
+    <link rel="stylesheet" href="../public/css/portal.css?ver=3.149.0" />
     <style>:root{--uc-primary:#FFD900;--uc-accent:#16BECF;}</style>
         <script>
     (function (d) {
@@ -206,6 +206,12 @@
                     Email required to register
                 </label>
                 <span class="uc-hint">Turn this on to remove the option to register without an email address.</span>
+                                <input type="hidden" name="uc_last_required_present" value="1" />
+                <label class="uc-check" data-uc-last-required-check>
+                    <input type="checkbox" name="last_required" value="1"  />
+                    Last name required
+                </label>
+                <span class="uc-hint">An initial is enough.</span>
                                 <div class="uc-field uc-capacity-row" data-uc-capacity-row>
                     <span class="uc-field-label">
                         Capacity
@@ -372,8 +378,8 @@
                         <select data-uc-rcp-answer>
                             <option value="">Choose an answer</option>
                                                             <optgroup label="How did you hear about this event?">
-                                                                            <option value="q5ca6c00478:o60433f47e8">A friend</option>
-                                                                            <option value="q5ca6c00478:od610e612d5">Other</option>
+                                                                            <option value="qea98d9217c:o09ced06483">A friend</option>
+                                                                            <option value="qea98d9217c:o34ca69f47f">Other</option>
                                                                     </optgroup>
                                                     </select>
                     </label>
@@ -518,12 +524,12 @@
                                                     <fieldset class="uc-walkin-q" data-uc-walkin-q>
                         <legend>How did you hear about this event? <span class="uc-muted">(optional)</span></legend>
                                                     <label class="uc-check">
-                                <input type="radio" name="wi_q[q5ca6c00478][]" value="o60433f47e8" />
+                                <input type="radio" name="wi_q[qea98d9217c][]" value="o09ced06483" />
                                 A friend                            </label>
                                                                                 <label class="uc-check">
-                                <input type="radio" name="wi_q[q5ca6c00478][]" value="od610e612d5" />
+                                <input type="radio" name="wi_q[qea98d9217c][]" value="o34ca69f47f" />
                                 Other                            </label>
-                                                            <input type="text" class="uc-walkin-more" name="wi_q_more[q5ca6c00478][od610e612d5]" aria-label="Other: more"
+                                                            <input type="text" class="uc-walkin-more" name="wi_q_more[qea98d9217c][o34ca69f47f]" aria-label="Other: more"
                                        value="" />
                                                                         </fieldset>
                                 <div class="uc-dialog-actions">
@@ -554,7 +560,7 @@
                             <td class="uc-rc-status">
                                 <span class="uc-pill uc-pill-confirmed">Registered</span>
                                                             </td>
-                            <td class="uc-rc-registered"><span class="uc-rc-registered-label">Registered </span><time datetime="2026-12-07 11:48:00" title="Dec 7, 2026 at 11:48 am">Dec 7, 11:48 am</time></td>
+                            <td class="uc-rc-registered"><span class="uc-rc-registered-label">Registered </span><time datetime="2026-12-09 11:48:00" title="Dec 9, 2026 at 11:48 am">Dec 9, 11:48 am</time></td>
                             <td class="uc-rsvp-actions">
                                                                     <form method="post" action="https://resources.sfaf.org/caladmin/rsvps" class="uc-checkin-form" data-uc-checkin-form>
                                         <input type="hidden" name="uc_action" value="checkin_toggle" />
@@ -580,7 +586,7 @@
                             <td class="uc-rc-status">
                                 <span class="uc-pill uc-pill-confirmed">Registered</span>
                                                             </td>
-                            <td class="uc-rc-registered"><span class="uc-rc-registered-label">Registered </span><time datetime="2026-12-07 11:48:00" title="Dec 7, 2026 at 11:48 am">Dec 7, 11:48 am</time></td>
+                            <td class="uc-rc-registered"><span class="uc-rc-registered-label">Registered </span><time datetime="2026-12-09 11:48:00" title="Dec 9, 2026 at 11:48 am">Dec 9, 11:48 am</time></td>
                             <td class="uc-rsvp-actions">
                                                                     <form method="post" action="https://resources.sfaf.org/caladmin/rsvps" class="uc-checkin-form" data-uc-checkin-form>
                                         <input type="hidden" name="uc_action" value="checkin_toggle" />
@@ -606,7 +612,7 @@
                             <td class="uc-rc-status">
                                 <span class="uc-pill uc-pill-confirmed">Registered</span>
                                                             </td>
-                            <td class="uc-rc-registered"><span class="uc-rc-registered-label">Registered </span><time datetime="2026-12-07 11:48:00" title="Dec 7, 2026 at 11:48 am">Dec 7, 11:48 am</time></td>
+                            <td class="uc-rc-registered"><span class="uc-rc-registered-label">Registered </span><time datetime="2026-12-09 11:48:00" title="Dec 9, 2026 at 11:48 am">Dec 9, 11:48 am</time></td>
                             <td class="uc-rsvp-actions">
                                                                     <form method="post" action="https://resources.sfaf.org/caladmin/rsvps" class="uc-checkin-form" data-uc-checkin-form>
                                         <input type="hidden" name="uc_action" value="checkin_toggle" />
@@ -631,9 +637,9 @@
             </div>
         </div>
         <script type="application/json" id="uc-session-config-off">{"ajax":"https:\/\/resources.sfaf.org\/wp-admin\/admin-ajax.php","action":"sfaf_caladmin_session","signin":"https:\/\/resources.sfaf.org\/caladmin","screen":"dashboard","signedIn":true}</script>
-<script src="../public/js/caladmin-session.js?ver=3.148.0"></script>
-<script type="application/json" id="uc-rich-settings">{"tinymce":{"toolbar1":"formatselect,bold,italic,bullist,numlist,link,unlink,undo,redo","toolbar2":"","toolbar3":"","block_formats":"Paragraph=p;Heading=h3","menubar":false,"statusbar":true,"elementpath":false,"resize":true,"min_height":220,"content_css":"..\/public\/css\/editor-content.css?ver=3.148.0"},"quicktags":false,"mediaButtons":false}</script><script src="../public/js/sfaf-email.js?ver=3.148.0"></script>
-<script src="../public/js/portal.js?ver=3.148.0"></script>
+<script src="../public/js/caladmin-session.js?ver=3.149.0"></script>
+<script type="application/json" id="uc-rich-settings">{"tinymce":{"toolbar1":"formatselect,bold,italic,bullist,numlist,link,unlink,undo,redo","toolbar2":"","toolbar3":"","block_formats":"Paragraph=p;Heading=h3","menubar":false,"statusbar":true,"elementpath":false,"resize":true,"min_height":220,"content_css":"..\/public\/css\/editor-content.css?ver=3.149.0"},"quicktags":false,"mediaButtons":false}</script><script src="../public/js/sfaf-email.js?ver=3.149.0"></script>
+<script src="../public/js/portal.js?ver=3.149.0"></script>
 <script>window.RL_PAGE="plain-phone430";(function () {
 var P = window.RL_PAGE, out = { page: P, errors: [] };
 window.addEventListener('error', function (e) { out.errors.push(String(e.message)); });
