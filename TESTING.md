@@ -9,7 +9,7 @@ reading the repository. Each item says what to do and why it needs a person.
 backlog, not a record of what has been checked. What a test proved, if it is
 worth keeping, belongs in `PROJECT.md`.
 
-**Outstanding: 469 items.** Quick 376, needs real conditions 88, blocked on other
+**Outstanding: 471 items.** Quick 378, needs real conditions 88, blocked on other
 people 5.
 
 ---
@@ -4975,6 +4975,34 @@ showed before 3.150.0.
 
 **Why it needs a person:** a real embed on another site, its cache, and real
 events.
+
+### 1.379 Keep my place, on the real Events list (3.151.0)
+
+In caladmin, open Events, choose All events, the Archived tab, an organizer
+and a search, sort by Title and go to page 2. Open an event, change nothing,
+press Back: the same list and page, scrolled to that event's row, clear of
+the bar at the top. Remove an event from page 2: the same list again, with
+the message. Tick two events and add a category: the same list, at the first
+ticked. Sign out and in again and open Events: All events is still chosen.
+Ask a second person to check they still open on My events. Do the same once
+on Pending, the RSVP page (with a search typed) and Images.
+
+**Why it needs a person:** real redirects through a real server and a real
+browser's scrolling, which the build has neither of.
+
+### 1.380 New replies and Mark as read (3.151.0)
+
+With a real event that has unread replies to texts, click the red number
+beside Events in the sidebar: Events opens on New replies (n), the event
+listed with its count, the newest reply's event first. Open its RSVP page:
+the replies are still marked New and the red number has not changed. Press
+Mark as read: the number drops, and the RSVP page stays at Replies. Back on
+New replies, press Mark all as read. Ask a second person who can edit the
+same event to check theirs is unchanged. Open a past event's RSVP page from
+more than 14 days ago: its replies are there, and it is not on New replies.
+
+**Why it needs a person:** real replies from Twilio, two real accounts, and
+real dates.
 ### 1.374 Add attendee, on a phone at the door (3.148.0)
 
 On a phone, open a real event's RSVP page in caladmin and press Add attendee.

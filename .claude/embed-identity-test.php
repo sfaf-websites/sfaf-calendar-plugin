@@ -67,16 +67,15 @@
  * name, in ALLOWED or ALLOWED_FILES.
  */
 
-const BASE      = '4f47a7b3';
-const BASE_NAME = '3.149.0';
+const BASE      = 'a1a82ef3';
+const BASE_NAME = '3.150.0';
 
 /* Files under public/ and templates/ a release means to change, as path =>
    why. Probe A still compares every embed answer, so none of these can reach
    the embed unseen. */
 const ALLOWED_FILES = array(
-    // 3.150.0: series and categories together. A block naming both sends no category until the visitor picks one,
-    // because the server joins its categories to the series; every other block sends what it always did.
-    'public/js/calendar.js' => 'a block naming series and categories sends only the visitor\'s category',
+    // None in 3.151.0: keeping the place, New replies and Mark as read are portal.css, portal.js and caladmin, CALADMIN_ONLY.
+    // 3.150.0 named public/js/calendar.js, a block naming series and categories sending only the visitor's category.
     // 3.149.0 named public/js/calendar.js, the RSVP form asking for a last name when the event ticks it.
     // None in 3.148.0: Add attendee, the report and Change notifications are portal.css, portal.js and caladmin, CALADMIN_ONLY; the PDF and the email are includes/.
     // None in 3.147.0: the series list is read on the server; embed.js passes data-series through as it always did.
@@ -125,6 +124,7 @@ $root    = str_replace( '\\', '/', dirname( __DIR__ ) );
    this tree's text (3.113.8). Applied to the base's answers before they are
    compared, so the embed may differ by exactly these and by nothing else. */
 const EXPECTED_EDITS = array(
+    // None in 3.151.0: caladmin only.
     // None in 3.150.0: no probe snippet names a category; release-31500-test proves one category, and series alone, unchanged.
     // None in 3.149.0: no probe event ticks Last name required; release-31490-test covers the attribute.
     // None in 3.148.0: caladmin only.

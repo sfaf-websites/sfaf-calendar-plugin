@@ -44,6 +44,7 @@ function kit_reset() {
     $GLOBALS['kit_term_desc'] = array(); // term id => description (3.103.0)
     $GLOBALS['kit_query'] = null;         // callable( args ) => WP_Post[], or null for no rows (3.103.0)
     $GLOBALS['kit_user_id'] = 1;          // who is signed in (3.105.0)
+    $GLOBALS['kit_place_meta'] = array(); // the remembered scope and places (3.151.0)
     $GLOBALS['kit_refused'] = array();    // user ids that hold no capability at all (3.105.0)
     $GLOBALS['kit_db'] = null;            // callable( method, sql ) standing in for a table, or null (3.105.0)
     $GLOBALS['kit_images'] = array();     // attachment id => image URL; empty means no picture has one (3.107.0)
@@ -223,7 +224,19 @@ function get_users( $a = array() ) {
 }
 function get_user_meta( $id, $k = '', $s = false ) {
     if ( isset( $GLOBALS['kit_umeta'][ (int) $id ] ) && array_key_exists( $k, $GLOBALS['kit_umeta'][ (int) $id ] ) ) { $v = $GLOBALS['kit_umeta'][ (int) $id ][ $k ]; return $s ? $v : array( $v ); }
+    if ( isset( $GLOBALS['kit_place_meta'][ (int) $id ] ) && array_key_exists( $k, $GLOBALS['kit_place_meta'][ (int) $id ] ) ) { $v = $GLOBALS['kit_place_meta'][ (int) $id ][ $k ]; return $s ? $v : array( $v ); }
     return $s ? '' : array();
+}
+/* Written where get_user_meta() reads (3.151.0). The remembered scope and the
+   place on each list go to a store of their own, kit_place_meta, because
+   anything in kit_umeta changes what get_userdata() answers, and a render
+   that remembers a list must not change the users of a test written before
+   it. Every other key is written as text-inbox-kit's stub wrote it. */
+if ( ! function_exists( 'update_user_meta' ) ) {
+    function update_user_meta( $id, $k, $v, $prev = '' ) {
+        if ( in_array( $k, array( '_uc_list_place', '_uc_events_scope' ), true ) ) { $GLOBALS['kit_place_meta'][ (int) $id ][ $k ] = $v; return true; }
+        $GLOBALS['kit_umeta'][ (int) $id ][ $k ] = $v; return true;
+    }
 }
 function get_avatar_url( $a = '', $b = array() ) { return ''; }
 

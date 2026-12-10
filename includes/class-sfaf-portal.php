@@ -777,13 +777,104 @@ class SFAF_Portal {
         return $path ? $base . '/' . ltrim( $path, '/' ) : $base;
     }
 
-    private function redirect( $path = '', $args = array() ) {
-        $url = $this->url( $path );
+    /**
+     * @param string $anchor A row's id to land on, without the #: the event
+     *                       acted on (3.151.0).
+     */
+    private function redirect( $path = '', $args = array(), $anchor = '' ) {
+        $args = $this->with_place( (string) $path, (array) $args );
+        $url  = $this->url( $path );
         if ( $args ) {
             $url = add_query_arg( $args, $url );
         }
+        if ( '' !== $anchor ) {
+            $url .= '#' . rawurlencode( $anchor );
+        }
         wp_safe_redirect( $url );
         exit;
+    }
+
+    /* ---------------------------------------------------------------------
+     * KEEP MY PLACE (3.151.0).
+     *
+     * Every list remembers, per person, the view it was last drawn with: the
+     * query arguments in place_keys(), read on each GET of the list (the
+     * router, and the live search's fetch, which is a GET of the same
+     * address). A redirect to that list after any action goes back to it,
+     * and the Back links from Edit event, the RSVP page, a deleted event and
+     * a series go back to it too, landing on the event's row. What the
+     * redirect itself says (its message, a view it means) wins over the
+     * remembered value. Two tabs on one list share it: the last drawn wins.
+     * ------------------------------------------------------------------- */
+
+    const PLACE_META = '_uc_list_place';
+
+    /** The arguments each list's place is made of, by its path. */
+    private static function place_keys() {
+        return array(
+            'events'  => array( 'view', 'scope', 's', 'cat', 'series', 'org', 'status', 'from', 'to', 'orderby', 'order', 'paged', 'missing' ),
+            'pending' => array( 'kind', 'orderby', 'order', 'view' ),
+            'rsvps'   => array( 'event_id', 's', 'orphans' ),
+            'series'  => array( 'tab', 'q' ),
+            'media'   => array( 'tag', 'q', 'active', 'paged' ),
+        );
+    }
+
+    /** This person's remembered place on one list, or none. */
+    private function place( $screen ) {
+        $keys = self::place_keys();
+        $uid  = get_current_user_id();
+        if ( ! $uid || ! isset( $keys[ $screen ] ) ) {
+            return array();
+        }
+        $all = get_user_meta( $uid, self::PLACE_META, true );
+        return ( is_array( $all ) && isset( $all[ $screen ] ) && is_array( $all[ $screen ] ) ) ? $all[ $screen ] : array();
+    }
+
+    /** The list as this request draws it becomes the person's place on it. */
+    private function remember_place( $user, $screen ) {
+        $keys = self::place_keys();
+        if ( ! isset( $keys[ $screen ] ) ) {
+            return;
+        }
+        $now = array();
+        foreach ( $keys[ $screen ] as $k ) {
+            if ( isset( $_GET[ $k ] ) && ! is_array( $_GET[ $k ] ) && '' !== (string) $_GET[ $k ] ) {
+                $now[ $k ] = sanitize_text_field( wp_unslash( (string) $_GET[ $k ] ) );
+            }
+        }
+        $all = get_user_meta( (int) $user->ID, self::PLACE_META, true );
+        $all = is_array( $all ) ? $all : array();
+        if ( isset( $all[ $screen ] ) && $all[ $screen ] === $now ) {
+            return;
+        }
+        $all[ $screen ] = $now;
+        update_user_meta( (int) $user->ID, self::PLACE_META, $all );
+    }
+
+    /**
+     * A redirect's arguments over the person's place on that list. The RSVP
+     * page's place is one event's, so it counts only for that event; a
+     * redirect naming another view leaves the remembered page number out.
+     */
+    private function with_place( $path, $args ) {
+        $place = $this->place( $path );
+        if ( ! $place ) {
+            return $args;
+        }
+        if ( 'rsvps' === $path && ( ! isset( $args['event_id'] ) || ! isset( $place['event_id'] ) || (int) $args['event_id'] !== (int) $place['event_id'] ) ) {
+            return $args;
+        }
+        if ( isset( $args['view'] ) && ( ! isset( $place['view'] ) || (string) $place['view'] !== (string) $args['view'] ) ) {
+            unset( $place['paged'] );
+        }
+        return array_merge( $place, $args );
+    }
+
+    /** The list at the person's place, landing on one event's row. */
+    private function place_url( $screen, $event_id = 0, $args = array() ) {
+        $url = add_query_arg( $this->with_place( $screen, (array) $args ), $this->url( $screen ) );
+        return $event_id ? $url . '#uc-event-' . (int) $event_id : $url;
     }
 
     /**
@@ -863,6 +954,10 @@ class SFAF_Portal {
 
         status_header( 200 );
         $page = isset( $segments[0] ) ? $segments[0] : 'dashboard';
+        // A list, as drawn, is where Back and every action return (3.151.0).
+        if ( ! isset( $segments[1] ) && isset( $_SERVER['REQUEST_METHOD'] ) && 'GET' === $_SERVER['REQUEST_METHOD'] ) {
+            $this->remember_place( $user, $page );
+        }
 
         switch ( $page ) {
             case 'events':
@@ -1081,12 +1176,14 @@ class SFAF_Portal {
                 }
 
                 $bulk_term = SFAF_Categories::get( $term_id );
+                /* cat_name, not cat: cat is the list's own category filter,
+                 * which the redirect now keeps (3.151.0). */
                 $this->redirect( 'events', array(
-                    'msg'     => 'bulk_cat_done',
-                    'did'     => $did,
-                    'refused' => $refused,
-                    'cat'     => $bulk_term ? $bulk_term->name : '',
-                ) );
+                    'msg'      => 'bulk_cat_done',
+                    'did'      => $did,
+                    'refused'  => $refused,
+                    'cat_name' => $bulk_term ? $bulk_term->name : '',
+                ), 'uc-event-' . (int) reset( $wanted ) );
                 break;
 
             /* ---- The image library. ---------------------------------------
@@ -2556,6 +2653,34 @@ class SFAF_Portal {
                     (int) $user->ID
                 ), 5 * MINUTE_IN_SECONDS );
                 $this->redirect( 'rsvps', array( 'event_id' => $event_id, 'replies' => 1 ) );
+                break;
+
+            /* ---- Mark as read (3.151.0): one event's new replies, or every
+             * event's this person may edit. Their mark only; nobody else's. */
+            case 'replies_read':
+                $which = isset( $_POST['event_id'] ) ? sanitize_key( wp_unslash( $_POST['event_id'] ) ) : '';
+                $last  = SFAF_Text_Inbox::unseen_last( $user->ID );
+                if ( 'all' === $which ) {
+                    foreach ( $last as $eid => $l ) {
+                        $post = get_post( (int) $eid );
+                        if ( $post && 'uc_event' === $post->post_type && $this->can_edit_event( $user, $post ) ) {
+                            SFAF_Text_Inbox::mark_seen( $user->ID, (int) $eid, (int) $l['id'] );
+                        }
+                    }
+                    $this->redirect( 'events', array( 'view' => 'replies', 'msg' => 'replies_all_read' ) );
+                }
+                $event_id = (int) $which;
+                $post     = $event_id ? get_post( $event_id ) : null;
+                if ( ! $post || 'uc_event' !== $post->post_type || ! $this->can_edit_event( $user, $post ) ) {
+                    wp_die( 'Denied' );
+                }
+                if ( isset( $last[ $event_id ] ) ) {
+                    SFAF_Text_Inbox::mark_seen( $user->ID, $event_id, (int) $last[ $event_id ]['id'] );
+                }
+                if ( isset( $_POST['back'] ) && 'rsvps' === $_POST['back'] ) {
+                    $this->redirect( 'rsvps', array( 'event_id' => $event_id, 'replies' => 1, 'msg' => 'replies_read' ), 'uc-replies' );
+                }
+                $this->redirect( 'events', array( 'view' => 'replies', 'msg' => 'replies_read' ) );
                 break;
 
             /* ---- Teams. A name and a set of users, and nothing else. ------ */
@@ -5105,18 +5230,28 @@ class SFAF_Portal {
                         // portal.js is what decides whether it ever runs.
                         $i++;
                         ?>
+                        <?php
+                        /* THE RED BADGE IS ITS OWN LINK (3.151.0), to New
+                         * replies, beside Events rather than inside it: a link
+                         * cannot hold a link. The row places it where it was. */
+                        $reply_link = ( 'events' === $key && $replies_count > 0 );
+                        ?>
+                        <?php if ( $reply_link ) : ?><div class="uc-nav-row" style="--uc-nav-i: <?php echo (int) $i; ?>"><?php endif; ?>
                         <a href="<?php echo esc_url( $this->url( $item[1] ) ); ?>"
-                           class="uc-nav-item<?php echo $active === $key ? ' active' : ''; ?>"
+                           class="uc-nav-item<?php echo $active === $key ? ' active' : ''; ?><?php echo $reply_link ? ' uc-nav-item-badged' : ''; ?>"
                            style="--uc-nav-i: <?php echo (int) $i; ?>"
                            <?php echo $active === $key ? ' aria-current="page"' : ''; ?>>
                             <span class="uc-nav-icon"><?php echo sfaf_icon( $item[2], array( 'size' => '20px' ) ); ?></span>
                             <span class="uc-nav-label"><?php echo esc_html( $item[0] ); ?></span>
                             <?php if ( 'pending' === $key && $pending_count > 0 ) : ?>
                                 <span class="uc-nav-badge"><?php echo (int) $pending_count; ?><span class="uc-visually-hidden"> waiting for review</span></span>
-                            <?php elseif ( 'events' === $key && $replies_count > 0 ) : ?>
-                                <span class="uc-nav-badge uc-reply-badge" data-uc-replies-badge><?php echo (int) $replies_count; ?><span class="uc-visually-hidden"> new <?php echo 1 === $replies_count ? 'reply' : 'replies'; ?></span></span>
                             <?php endif; ?>
                         </a>
+                        <?php if ( $reply_link ) : ?>
+                            <a href="<?php echo esc_url( add_query_arg( 'view', 'replies', $this->url( 'events' ) ) ); ?>"
+                               class="uc-nav-badge uc-reply-badge uc-nav-badge-link" data-uc-replies-badge><?php echo (int) $replies_count; ?><span class="uc-visually-hidden"> new <?php echo 1 === $replies_count ? 'reply' : 'replies'; ?></span></a>
+                        </div>
+                        <?php endif; ?>
                     <?php endforeach; ?>
                 </nav>
 
@@ -5268,6 +5403,8 @@ class SFAF_Portal {
             'schedule_time_past' => 'That date and time has passed, so nothing was scheduled. Choose a later time and press Schedule again.',
             'trashed'        => 'Event deleted. It is under Deleted for 60 days, and can be restored from there.',
             'restored'       => 'Event restored as a draft. Check it, then publish it.',
+            'replies_read'     => 'Marked as read.',
+            'replies_all_read' => 'Every reply marked as read.',
             'restore_failed' => 'That event could not be restored.',
             'deleted_event'  => 'Nothing was saved. This event is deleted: restore it first.',
             'bulk_cat_none'  => 'Nothing was changed. Tick the events you want the category added to, then press the button.',
@@ -5627,7 +5764,7 @@ class SFAF_Portal {
         if ( 'bulk_cat_done' === $key ) {
             $did     = isset( $_GET['did'] ) ? (int) $_GET['did'] : 0;
             $refused = isset( $_GET['refused'] ) ? (int) $_GET['refused'] : 0;
-            $cat     = isset( $_GET['cat'] ) ? sanitize_text_field( wp_unslash( $_GET['cat'] ) ) : '';
+            $cat     = isset( $_GET['cat_name'] ) ? sanitize_text_field( wp_unslash( $_GET['cat_name'] ) ) : '';
 
             $said = sprintf(
                 /* translators: 1: how many events, 2: event or events, 3: the category name. */
@@ -6852,6 +6989,12 @@ class SFAF_Portal {
                 'args'  => array(),
                 'hint'  => '',
             ),
+            // New replies (3.151.0): drawn by render_reply_events(), not the events table.
+            'replies'  => array(
+                'label' => 'New replies',
+                'args'  => array(),
+                'hint'  => 'A past event drops off this list 14 days after it ends. Its replies stay on its RSVP page.',
+            ),
         );
     }
 
@@ -6916,8 +7059,11 @@ class SFAF_Portal {
                 $url = add_query_arg( array_merge( $carry, array( 'view' => $key ) ), $this->url( 'events' ) );
                 ?>
                 <a class="uc-view-tab<?php echo $active ? ' uc-view-tab-active' : ''; ?>"
-                   href="<?php echo esc_url( $url ); ?>"<?php echo $active ? ' aria-current="page"' : ''; ?>>
-                    <?php echo esc_html( $def['label'] ); ?>
+                   href="<?php echo esc_url( $url ); ?>"<?php echo $active ? ' aria-current="page"' : ''; ?><?php echo 'replies' === $key ? ' data-uc-replies-tab' : ''; ?>>
+                    <?php
+                    $tab_n = 'replies' === $key ? $this->new_reply_count( wp_get_current_user() ) : 0;
+                    echo esc_html( $def['label'] . ( $tab_n ? ' (' . $tab_n . ')' : '' ) );
+                    ?>
                 </a>
             <?php endforeach; ?>
         </div>
@@ -7058,6 +7204,10 @@ class SFAF_Portal {
             $this->render_deleted_events( $user, $view, $filters, $sort, $paged );
             return;
         }
+        if ( 'replies' === $view ) {
+            $this->render_reply_events( $user, $view, $filters, $sort );
+            return;
+        }
 
         $cats = get_terms( array( 'taxonomy' => 'uc_event_category', 'hide_empty' => false ) );
         // Beside Categories, the same kind of list (3.125.0), alphabetical.
@@ -7092,6 +7242,22 @@ class SFAF_Portal {
         ) ) );
         $total = $this->last_query_total;
         $pages = $this->last_query_pages;
+        /* A remembered page past the end, after a removal (3.151.0): the last one. */
+        if ( $paged > $pages ) {
+            $paged = $pages;
+            $ids   = $this->query_events( $user, array_merge( $filters, $this->event_views()[ $view ]['args'], array(
+                'orderby'  => $orderby,
+                'order'    => $order,
+                'paged'    => $paged,
+                'per_page' => 25,
+                'scope'    => $scope,
+                'missing'  => $missing,
+            ) ) );
+            $total = $this->last_query_total;
+            $pages = $this->last_query_pages;
+        }
+        // Carried by the page numbers, so page 2 is still the events missing it (3.151.0).
+        $filters['missing'] = $missing;
         ?>
         <div class="uc-page-head">
             <h1><?php echo 'all' === $scope ? 'All Events' : 'My Events'; ?></h1>
@@ -7119,6 +7285,8 @@ class SFAF_Portal {
             'series'  => ! empty( $filters['series'] ) ? $filters['series'] : '',
             'org'     => ! empty( $filters['org'] ) ? $filters['org'] : '',
             'status'  => $filters['status'],
+            'from'    => $filters['from'],
+            'to'      => $filters['to'],
             'orderby' => $orderby,
             'order'   => $order,
         ) );
@@ -7331,7 +7499,7 @@ class SFAF_Portal {
                         $mine = self::user_can_edit_event( $user->ID, $id );
                         $name = get_the_title( $id ) ?: '(untitled)';
                         ?>
-                        <tr data-uc-deleted-row="<?php echo (int) $id; ?>">
+                        <tr id="uc-event-<?php echo (int) $id; ?>" data-uc-deleted-row="<?php echo (int) $id; ?>">
                             <td><strong><?php if ( $mine ) : ?><a class="uc-tlink" href="<?php echo esc_url( $this->url( 'events/edit/' . (int) $id ) ); ?>"><?php echo esc_html( $name ); ?></a><?php else : echo esc_html( $name ); endif; ?></strong></td>
                             <td><?php echo esc_html( SFAF_Deleted::deleted_by( $id ) ); ?></td>
                             <td><?php $when = SFAF_Deleted::deleted_when( $id ); echo '' !== $when ? esc_html( $when ) : '<span class="uc-muted">Not recorded</span>'; ?></td>
@@ -7368,6 +7536,70 @@ class SFAF_Portal {
     }
 
     /**
+     * NEW REPLIES (3.151.0). Its own renderer, as Deleted is: every event the
+     * person may edit with replies they have not read, newest reply first,
+     * each opening at its Replies. Mark as read here, per event or for all.
+     */
+    private function render_reply_events( $user, $view, $filters, $sort ) {
+        $rows  = $this->reply_events( $user );
+        $total = 0;
+        foreach ( $rows as $r ) {
+            $total += $r['n'];
+        }
+        ?>
+        <div class="uc-page-head">
+            <h1>New Replies</h1>
+        </div>
+        <?php $this->view_tabs( $view, $filters, $sort ); ?>
+        <div class="uc-card" data-uc-reply-events>
+            <div class="uc-card-head">
+                <h2><?php echo esc_html( $rows
+                    ? sprintf( '%d new %s on %d %s', $total, 1 === $total ? 'reply' : 'replies', count( $rows ), 1 === count( $rows ) ? 'event' : 'events' )
+                    : 'No new replies' ); ?></h2>
+                <?php if ( $rows ) : ?>
+                    <form method="post" action="<?php echo esc_url( $this->url( 'events' ) ); ?>" class="uc-inline-form" data-uc-replies-read-all>
+                        <input type="hidden" name="uc_action" value="replies_read" />
+                        <input type="hidden" name="event_id" value="all" />
+                        <?php wp_nonce_field( 'uc_portal_replies_read', 'uc_nonce' ); ?>
+                        <button class="uc-btn uc-btn-sm" type="submit">Mark all as read</button>
+                    </form>
+                <?php endif; ?>
+            </div>
+            <?php if ( ! $rows ) : ?>
+                <p class="uc-empty">Replies to texts and WhatsApp messages show here when they arrive.</p>
+            <?php else : ?>
+                <table class="uc-table uc-table-cards uc-table-replies" data-uc-reply-list>
+                    <thead><tr><th>Event</th><th>Date</th><th>New replies</th><th>Latest</th><th><span class="uc-visually-hidden">Actions</span></th></tr></thead>
+                    <tbody>
+                    <?php foreach ( $rows as $r ) :
+                        $id   = (int) $r['id'];
+                        $date = (string) get_post_meta( $id, '_uc_event_date', true );
+                        $link = SFAF_Text_Inbox::rsvp_link( $id );
+                        ?>
+                        <tr id="uc-event-<?php echo $id; ?>" data-uc-reply-row="<?php echo $id; ?>">
+                            <td><strong><a class="uc-tlink" href="<?php echo esc_url( $link ); ?>"><?php echo esc_html( get_the_title( $id ) ?: '(untitled)' ); ?></a></strong></td>
+                            <td><?php echo '' !== $date ? esc_html( sfaf_ap_date( $date, 'short_year' ) ) : '<span class="uc-muted">None</span>'; ?></td>
+                            <td><a class="uc-reply-badge" href="<?php echo esc_url( $link ); ?>"><?php echo (int) $r['n']; ?><span class="uc-visually-hidden"> new <?php echo 1 === (int) $r['n'] ? 'reply' : 'replies'; ?></span></a></td>
+                            <td><?php echo '' !== $r['at'] ? esc_html( sfaf_ap_datetime( $r['at'] ) ) : ''; ?></td>
+                            <td>
+                                <form method="post" action="<?php echo esc_url( $this->url( 'events' ) ); ?>" class="uc-inline-form">
+                                    <input type="hidden" name="uc_action" value="replies_read" />
+                                    <input type="hidden" name="event_id" value="<?php echo $id; ?>" />
+                                    <?php wp_nonce_field( 'uc_portal_replies_read', 'uc_nonce' ); ?>
+                                    <button class="uc-btn uc-btn-sm" type="submit">Mark as read</button>
+                                </form>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            <?php endif; ?>
+        </div>
+        <?php
+        $this->chrome_close();
+    }
+
+    /**
      * A DELETED EVENT, OPENED (3.146.0). Read only, its own renderer: the
      * editor is not drawn, so nothing can be saved onto an event in the trash.
      * Restore is the way back, as a draft. The caller has asked the gate.
@@ -7388,7 +7620,7 @@ class SFAF_Portal {
         <div class="uc-page-head">
             <h1>Deleted Event</h1>
             <div class="uc-page-head-actions">
-                <a href="<?php echo esc_url( add_query_arg( 'view', 'deleted', $this->url( 'events' ) ) ); ?>" class="uc-btn uc-back-btn"><?php echo sfaf_icon( 'chevron-left', array( 'size' => '16px' ) ); ?>Back</a>
+                <a href="<?php echo esc_url( $this->place_url( 'events', $id, array( 'view' => 'deleted' ) ) ); ?>" class="uc-btn uc-back-btn"><?php echo sfaf_icon( 'chevron-left', array( 'size' => '16px' ) ); ?>Back</a>
             </div>
         </div>
         <div class="uc-card" data-uc-deleted-event="<?php echo (int) $id; ?>">
@@ -7441,6 +7673,7 @@ class SFAF_Portal {
             'scope'   => isset( $filters['scope'] ) ? $filters['scope'] : '',
             'orderby' => $sort['orderby'],
             'order'   => $sort['order'],
+            'missing' => isset( $filters['missing'] ) ? $filters['missing'] : '',
         ), function ( $v ) { return '' !== $v && null !== $v; } );
 
         $link = function ( $page ) use ( $base ) {
@@ -7485,8 +7718,21 @@ class SFAF_Portal {
      * @return string 'mine'|'all'
      */
     private function scope_choice() {
-        return ( isset( $_GET['scope'] ) && 'all' === $_GET['scope'] ) ? 'all' : 'mine';
+        /* REMEMBERED PER PERSON (3.151.0, Mark's decision): the last choice,
+         * on the Events list or the Dashboard, is where the next visit opens.
+         * A scope in the address still wins, and becomes the remembered one. */
+        $uid = get_current_user_id();
+        if ( isset( $_GET['scope'] ) && in_array( $_GET['scope'], array( 'all', 'mine' ), true ) ) {
+            $scope = (string) $_GET['scope'];
+            if ( $uid && get_user_meta( $uid, self::SCOPE_META, true ) !== $scope ) {
+                update_user_meta( $uid, self::SCOPE_META, $scope );
+            }
+            return $scope;
+        }
+        return ( $uid && 'all' === get_user_meta( $uid, self::SCOPE_META, true ) ) ? 'all' : 'mine';
     }
+
+    const SCOPE_META = '_uc_events_scope';
 
     /**
      * The All events / My events control.
@@ -7607,7 +7853,7 @@ class SFAF_Portal {
                     (string) get_post_meta( $id, '_uc_end_time', true )
                 );
                 ?>
-                <tr>
+                <tr id="uc-event-<?php echo (int) $id; ?>">
                     <?php
                     // The public page, and only that: see the note above.
                     $open = ( 'publish' === $st && ! SFAF_Privacy::is_private( $id ) ) ? get_permalink( $id ) : '';
@@ -8045,7 +8291,7 @@ class SFAF_Portal {
             SFAF_Access::set( $bulk_id, $c['teams'], $c['people'] );
             $did++;
         }
-        $this->redirect( 'events', array( 'msg' => 'bulk_team_done', 'did' => $did, 'refused' => $refused ) );
+        $this->redirect( 'events', array( 'msg' => 'bulk_team_done', 'did' => $did, 'refused' => $refused ), $wanted ? 'uc-event-' . (int) reset( $wanted ) : '' );
     }
 
     private function events_table( $ids, $user, $sort = null, $filters = null, $bulk = null ) {
@@ -8118,7 +8364,7 @@ class SFAF_Portal {
                 $cats = wp_get_post_terms( $id, 'uc_event_category', array( 'fields' => 'names' ) );
                 $st   = get_post_status( $id );
                 ?>
-                <tr>
+                <tr id="uc-event-<?php echo (int) $id; ?>">
                     <?php if ( null !== $ticks ) : ?>
                         <td class="uc-col-tick">
                             <?php
@@ -11112,7 +11358,7 @@ class SFAF_Portal {
                 <?php else : ?>
                     <form method="get" action="<?php echo esc_url( $base ); ?>" class="uc-filters-bar uc-series-search">
                         <label class="uc-visually-hidden" for="uc-series-q">Search series</label>
-                        <input type="search" id="uc-series-q" name="q" value="<?php echo esc_attr( $q ); ?>" placeholder="Search series" autocomplete="off" data-uc-filter />
+                        <input type="search" id="uc-series-q" name="q" value="<?php echo esc_attr( $q ); ?>" placeholder="Search series" autocomplete="off" data-uc-filter data-uc-keep-search />
                         <button type="submit" class="uc-btn uc-btn-sm">Search</button>
                     </form>
                     <p class="uc-empty" data-uc-filter-empty<?php echo ( '' === $q || $shown ) ? ' hidden' : ''; ?>>No series match.</p>
@@ -11468,7 +11714,7 @@ class SFAF_Portal {
         ?>
         <div class="uc-page-head">
             <h1><?php echo $term ? esc_html( $term->name ) : 'New Series'; ?></h1>
-            <a href="<?php echo esc_url( $this->url( 'series' ) ); ?>" class="uc-btn">&larr; Back</a>
+            <a href="<?php echo esc_url( $this->place_url( 'series' ) ); ?>" class="uc-btn">&larr; Back</a>
         </div>
         <?php if ( ! $term ) : ?>
             <p class="uc-help">If you know the dates, create the event instead and set a repeat on it: its series is made in the same step.</p>
@@ -12383,6 +12629,19 @@ class SFAF_Portal {
             'active'   => $active_only,
             'paged'    => $paged,
         ) );
+        /* A remembered page past the end, after a removal (3.151.0): the last one. */
+        if ( $paged > 1 && $paged > (int) $found['pages'] && (int) $found['pages'] > 0 ) {
+            $paged = (int) $found['pages'];
+            $found = SFAF_Media::pictures( array(
+                'place'    => $place,
+                'series'   => $tag,
+                'untagged' => $untagged,
+                'removed'  => $removed_view,
+                'search'   => $search,
+                'active'   => $active_only,
+                'paged'    => $paged,
+            ) );
+        }
         $rows = SFAF_Media::rows( $found['ids'] );
         foreach ( $rows as $ri => $one ) {
             $rows[ $ri ]['place'] = SFAF_Media::place_of( $one['id'] );
@@ -13735,7 +13994,7 @@ class SFAF_Portal {
             'failed'  => $failed,
             'refused' => $refused,
             'skipped' => $skipped,
-        ) + $held_arg );
+        ) + $held_arg, $wanted ? 'uc-event-' . (int) reset( $wanted ) : '' );
     }
 
     private function schedule_publish_from_post() {
@@ -15062,7 +15321,7 @@ class SFAF_Portal {
                 <button type="button" class="uc-tour-link" data-uc-tour-start
                         data-uc-tour-steps="<?php echo esc_attr( wp_json_encode( $this->editor_tour_steps( $user, (int) $event_id ) ) ); ?>">Take the tour</button>
                 <?php $this->render_event_page_links( $user, (int) $event_id ); ?>
-                <a href="<?php echo esc_url( $this->url( 'events' ) ); ?>" class="uc-btn uc-back-btn"><?php echo sfaf_icon( 'chevron-left', array( 'size' => '16px' ) ); ?>Back</a>
+                <a href="<?php echo esc_url( $this->place_url( 'events', (int) $event_id ) ); ?>" class="uc-btn uc-back-btn"><?php echo sfaf_icon( 'chevron-left', array( 'size' => '16px' ) ); ?>Back</a>
             </div>
         </div>
 
@@ -19164,7 +19423,7 @@ class SFAF_Portal {
         ?>
         <div class="uc-scope" data-uc-scope-choice data-uc-scope-count="<?php echo (int) $count; ?>"
              <?php echo $answered ? ' data-uc-scope-answered="' . esc_attr( $answered ) . '" hidden' : ''; ?>
-             data-uc-scope-back="<?php echo esc_url( $this->url( 'events' ) ); ?>">
+             data-uc-scope-back="<?php echo esc_url( $this->place_url( 'events', (int) $event_id ) ); ?>">
             <h2 class="uc-scope-title" id="uc-scope-title">How should this save apply?</h2>
             <p class="uc-scope-lead" id="uc-scope-lead">
                 This event is one of <strong><?php echo (int) $count; ?></strong> upcoming occurrences generated from
@@ -19384,8 +19643,9 @@ class SFAF_Portal {
             $this->load_editor = true;
             SFAF_Rich_Text::enqueue();
         }
-        /* Seen before the sidebar is drawn, so its count is already the
-         * smaller one on this page (3.144.1). */
+        /* Read before the sidebar is drawn, so the Replies section and the
+         * badges agree on this page (3.144.1). Nothing is marked read by
+         * opening it since 3.151.0: Mark as read does that. */
         if ( $event_id ) {
             $this->take_new_replies( $user, $event_id );
         }
@@ -19423,7 +19683,7 @@ class SFAF_Portal {
                 <?php if ( $event ) : ?>
                     <a href="<?php echo esc_url( $this->url( 'events/edit/' . (int) $event_id ) ); ?>" class="uc-btn">Edit event</a>
                 <?php endif; ?>
-                <a href="<?php echo esc_url( $this->url( 'events' ) ); ?>" class="uc-btn">&larr; Events</a>
+                <a href="<?php echo esc_url( $this->place_url( 'events', (int) $event_id ) ); ?>" class="uc-btn">&larr; Events</a>
                 <a href="<?php echo esc_url( $export ); ?>" class="uc-btn">Export CSV</a>
                 <?php if ( $event ) { $this->render_report_button( $event_id ); } ?>
             </div>
@@ -19583,7 +19843,7 @@ class SFAF_Portal {
 
         <form method="get" action="<?php echo esc_url( $this->url( 'rsvps' ) ); ?>" class="uc-filters-bar">
             <label class="uc-visually-hidden" for="uc-rsvp-search">Search name or email</label>
-            <input type="search" id="uc-rsvp-search" name="s" value="<?php echo esc_attr( $search ); ?>" placeholder="Search name or email…" autocomplete="off" data-uc-rsvp-filter />
+            <input type="search" id="uc-rsvp-search" name="s" value="<?php echo esc_attr( $search ); ?>" placeholder="Search name or email…" autocomplete="off" data-uc-rsvp-filter data-uc-keep-search />
             <?php if ( $event_id ) : ?><input type="hidden" name="event_id" value="<?php echo (int) $event_id; ?>" /><?php endif; ?>
             <?php if ( $orphans ) : ?><input type="hidden" name="orphans" value="1" /><?php endif; ?>
             <button class="uc-btn" type="submit">Search</button>
@@ -20562,29 +20822,75 @@ class SFAF_Portal {
     private function take_new_replies( $user, $event_id ) {
         $event_id = (int) $event_id;
         if ( ! isset( $this->replies_new[ $event_id ] ) ) {
-            $ids = SFAF_Text_Inbox::unseen_ids( $user->ID, $event_id );
-            if ( $ids ) {
-                SFAF_Text_Inbox::mark_seen( $user->ID, $event_id, max( $ids ) );
-            }
-            $this->replies_new[ $event_id ] = $ids;
+            /* READ ONLY WHEN SAID SO (3.151.0): opening the page no longer
+             * marks them read; Mark as read does, here or on New replies. */
+            $this->replies_new[ $event_id ] = SFAF_Text_Inbox::unseen_ids( $user->ID, $event_id );
         }
         return $this->replies_new[ $event_id ];
     }
 
+    /** Days after an event ends that its new replies still count (3.151.0). */
+    const REPLIES_COUNT_DAYS = 14;
+
+    /** Whether an event's new replies still count towards the badges. */
+    private function replies_still_count( $event_id ) {
+        $last = (string) get_post_meta( (int) $event_id, '_uc_end_date', true );
+        if ( '' === $last ) {
+            $last = (string) get_post_meta( (int) $event_id, '_uc_event_date', true );
+        }
+        if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $last ) ) {
+            return true;
+        }
+        $until = gmdate( 'Y-m-d', strtotime( $last . ' +' . self::REPLIES_COUNT_DAYS . ' days' ) );
+        return current_time( 'Y-m-d' ) <= $until;
+    }
+
+    /**
+     * The events whose new replies count for this person, newest reply
+     * first (3.151.0): each an array of id, n (how many), last (the newest
+     * reply's id) and at (its time). Only events they may edit, not in the
+     * trash, and not past REPLIES_COUNT_DAYS after they end. Once a request.
+     */
+    private function reply_events( $user ) {
+        $uid = (int) $user->ID;
+        if ( isset( $this->reply_events_memo[ $uid ] ) ) {
+            return $this->reply_events_memo[ $uid ];
+        }
+        $last = SFAF_Text_Inbox::unseen_last( $uid );
+        $out  = array();
+        foreach ( SFAF_Text_Inbox::unseen( $uid ) as $eid => $n ) {
+            $post = get_post( (int) $eid );
+            if ( ! $post || 'uc_event' !== $post->post_type || 'trash' === $post->post_status
+                || ! $this->can_edit_event( $user, $post ) || ! $this->replies_still_count( (int) $eid ) ) {
+                continue;
+            }
+            $out[] = array(
+                'id'   => (int) $eid,
+                'n'    => (int) $n,
+                'last' => isset( $last[ $eid ] ) ? (int) $last[ $eid ]['id'] : 0,
+                'at'   => isset( $last[ $eid ] ) ? (string) $last[ $eid ]['at'] : '',
+            );
+        }
+        usort( $out, function ( $a, $b ) { return $b['last'] - $a['last']; } );
+        $this->reply_events_memo[ $uid ] = $out;
+        return $out;
+    }
+
+    /** @var array<int,array> reply_events() per person, for one request. */
+    private $reply_events_memo = array();
+
     /**
      * How many replies are new to this viewer: on one event, or on every
-     * event they may edit (the sidebar's Events). Per person (3.144.1).
+     * event they may edit (the sidebar's Events). Per person (3.144.1); a
+     * past event stops counting REPLIES_COUNT_DAYS after it ends (3.151.0).
      */
     private function new_reply_count( $user, $event_id = 0 ) {
         $count = 0;
-        foreach ( SFAF_Text_Inbox::unseen( $user->ID ) as $eid => $n ) {
-            if ( $event_id && (int) $eid !== (int) $event_id ) {
+        foreach ( $this->reply_events( $user ) as $r ) {
+            if ( $event_id && $r['id'] !== (int) $event_id ) {
                 continue;
             }
-            $post = get_post( (int) $eid );
-            if ( $post && 'uc_event' === $post->post_type && $this->can_edit_event( $user, $post ) ) {
-                $count += (int) $n;
-            }
+            $count += $r['n'];
         }
         return $count;
     }
@@ -20617,6 +20923,15 @@ class SFAF_Portal {
                     <p class="uc-notice uc-notice-error" role="alert" data-uc-reply-said><?php echo esc_html( (string) $said['message'] ); ?></p>
                 <?php elseif ( is_array( $said ) ) : ?>
                     <p class="uc-notice" role="status" data-uc-reply-said><?php echo esc_html( (string) $said['message'] ); ?></p>
+                <?php endif; ?>
+                <?php if ( $new ) : ?>
+                    <form method="post" action="<?php echo esc_url( $this->url( 'rsvps' ) ); ?>" class="uc-inline-form uc-replies-read" data-uc-replies-read>
+                        <input type="hidden" name="uc_action" value="replies_read" />
+                        <input type="hidden" name="event_id" value="<?php echo (int) $event_id; ?>" />
+                        <input type="hidden" name="back" value="rsvps" />
+                        <?php wp_nonce_field( 'uc_portal_replies_read', 'uc_nonce' ); ?>
+                        <button class="uc-btn uc-btn-sm" type="submit">Mark as read</button>
+                    </form>
                 <?php endif; ?>
                 <?php if ( ! $threads ) : ?>
                     <p class="uc-hint" data-uc-replies-none>Replies to this event's texts and WhatsApp messages show here.</p>
@@ -23533,7 +23848,7 @@ class SFAF_Portal {
             <?php else : ?>
                 <label class="uc-users-search">
                     <span class="uc-visually-hidden">Search name or email</span>
-                    <input type="search" placeholder="Search name or email…" autocomplete="off" data-uc-user-filter />
+                    <input type="search" id="uc-user-q" placeholder="Search name or email…" autocomplete="off" data-uc-user-filter data-uc-keep-search />
                 </label>
                 <table class="uc-table uc-users-table" data-uc-users-table>
                     <thead><tr><th>Person</th><th>Role</th><th>Approval</th><th>Teams</th><th><span class="uc-visually-hidden">Actions</span></th></tr></thead>

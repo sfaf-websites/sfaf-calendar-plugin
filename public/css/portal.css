@@ -424,6 +424,22 @@ body.uc-portal {
     background: var(--uc-primary); color: var(--sfaf-darkgray);
     font-size: 12px; font-weight: 700; line-height: 1.5; text-align: center; }
 
+/* THE RED BADGE AS ITS OWN LINK (3.151.0), to New replies. A link cannot sit
+   inside the Events link, so the row holds both and the badge is placed over
+   the item's right end, where it sat inside it. Centred by margin, not by a
+   transform: the sidebar's slide-in animates transform and would undo it. The
+   focus ring is teal, which is right on the dark sidebar (DESIGN.md 1). */
+.uc-nav-row { position: relative; }
+.uc-portal .uc-nav-item.uc-nav-item-badged { padding-right: 52px; }
+.uc-portal .uc-nav-badge-link { position: absolute; right: 12px; top: 0; bottom: 0; height: 20px; margin: auto 0; }
+/* One class over the reply badge's own red ring (a.uc-reply-badge:focus-visible,
+   later in this file), which on the sidebar is under 3:1. */
+.uc-portal a.uc-reply-badge.uc-nav-badge-link:focus-visible { outline: 2px solid var(--sfaf-teal); outline-offset: 2px; }
+
+/* A row Back or an action lands on (3.151.0) clears the sticky top bar. */
+.uc-portal [id^="uc-event-"] { scroll-margin-top: 88px; }
+.uc-text-replies .uc-replies-read { margin: 0 0 12px; }
+
 /* ---------- Sidebar footer: who is signed in ---------- */
 .uc-portal-foot { padding: 14px 14px 16px; border-top: 1px solid rgba(255,255,255,0.10);
     display: flex; flex-direction: column; gap: 14px; }
@@ -2792,7 +2808,8 @@ form > .uc-form-actions:last-child { margin-bottom: 36px; }
    so a new nav entry needs no CSS. .uc-anim-nav is a SECOND class, set only on
    the session's first load: every screen here is a full page load, and an
    unconditional stagger would replay on every click. */
-.uc-anim-nav .uc-nav-item {
+.uc-anim-nav .uc-nav-item,
+.uc-anim-nav .uc-nav-badge-link {
     animation: uc-slide-in 260ms cubic-bezier(0.16, 0.84, 0.44, 1) both;
     animation-delay: calc(var(--uc-nav-i, 0) * 30ms);
 }
@@ -2828,6 +2845,7 @@ form > .uc-form-actions:last-child { margin-bottom: 36px; }
    given an explicit final state rather than merely animation: none. */
 @media (prefers-reduced-motion: reduce) {
     .uc-anim-nav .uc-nav-item,
+    .uc-anim-nav .uc-nav-badge-link,
     .uc-anim-nav .uc-portal-brand,
     .uc-anim-nav .uc-portal-foot,
     .uc-anim .uc-portal-content > * { animation: none; opacity: 1; transform: none; }

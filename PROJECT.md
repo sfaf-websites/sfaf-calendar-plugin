@@ -5937,9 +5937,24 @@ holds event id => the last reply that person has seen; anything above it is
 new to them. The count shows as a red badge on the sidebar's Events and beside
 the RSVP count in the Events list's editable rows (`events_table()`, so My
 events and All events), over the events `user_can_edit_event()` gives them
-and no others. Opening the event's RSVP page moves only that person's mark,
-before the sidebar is drawn so the page's own count is already the smaller
-one; Replies opens by itself and marks those replies New.
+and no others. Replies opens by itself on an event with new ones and marks
+them New.
+
+**New replies (3.151.0).** Only **Mark as read** moves a person's mark:
+per event, on the RSVP page's Replies and on the New replies tab, and **Mark
+all as read** on the tab, each over events the gate gives that person and no
+others. Opening the RSVP page reads the replies and marks nothing, on Mark's
+decision; answering one does not mark it either. **New replies** is a tab on
+Events with its count, drawn by its own renderer (`render_reply_events()`, as
+Deleted is): every event with new replies the person can edit, past or
+upcoming, newest reply first (`SFAF_Text_Inbox::unseen_last()`), each linked
+to its Replies. The sidebar's red badge is **a link of its own to that tab**,
+beside Events rather than inside it, because a link cannot hold a link; a row
+(`.uc-nav-row`) places it over the item's right end. **A past event stops
+counting 14 days after it ends** (`REPLIES_COUNT_DAYS`, from `_uc_end_date`,
+else `_uc_event_date`; no date counts), and an event in the trash does not
+count. `reply_events()` is the one list, so the sidebar, the rows, the tab
+and its count cannot disagree. Its replies stay on its RSVP page, still New.
 
 **The Replies section** on the RSVP page, for whoever may edit the event,
 holds one thread a number, newest first, with a box to answer. Above each
@@ -7967,7 +7982,27 @@ is split, their own events in the full table and everybody else's in
 tab, when it is published and not private. A request for the editor, the RSVP
 list or its export of an event that is not theirs is sent to that public page
 (`send_to_public_page()`), or shown nothing when there is none. Picker
-visibility still requires a calendar record.
+visibility still requires a calendar record. **The choice is remembered per
+person** (3.151.0, user meta `_uc_events_scope`): a scope in the address
+wins and becomes the remembered one, on Events and the Dashboard alike.
+
+**Keep my place (3.151.0).** Each caladmin list (Events, Pending, the RSVP
+page, Images, Series) remembers, per person, the arguments it was last drawn
+with (`place_keys()`, user meta `_uc_list_place`), taken by the router on
+every GET of the list itself and never of an event's own screen; the Events
+live search fetches the same address, so it counts. **`redirect()` lays every
+redirect to a list over that place**, so every action returns to it; what the
+redirect says wins, a redirect naming another view leaves the remembered page
+behind, and the RSVP page's place counts only for its own event. An action on
+one event lands on its row (`#uc-event-<id>`, a `scroll-margin-top` clearing
+the sticky bar); a bulk action on the first ticked. Back from Edit event, the
+scope dialog, the RSVP page, a deleted event and a series is `place_url()`.
+A page past the end, after a removal, is the last page. Two tabs on one list
+share one place: the last drawn wins. A search that narrows a list in the
+page and never reaches the address (Users & Teams, a series' list, the RSVP
+page) is kept in the tab's `sessionStorage` on a post and put back once
+(`data-uc-keep-search`). The bulk category message's name travels as
+`cat_name`, since `cat` is the list's own filter and is kept.
 
 ### Events with no organizer
 
@@ -9283,57 +9318,6 @@ and asserts the message is in the window.
 Decisions settled in conversation that have no code yet. They live here because
 a chat ends and this file does not. Move an entry into the body of this document
 when it ships, and delete it here.
-
-### 3.151.0: keep my place, and New replies (agreed 2026-12-09)
-
-Started only after 3.150.0 is released. Four parts, in this order; Parts 1, 3
-and 4 change nothing.
-
-**Part 1, investigate and report.** Every screen with filters, search, sort,
-tabs or page numbers, in caladmin and on the public calendar (embed month,
-list, sidebar, series and category pages). For each, report whether anything
-is lost moving between page numbers (a chosen organizer dropped on page 2),
-and after an action: remove, delete, cancel, publish, restore, a bulk action,
-saving an event and coming back, Back from Edit event. Reported to Mark before
-Part 2 is built.
-
-**Part 2, the build. caladmin only; the embed must not change**
-(`embed-identity-test.php` against 3.150.0).
-
-1. Keep my place, on every caladmin list (Events, Dashboard, and any other
-   Part 1 finds):
-   - filters, search, sort, tab and page number all survive moving between
-     page numbers;
-   - after any action listed in Part 1, the person returns to the same view
-     (My events or All events, tab, filters, search, sort and page), scrolled
-     to the event acted on;
-   - My events or All events is remembered between visits, per person.
-2. Replies:
-   - a **New replies** tab on Events with its count, "New replies (5)": every
-     event with unread replies that the person can edit
-     (`SFAF_Portal::user_can_edit_event()`), past or upcoming, newest reply
-     first, each with its count, linking to that event's Replies section;
-   - the red badge beside Events in the sidebar opens that tab;
-   - a past event stops counting towards the badges 14 days after the event;
-     its replies stay on the RSVP page;
-   - **Mark as read** per event (on the RSVP page and in the New replies tab)
-     and for all (in the New replies tab). Read state stays per person.
-
-**Part 3, report only.** Anything Part 1 finds lost on the public calendar is
-reported, not fixed: it is an embed change and gets its own release once Mark
-approves it.
-
-**Part 4, report only.** Code that appears unused (functions, classes, files,
-CSS, JS, options, routes), with the evidence for each and roughly how much
-(files and lines). Nothing is removed; Mark decides from the report.
-
-**Checks.** Every standard check: lint and callable audit on the working tree
-and the extracted zip, the full suite, the planter, browser checks at 1280,
-430 and 390px, the login and name check, and the shrink check. **If any check
-fails, even one that passes on a rerun, stop and tell Mark, and wait.** This
-is stricter than the usual rule, which lets a rerun stand. When everything
-passes, `publish.sh --release`, and the report carries the GitHub link with
-the Part 3 and Part 4 reports.
 
 ### Series followers count events shown in the series (agreed 2026-11-19)
 

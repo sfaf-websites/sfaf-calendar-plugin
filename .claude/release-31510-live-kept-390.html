@@ -1,0 +1,61 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="../public/css/portal.css"><script>try { sessionStorage.setItem("ucKeptSearch:" + location.pathname, JSON.stringify({ "uc-series-q": "yoga" })); } catch (e) {}</script></head><body class="uc-portal" style="margin:0"><div class="uc-portal-content"><div class="uc-card" data-uc-filter-scope><label class="uc-field"><span class="uc-field-label">Search series</span><input type="search" id="uc-series-q" name="q" value="" data-uc-filter data-uc-keep-search /></label><ul data-uc-filter-list><li data-uc-filter-text="yoga in the park">Yoga in the Park</li><li data-uc-filter-text="coffee and conversation">Coffee and Conversation</li></ul><form method="post" action="#" data-rl-form><button type="submit" class="uc-btn">Save</button></form></div></div><script src="../public/js/portal.js"></script><script>window.RL_PAGE="kept-390";(function () {
+var out = { page: window.RL_PAGE, errors: [] };
+window.addEventListener('error', function (e) { out.errors.push(String(e.message)); });
+function q(s, r) { return (r || document).querySelector(s); }
+function qa(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function text(el) { return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; }
+function seen(el) { if (!el || el.closest('[hidden]') || !el.getClientRects().length) { return false; } var cs = getComputedStyle(el); return cs.display !== 'none' && cs.visibility !== 'hidden'; }
+function rgb(s) { var m = String(s).match(/\d+(\.\d+)?/g); return m ? m.slice(0, 3).map(Number) : null; }
+function lum(c) { return c.map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce(function (a, v, i) { return a + v * [0.2126, 0.7152, 0.0722][i]; }, 0); }
+function ratio(a, b) { var x = lum(a), y = lum(b); return Math.round(((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)) * 100) / 100; }
+function box(el) { var r = el.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height }; }
+function within(a, b) { return a.l >= b.l - 0.5 && a.r <= b.r + 0.5 && a.t >= b.t - 0.5 && a.b <= b.b + 0.5; }
+function onScreen(r) { return r.l >= -0.5 && r.r <= document.documentElement.clientWidth + 0.5; }
+function finish() { out.pageWidth = document.documentElement.scrollWidth; out.vw = document.documentElement.clientWidth; window.parent.postMessage(JSON.stringify(out), '*'); }
+window.addEventListener('load', function () { setTimeout(function () {
+  var P = window.RL_PAGE;
+  if (P.indexOf('land') === 0) {
+    var row = q('#uc-event-901'), bar = q('.uc-portal-topbar');
+    out.scrolled = window.scrollY;
+    out.rowTop = row ? box(row).t : null;
+    out.barBottom = bar ? box(bar).b : null;
+    return finish();
+  }
+  if (P.indexOf('kept') === 0) {
+    var box1 = q('#uc-series-q');
+    out.restored = box1 ? box1.value : null;
+    out.shown = qa('[data-uc-filter-text]').filter(function (li) { return !li.hidden; }).map(text);
+    out.leftOver = sessionStorage.getItem('ucKeptSearch:' + location.pathname);
+    box1.value = 'coffee';
+    q('[data-rl-form]').addEventListener('submit', function (e) { e.preventDefault(); }, false);
+    q('[data-rl-form]').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    out.keptOnPost = sessionStorage.getItem('ucKeptSearch:' + location.pathname);
+    return finish();
+  }
+  var nav = q('.uc-portal-nav');
+  var item = nav ? qa('a.uc-nav-item', nav).filter(function (a) { return /\/caladmin\/events$/.test(a.getAttribute('href')); })[0] : null;
+  var b = item ? q('a[data-uc-replies-badge]', item.parentNode) : null;
+  out.navBadges = nav ? qa('[data-uc-replies-badge]', nav).length : 0;
+  if (b) {
+    var cs = getComputedStyle(b), r = box(b), ir = box(item), lab = q('.uc-nav-label', item), lr = lab ? box(lab) : null;
+    var rg = document.createRange(); rg.selectNodeContents(b.firstChild); /* the figure; the hidden words are clipped to 1px */ var tops = {}; Array.prototype.forEach.call(rg.getClientRects(), function (c) { if (c.width > 1) { tops[Math.round(c.top)] = 1; } });
+    out.badge = { href: b.getAttribute('href'), text: text(b), bg: cs.backgroundColor, color: cs.color, contrast: ratio(rgb(cs.color), rgb(cs.backgroundColor)), seen: seen(b),
+      inItem: within(r, ir), dy: Math.abs((r.t + r.h / 2) - (ir.t + ir.h / 2)), clearOfLabel: lr ? lr.r <= r.l : false, lines: Object.keys(tops).length, h: r.h,
+      sidebarShown: seen(item) && onScreen(ir), onScreen: onScreen(r), tag: b.tagName, nested: !!b.parentNode.closest('a') };
+    b.focus();
+    var fs = getComputedStyle(b);
+    out.badge.focus = { active: document.activeElement === b, outline: fs.outlineStyle + ' ' + fs.outlineWidth + ' ' + fs.outlineColor };
+  }
+  var card = q('[data-uc-reply-events]'), cb = card ? box(card) : null;
+  out.tabRows = qa('tr[data-uc-reply-row]').map(function (tr) {
+    var a = q('a.uc-tlink', tr), n = q('a.uc-reply-badge', tr), btn = q('button', tr);
+    return { id: tr.getAttribute('data-uc-reply-row'), title: text(a), n: text(n),
+      ok: [a, n, btn].every(function (e) { return e && seen(e) && cb && within(box(e), cb) && onScreen(box(e)); }), btn: btn ? text(btn) : '' };
+  });
+  var all = q('[data-uc-replies-read-all] button'), head = q('[data-uc-reply-events] .uc-card-head');
+  out.allBtn = all ? { text: text(all), seen: seen(all), inHead: head ? within(box(all), box(head)) : false, onScreen: onScreen(box(all)) } : null;
+  var mr = q('form[data-uc-replies-read] button'), sec = q('details#uc-replies');
+  out.markRead = mr ? { text: text(mr), seen: seen(mr), inside: sec ? within(box(mr), box(sec)) : false, onScreen: onScreen(box(mr)) } : null;
+  finish();
+}, 500); });
+})();</script></body></html>

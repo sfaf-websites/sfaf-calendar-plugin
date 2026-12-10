@@ -520,6 +520,30 @@ class SFAF_Text_Inbox {
         return $out;
     }
 
+    /**
+     * The newest reply this person has not seen, for every event that has
+     * any (3.151.0): event id => array( 'id' => reply id, 'at' => when).
+     * Ids rise with time, so the higher id is the newer reply; New replies
+     * sorts by it, and Mark as read moves the person's mark up to it.
+     *
+     * @return array<int,array{id:int,at:string}>
+     */
+    public static function unseen_last( $user_id ) {
+        global $wpdb;
+        $seen = self::seen( (int) $user_id );
+        $rows = (array) $wpdb->get_results(
+            'SELECT id, event_id, created_at FROM ' . self::table() . " WHERE direction = 'in' AND event_id > 0 ORDER BY id ASC"
+        );
+        $out = array();
+        foreach ( $rows as $r ) {
+            $e = (int) $r->event_id;
+            if ( $e && (int) $r->id > ( isset( $seen[ $e ] ) ? $seen[ $e ] : 0 ) ) {
+                $out[ $e ] = array( 'id' => (int) $r->id, 'at' => (string) $r->created_at );
+            }
+        }
+        return $out;
+    }
+
     /** The ids of one event's replies this person has not seen. */
     public static function unseen_ids( $user_id, $event_id ) {
         $seen  = self::seen( $user_id );

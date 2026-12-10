@@ -40,10 +40,11 @@ $plants = array(
         array( $IB, "        return self::alert( \$phone, true );", "        return self::alert( \$phone );" ),
     ) ),
     'the badge counts events they cannot edit' => array( $T, 'B: nothing for somebody who may edit none of them', array(
-        array( $PT, "            if ( \$post && 'uc_event' === \$post->post_type && \$this->can_edit_event( \$user, \$post ) ) {\n                \$count += (int) \$n;", "            if ( \$post && 'uc_event' === \$post->post_type ) {\n                \$count += (int) \$n;" ),
+        array( $PT, "                || ! \$this->can_edit_event( \$user, \$post ) || ! \$this->replies_still_count( (int) \$eid ) ) {", "                || ! \$this->replies_still_count( (int) \$eid ) ) {" ),
     ) ),
-    'opening Replies sees nothing' => array( $T, 'B: then seen, by this person', array(
-        array( $PT, "                SFAF_Text_Inbox::mark_seen( \$user->ID, \$event_id, max( \$ids ) );\n", '' ),
+    // 3.151.0: opening the page no longer marks them read.
+    'opening Replies marks them read' => array( $T, 'B: then still new: opening marks nothing read', array(
+        array( $PT, "            \$this->replies_new[ \$event_id ] = SFAF_Text_Inbox::unseen_ids( \$user->ID, \$event_id );\n", "            \$this->replies_new[ \$event_id ] = SFAF_Text_Inbox::unseen_ids( \$user->ID, \$event_id );\n            if ( \$this->replies_new[ \$event_id ] ) { SFAF_Text_Inbox::mark_seen( \$user->ID, \$event_id, max( \$this->replies_new[ \$event_id ] ) ); }\n" ),
     ) ),
     'one person seeing clears everybody' => array( $T, 'B: and nobody else: they still have theirs', array(
         array( $IB, "        \$seen = self::seen( \$user_id );\n        \$rows = (array) \$wpdb->get_results(", "        \$seen = self::seen( 1 );\n        \$rows = (array) \$wpdb->get_results(" ),
@@ -52,7 +53,7 @@ $plants = array(
         array( $PT, "        if ( \$event_id ) {\n            \$this->take_new_replies( \$user, \$event_id );\n        }\n", '' ),
     ) ),
     'no badge on the sidebar' => array( $T, "B: the sidebar's Events carries the red badge", array(
-        array( $PT, "                            <?php elseif ( 'events' === \$key && \$replies_count > 0 ) : ?>", "                            <?php elseif ( false ) : ?>" ),
+        array( $PT, "                        \$reply_link = ( 'events' === \$key && \$replies_count > 0 );", "                        \$reply_link = false;" ),
     ) ),
     'no badge on the Events list' => array( $T, 'B: the Events list has one beside each event', array(
         array( $PT, "                        if ( \$reply_n > 0 ) {\n                            \$rsvp_cell", "                        if ( false ) {\n                            \$rsvp_cell" ),

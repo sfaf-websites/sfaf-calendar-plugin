@@ -25,13 +25,15 @@ window.addEventListener('load', function () { setTimeout(function () {
   }
   var nav = q('.uc-portal-nav');
   var navItem = nav ? qa('a.uc-nav-item', nav).filter(function (a) { return /\/caladmin\/events$/.test(a.getAttribute('href')); })[0] : null;
-  var nb = navItem ? q('[data-uc-replies-badge]', navItem) : null;
+  // 3.151.0: the badge is its own link beside the item, placed over it.
+  var nb = navItem ? q('a[data-uc-replies-badge]', navItem.parentNode) : null;
   out.navBadges = nav ? qa('[data-uc-replies-badge]', nav).length : 0;
   out.nav = nb ? badge(nb) : null;
   if (nb) { var ir = box(navItem); out.nav.inItem = out.nav.l >= ir.l - 0.5 && out.nav.r <= ir.r + 0.5; out.nav.cyInItem = Math.abs(out.nav.cy - (ir.t + ir.h / 2)) <= 2;
     // On a phone the sidebar is a drawer, off screen until opened.
     out.nav.sidebarShown = seen(navItem) && ir.l >= -0.5 && ir.r <= document.documentElement.clientWidth + 0.5; out.nav.itemOff = ir.l; }
-  out.rows = qa('a[data-uc-replies-badge]').map(function (a) {
+  /* Outside the sidebar, whose badge is an a of its own since 3.151.0. */
+  out.rows = qa('a[data-uc-replies-badge]').filter(function (a) { return !a.closest('.uc-portal-nav'); }).map(function (a) {
     var b = badge(a), td = a.closest('td'), pill = td ? q('[data-uc-rsvp-pill]', td) : null;
     b.href = a.getAttribute('href');
     b.inCell = !!td && box(a).l >= box(td).l - 0.5 && box(a).r <= box(td).r + 0.5;

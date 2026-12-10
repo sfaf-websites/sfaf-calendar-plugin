@@ -4,7 +4,7 @@ Tags: calendar, events, rsvp, nonprofit, embed
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 3.150.0
+Stable tag: 3.151.0
 License: GPLv2 or later
 
 The San Francisco AIDS Foundation event calendar: manage events, RSVPs, reminders, and recurring series in one place, display them on this site, and embed them on any other site with a small block of HTML.
@@ -530,6 +530,18 @@ it against this account from their own site indefinitely. The referrer
 restriction is what makes a key that is visible by design safe to have visible.
 
 == Changelog ==
+
+= 3.151.0 =
+
+**Keep my place, and New replies.** caladmin only: against 3.150.0, embed-identity-test.php finds every public file and every embed answer unchanged.
+
+* **Every caladmin list keeps your place.** Events, Pending, the RSVP page, Images and Series remember, per person, the tab, filters, search, sort and page they were last shown with. After any action (remove, delete, cancel, publish, restore, a bulk action, saving an event) and from Back on Edit event, the RSVP page, a deleted event and a series, you return there, on the row of the event acted on.
+* Page numbers on Events keep "missing"; My events or All events keeps the dates; a page past the end after a removal is the last page.
+* **My events or All events is remembered between visits**, per person.
+* The searches on Users & Teams, a series' list and the RSVP page are put back after a save.
+* **New replies**, a tab on Events with its count, "New replies (5)": every event you can edit with replies you have not read, newest reply first, each opening at its Replies. The sidebar's red badge opens it.
+* **Mark as read**, per event on the RSVP page and on New replies, and Mark all as read on New replies. **Opening the RSVP page no longer marks replies read.**
+* A past event stops counting towards the badges 14 days after it ends. Its replies stay on its RSVP page.
 
 = 3.150.0 =
 
