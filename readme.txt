@@ -4,7 +4,7 @@ Tags: calendar, events, rsvp, nonprofit, embed
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 3.149.0
+Stable tag: 3.150.0
 License: GPLv2 or later
 
 The San Francisco AIDS Foundation event calendar: manage events, RSVPs, reminders, and recurring series in one place, display them on this site, and embed them on any other site with a small block of HTML.
@@ -530,6 +530,15 @@ it against this account from their own site indefinitely. The referrer
 restriction is what makes a key that is visible by design safe to have visible.
 
 == Changelog ==
+
+= 3.150.0 =
+
+**Several categories, and series with categories.** An embed change: against 3.149.0, embed-identity-test.php finds only public/js/calendar.js; every embed answer is 3.149.0's.
+
+* **Embed Code: Limit to Series and categories.** A tick per series and a tick per category. Categories are written as data-category="a,b".
+* **A snippet naming series and categories shows the events in any of them**: each series' own events and the ones shown in it, and every event in each category. An event in more than one shows once. Private, draft, hidden cancelled and past events stay out.
+* On such a block, the visitor's category narrows what the block shows, and See all events opens the whole calendar.
+* Every existing snippet (one series, several series, one category, or none) shows what it showed before.
 
 = 3.149.0 =
 

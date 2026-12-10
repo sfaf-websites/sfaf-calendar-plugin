@@ -3857,6 +3857,28 @@ series keeps its scalar term-id clause, and `embed-identity-test.php` holds a
 single-series snippet to 3.146.0's answer. A scoped block offers no group row,
 one series or several, and See all events names every chosen series in `uc_group`.
 
+**Series and categories in one snippet (3.150.0).** Embed Code's Limit to is All
+events, One organizer, or Series and categories, which shows a tick per series and
+a tick per category; categories are written as `data-category="a,b"`. **A block
+naming both is an OR**: an event in any series named (its own or shown in it) or
+in any category named, once. `SFAF_Shortcodes::split_category_scope()` decides it,
+at every place a block's category scope arrives (`render_calendar_block()`,
+`render_upcoming()`, both admin-ajax handlers, and `SFAF_Embed::normalize_params()`):
+with series named, the block's categories go to `or_category` and stop being the
+clamp, so the visitor's category, which `effective_category()` would otherwise keep
+inside the block's categories, narrows the whole set instead, as it narrows a
+series-only block. `apply_block_scope()`, in both query builders, makes the series'
+clause and the categories' clause one OR group and hands it to `apply_series_terms()`,
+so events shown in the series join as they always have, with the same exclusions.
+Without `or_category` it is `apply_series_scope()` exactly, so a snippet naming one
+kind answers as before. The category bar on such a block lists every category, as
+a series-only block's does. `calendar.js` sends no category from such a block until
+the visitor picks one, because its scope is not a choice. **See all events from such
+a block opens the whole calendar**, because the calendar's address cannot say an OR
+and the series alone would drop the categories' events. A hand-written snippet or
+shortcode that already named a category and a series meant both at once before
+3.150.0 and means either now; the builder never wrote one.
+
 **The rules that keep it one series.** Its own series is never stored as an extra:
 `set_also_for_event()` drops it, the field hides it (`initAlsoSeries()` follows the
 Series select) and moving the event into an extra series takes that one off.
@@ -9261,21 +9283,6 @@ and asserts the message is in the window.
 Decisions settled in conversation that have no code yet. They live here because
 a chat ends and this file does not. Move an entry into the body of this document
 when it ships, and delete it here.
-
-### 3.150.0: several categories, and series with categories (agreed 2026-12-07)
-
-An embed change (`embed-identity-test.php` against 3.149.0, every difference
-reported). Built only after 3.149.0 is released, and nothing else goes in it.
-
-- Embed Code's Category becomes a tick per category, as 3.147.0 did for
-  Series.
-- A snippet can name series and categories together. The embed shows the
-  events that match **any** of them: in any chosen series (its own events and
-  those shown in it through "Also show this event in series") or in any chosen
-  category. An event that matches more than one shows once.
-- Private, draft, hidden cancelled and past events stay out, as everywhere.
-- Every existing snippet (one series, several series, one category, or none)
-  behaves exactly as before.
 
 ### 3.151.0: keep my place, and New replies (agreed 2026-12-09)
 

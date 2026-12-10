@@ -9,7 +9,7 @@ reading the repository. Each item says what to do and why it needs a person.
 backlog, not a record of what has been checked. What a test proved, if it is
 worth keeping, belongs in `PROJECT.md`.
 
-**Outstanding: 468 items.** Quick 375, needs real conditions 88, blocked on other
+**Outstanding: 469 items.** Quick 376, needs real conditions 88, blocked on other
 people 5.
 
 ---
@@ -4961,6 +4961,20 @@ untick it, save, and reload the page: Last Name (optional), and registering
 without one works. Do the same through an embed on a test page.
 
 **Why it needs a person:** the live page, a real embed and its cache.
+
+### 1.378 Series and categories in one embed (3.150.0)
+
+In WP admin, Calendar > Embed Code, set Limit to to Series and categories, tick
+one series and one category, and paste the snippet on a test page. The block
+lists the series' dates, the events shown in that series, and the category's
+events, each once, and no private or past ones. Press a category on its bar:
+the list narrows to that category within those events, never adding others.
+Press See all events: the whole calendar opens. Beside it, paste an existing
+one-series snippet and an existing one-category snippet: each shows what it
+showed before 3.150.0.
+
+**Why it needs a person:** a real embed on another site, its cache, and real
+events.
 ### 1.374 Add attendee, on a phone at the door (3.148.0)
 
 On a phone, open a real event's RSVP page in caladmin and press Add attendee.
