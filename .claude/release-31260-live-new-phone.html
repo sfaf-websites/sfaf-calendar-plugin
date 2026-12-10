@@ -745,7 +745,17 @@
      */
     function activeCategory($block) {
         var active = $block.attr('data-active-category') || '';
-        return active !== '' ? active : ($block.attr('data-scope-category') || $block.attr('data-filter-category') || '');
+        if (active !== '') {
+            return active;
+        }
+        /* A block naming series as well (3.150.0): its categories widen the
+           series on the server, so with nothing chosen there is no category
+           to send. See SFAF_Shortcodes::split_category_scope(). */
+        var series = $block.attr('data-filter-series') || '';
+        if (series !== '' && series !== '0' && ($block.attr('data-scope-category') || '') !== '') {
+            return '';
+        }
+        return $block.attr('data-scope-category') || $block.attr('data-filter-category') || '';
     }
 
     /** The groups this block is narrowed to, as the server wants them. */

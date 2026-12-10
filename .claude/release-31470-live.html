@@ -130,8 +130,7 @@
                         <select id="uc-embed-filter-type" class="uc-input">
                             <option value="" selected>All events</option>
                             <option value="organizer">One organizer</option>
-                            <option value="series">Series</option>
-                            <option value="category">One category</option>
+                            <option value="series">Series and categories</option>
                         </select>
                         <p class="description">All events is the default, so a block shows the whole calendar unless it is deliberately narrowed. Organizer is usually the right narrowing for a program page: a team&rsquo;s work is often several series and several categories.</p>
                     </div>
@@ -172,18 +171,27 @@
                                                             </div>
                                             </div>
 
-                    <div class="uc-embed-field" data-when-filter="category" hidden>
-                        <label class="uc-embed-label" for="uc-embed-category">Which category</label>
-                        <select id="uc-embed-category" class="uc-input uc-embed-which">
-                                                                                                <option value="alpha"
-                                            data-name="Alpha">Alpha</option>
-                                                                    <option value="beta"
-                                            data-name="Beta">Beta</option>
-                                                                    <option value="cycle-to-zero"
-                                            data-name="Cycle to Zero">Cycle to Zero</option>
-                                                                    <option value="world-aids-day"
-                                            data-name="World AIDS Day">World AIDS Day</option>
-                                                                                    </select>
+                                        <div class="uc-embed-field" data-when-filter="series" hidden>
+                        <span class="uc-embed-label" id="uc-embed-category-label">Which categories</span>
+                                                    <div class="uc-embed-pins" id="uc-embed-category" role="group" aria-labelledby="uc-embed-category-label">
+                                                                    <label class="uc-embed-check">
+                                        <input type="checkbox" class="uc-embed-category-slug" value="alpha"
+                                               data-name="Alpha" />
+                                        Alpha                                    </label>
+                                                                    <label class="uc-embed-check">
+                                        <input type="checkbox" class="uc-embed-category-slug" value="beta"
+                                               data-name="Beta" />
+                                        Beta                                    </label>
+                                                                    <label class="uc-embed-check">
+                                        <input type="checkbox" class="uc-embed-category-slug" value="cycle-to-zero"
+                                               data-name="Cycle to Zero" />
+                                        Cycle to Zero                                    </label>
+                                                                    <label class="uc-embed-check">
+                                        <input type="checkbox" class="uc-embed-category-slug" value="world-aids-day"
+                                               data-name="World AIDS Day" />
+                                        World AIDS Day                                    </label>
+                                                            </div>
+                                                <p class="description">The block shows every event in any series or category ticked.</p>
                     </div>
 
                                         <div class="uc-embed-field" data-when-view="list calendar sidebar">

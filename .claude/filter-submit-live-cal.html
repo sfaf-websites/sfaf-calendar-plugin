@@ -36,7 +36,7 @@
              data-filter-pin=""
              data-pagination="load_more"
              data-page="1"
-                                       data-month="2026-12-10 00:16:07"
+                                       data-month="2026-12-10 02:43:55"
              data-max-pages="1">
 
                                                 <form class="uc-filter-form" method="get" action="" data-uc-filter-form>
@@ -79,12 +79,12 @@
                 <span class="uc-who-label" data-uc-who-label>Organizers and groups</span>
                 <svg class="sfaf-icon sfaf-icon-chevron uc-who-chevron" width="1em" height="1em" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg>            </summary>
 
-            <div class="uc-who-panel" id="uc-who-9353" data-uc-who-panel>
+            <div class="uc-who-panel" id="uc-who-1903" data-uc-who-panel>
                                 <button type="button" class="uc-who-clear" data-uc-who-clear>Clear all</button>
                                 <div class="uc-who-cols">
                                             <section class="uc-who-col uc-who-col-org">
-                            <p class="uc-who-heading" id="uc-who-9353-org">Organizers</p>
-                            <div class="uc-who-list" role="group" aria-labelledby="uc-who-9353-org">
+                            <p class="uc-who-heading" id="uc-who-1903-org">Organizers</p>
+                            <div class="uc-who-list" role="group" aria-labelledby="uc-who-1903-org">
                                                                     <label class="uc-who-opt">
                                         <input type="checkbox" name="uc_org[]"
                                                value="sfaf"
@@ -884,7 +884,17 @@ jQuery.ajax = function () {
      */
     function activeCategory($block) {
         var active = $block.attr('data-active-category') || '';
-        return active !== '' ? active : ($block.attr('data-scope-category') || $block.attr('data-filter-category') || '');
+        if (active !== '') {
+            return active;
+        }
+        /* A block naming series as well (3.150.0): its categories widen the
+           series on the server, so with nothing chosen there is no category
+           to send. See SFAF_Shortcodes::split_category_scope(). */
+        var series = $block.attr('data-filter-series') || '';
+        if (series !== '' && series !== '0' && ($block.attr('data-scope-category') || '') !== '') {
+            return '';
+        }
+        return $block.attr('data-scope-category') || $block.attr('data-filter-category') || '';
     }
 
     /** The groups this block is narrowed to, as the server wants them. */
