@@ -135,12 +135,12 @@ $plants = array(
     'Mark as read on the RSVP page goes to the tab' => array( $T, 'R: on the RSVP page it returns to its Replies', array(
         array( $PT, "                if ( isset( \$_POST['back'] ) && 'rsvps' === \$_POST['back'] ) {", "                if ( false ) {" ),
     ) ),
-    'the unseen last ignores the mark' => array( $T, 'R: a later reply is new again', array(
+    'the unseen last ignores the mark' => array( $T, 'R: a later reply moves its event up', array(
         array( $IB, "            if ( \$e && (int) \$r->id > ( isset( \$seen[ \$e ] ) ? \$seen[ \$e ] : 0 ) ) {\n                \$out[ \$e ] = array(", "            if ( \$e && (int) \$r->id > 0 && ! isset( \$out[ \$e ] ) ) {\n                \$out[ \$e ] = array(" ),
     ) ),
 
     /* The red badge. */
-    'the badge inside Events again' => array( $T, 'R: beside Events, never inside it', array(
+    'the badge inside Events again' => array( $T, 'R: the item\'s link closes before the badge\'s opens', array(
         array( $PT, "                        </a>\n                        <?php if ( \$reply_link ) : ?>\n                            <a href=", "                        <?php if ( \$reply_link ) : ?>\n                            <a href=" ),
         array( $PT, "data-uc-replies-badge><?php echo (int) \$replies_count; ?><span class=\"uc-visually-hidden\"> new <?php echo 1 === \$replies_count ? 'reply' : 'replies'; ?></span></a>\n                        </div>\n                        <?php endif; ?>", "data-uc-replies-badge><?php echo (int) \$replies_count; ?><span class=\"uc-visually-hidden\"> new <?php echo 1 === \$replies_count ? 'reply' : 'replies'; ?></span></a>\n                        </div>\n                        <?php endif; ?>\n                        </a>" ),
     ) ),

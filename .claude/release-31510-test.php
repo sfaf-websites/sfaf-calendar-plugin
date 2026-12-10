@@ -297,6 +297,9 @@ $x    = rt_x( $side );
 $b    = $x->query( '//nav//a[@data-uc-replies-badge]' )->item( 0 );
 rt( 'R: the red badge is a link to New replies: ' . ( $b ? $b->getAttribute( 'href' ) : '' ), $b && 'replies' === rt_q( $b->getAttribute( 'href' ) )['view'] && false !== strpos( $b->getAttribute( 'href' ), '/caladmin/events' ) && '1 new reply' === rt_text( $b ) );
 rt( 'R: beside Events, never inside it', $b && 0 === $x->query( 'ancestor::a', $b )->length && 1 === $x->query( 'preceding-sibling::a[contains(@class,"uc-nav-item") and contains(@href,"/caladmin/events")]', $b )->length && 1 === $x->query( 'parent::div[contains(@class,"uc-nav-row")]', $b )->length );
+// In the markup as sent: a parser splits a nested link, so the tree alone cannot show one.
+$bi = strpos( $side, 'uc-nav-item-badged' ); $bl = strpos( $side, 'uc-nav-badge-link' );
+rt( 'R: the item\'s link closes before the badge\'s opens', false !== $bi && false !== $bl && false !== ( $c = strpos( $side, '</a>', $bi ) ) && $c < $bl );
 rt( 'R: one on the sidebar', 1 === $x->query( '//nav//*[@data-uc-replies-badge]' )->length );
 rt( 'R: the row keeps the sidebar\'s stagger', $b && false !== strpos( $x->query( 'parent::div', $b )->item( 0 )->getAttribute( 'style' ), '--uc-nav-i:' ) );
 rt( 'R: placed over the item, its focus ring teal, animated with it and still for reduced motion',
