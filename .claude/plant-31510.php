@@ -127,7 +127,7 @@ $plants = array(
         array( $PT, "                    SFAF_Text_Inbox::mark_seen( \$user->ID, \$event_id, (int) \$last[ \$event_id ]['id'] );", "                    SFAF_Text_Inbox::mark_seen( \$user->ID, \$event_id, (int) \$last[ \$event_id ]['id'] ); SFAF_Text_Inbox::mark_seen( 8, \$event_id, (int) \$last[ \$event_id ]['id'] );" ),
     ) ),
     'Mark as read on any event' => array( $T, 'R: never on an event the person may not edit', array(
-        array( $PT, "                if ( ! \$post || 'uc_event' !== \$post->post_type || ! \$this->can_edit_event( \$user, \$post ) ) {\n                    wp_die( 'Denied' );", "                if ( ! \$post || 'uc_event' !== \$post->post_type ) {\n                    wp_die( 'Denied' );" ),
+        array( $PT, "                \$post     = \$event_id ? get_post( \$event_id ) : null;\n                if ( ! \$post || 'uc_event' !== \$post->post_type || ! \$this->can_edit_event( \$user, \$post ) ) {", "                \$post     = \$event_id ? get_post( \$event_id ) : null;\n                if ( ! \$post || 'uc_event' !== \$post->post_type ) {" ),
     ) ),
     'Mark all as read on any event' => array( $T, 'R: and Mark all as read leaves those alone', array(
         array( $PT, "                        if ( \$post && 'uc_event' === \$post->post_type && \$this->can_edit_event( \$user, \$post ) ) {\n                            SFAF_Text_Inbox::mark_seen(", "                        if ( \$post && 'uc_event' === \$post->post_type ) {\n                            SFAF_Text_Inbox::mark_seen(" ),
