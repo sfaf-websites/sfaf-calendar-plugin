@@ -42,9 +42,8 @@ $plants = array(
     'the badge counts events they cannot edit' => array( $T, 'B: nothing for somebody who may edit none of them', array(
         array( $PT, "                || ! \$this->can_edit_event( \$user, \$post ) || ! \$this->replies_still_count( (int) \$eid ) ) {", "                || ! \$this->replies_still_count( (int) \$eid ) ) {" ),
     ) ),
-    // 3.151.0: opening the page no longer marks them read.
-    'opening Replies marks them read' => array( $T, 'B: then still new: opening marks nothing read', array(
-        array( $PT, "            \$this->replies_new[ \$event_id ] = SFAF_Text_Inbox::unseen_ids( \$user->ID, \$event_id );\n", "            \$this->replies_new[ \$event_id ] = SFAF_Text_Inbox::unseen_ids( \$user->ID, \$event_id );\n            if ( \$this->replies_new[ \$event_id ] ) { SFAF_Text_Inbox::mark_seen( \$user->ID, \$event_id, max( \$this->replies_new[ \$event_id ] ) ); }\n" ),
+    'opening Replies sees nothing' => array( $T, 'B: then seen, by this person', array(
+        array( $PT, "                SFAF_Text_Inbox::mark_seen( \$user->ID, \$event_id, max( \$ids ) );\n", '' ),
     ) ),
     'one person seeing clears everybody' => array( $T, 'B: and nobody else: they still have theirs', array(
         array( $IB, "        \$seen = self::seen( \$user_id );\n        \$rows = (array) \$wpdb->get_results(", "        \$seen = self::seen( 1 );\n        \$rows = (array) \$wpdb->get_results(" ),

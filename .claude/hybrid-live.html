@@ -258,7 +258,45 @@ function ucDismissOnBackdrop(dialog) {
         run('attachment', initAttachment);
         run('checkin', initCheckin);
         run('rsvpFilter', initRsvpFilter);
+        // Last, so the searches it puts back reach filters already bound (3.151.0).
+        run('keptSearches', initKeptSearches);
     });
+
+    /* ---------------------------------------------------------------------
+     * KEEP MY PLACE, FOR A SEARCH THAT LIVES IN THE PAGE (3.151.0).
+     *
+     * The server keeps every list's place from its address. A box marked
+     * data-uc-keep-search narrows the list in the browser and never reaches
+     * the address, so on any form post from the page its text is kept for
+     * this tab, and put back, once, when the same screen opens again: the
+     * redirect after an action. Nothing is kept past that one return.
+     * ------------------------------------------------------------------ */
+    function initKeptSearches() {
+        var boxes = Array.prototype.slice.call(document.querySelectorAll('input[data-uc-keep-search]'));
+        if (!boxes.length || !window.sessionStorage) { return; }
+        var key = 'ucKeptSearch:' + window.location.pathname;
+        var saved = null;
+        try {
+            saved = JSON.parse(window.sessionStorage.getItem(key) || 'null');
+            window.sessionStorage.removeItem(key);
+        } catch (err) { saved = null; }
+        if (saved && typeof saved === 'object') {
+            boxes.forEach(function (box, i) {
+                var v = saved[box.id || ('box' + i)];
+                if (typeof v === 'string' && v !== '' && box.value === '') {
+                    box.value = v;
+                    box.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+            });
+        }
+        document.addEventListener('submit', function (e) {
+            var form = e.target;
+            if (!form || String(form.getAttribute('method') || '').toLowerCase() !== 'post') { return; }
+            var keep = {};
+            boxes.forEach(function (box, i) { keep[box.id || ('box' + i)] = box.value; });
+            try { window.sessionStorage.setItem(key, JSON.stringify(keep)); } catch (err) { /* private mode: nothing kept */ }
+        }, true);
+    }
 
     /* ---------------------------------------------------------------------
      * EMAIL REGISTRANTS (3.110.0). The Email Templates editor with its chips;

@@ -324,11 +324,13 @@ function t_events( $uid ) {
 $tabs = t_events( 1 );
 t( 'D: the Events page rendered the Deleted tab', 0 === strpos( $tabs, 'THREW' ), false );
 preg_match_all( '#class="uc-view-tab[^"]*"[^>]*>\s*([^<]+?)\s*</a>#', $tabs, $labels );
-t( 'D: Deleted sits after Archived and Removed at source', $labels[1], array( 'Upcoming', 'Archived', 'Removed at source', 'Deleted', 'All' ) );
+// 3.151.0 adds New replies, last.
+t( 'D: Deleted sits after Archived and Removed at source', $labels[1], array( 'Upcoming', 'Archived', 'Removed at source', 'Deleted', 'All', 'New replies' ) );
 t( 'D: the Deleted tab is the current one', 1 === preg_match( '#uc-view-tab-active"[^>]*aria-current="page">\s*Deleted#', $tabs ), true );
 foreach ( array( 1 => array( 'an admin', true ), 13 => array( 'a team member', true ), 14 => array( 'a contributor not on the team', false ) ) as $uid => $who ) {
     $page = t_events( $uid );
-    $row  = preg_match( '#<tr data-uc-deleted-row="' . $e2 . '">(.*?)</tr>#s', $page, $m ) ? $m[1] : '';
+    // Any attributes beside it: 3.151.0 gives the row its event's id to land on.
+    $row  = preg_match( '#<tr [^>]*data-uc-deleted-row="' . $e2 . '"[^>]*>(.*?)</tr>#s', $page, $m ) ? $m[1] : '';
     t( "D: {$who[0]} sees the deleted event", false !== strpos( $row, 'Coffee hour' ), true );
     t( "D: {$who[0]} sees who deleted it", false !== strpos( $row, '<td>Maria</td>' ), true );
     t( "D: {$who[0]} sees when", 1 === preg_match( '#<td>[A-Z][a-z]+\.? \d+, \d{4}, \d#', $row ) || 1 === preg_match( '#<td>[A-Z][a-z]+\.? \d+#', $row ), true );

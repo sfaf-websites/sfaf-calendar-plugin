@@ -438,7 +438,6 @@ body.uc-portal {
 
 /* A row Back or an action lands on (3.151.0) clears the sticky top bar. */
 .uc-portal [id^="uc-event-"] { scroll-margin-top: 88px; }
-.uc-text-replies .uc-replies-read { margin: 0 0 12px; }
 
 /* ---------- Sidebar footer: who is signed in ---------- */
 .uc-portal-foot { padding: 14px 14px 16px; border-top: 1px solid rgba(255,255,255,0.10);

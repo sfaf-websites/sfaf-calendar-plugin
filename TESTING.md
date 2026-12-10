@@ -4995,9 +4995,9 @@ browser's scrolling, which the build has neither of.
 With a real event that has unread replies to texts, click the red number
 beside Events in the sidebar: Events opens on New replies (n), the event
 listed with its count, the newest reply's event first. Open its RSVP page:
-the replies are still marked New and the red number has not changed. Press
-Mark as read: the number drops, and the RSVP page stays at Replies. Back on
-New replies, press Mark all as read. Ask a second person who can edit the
+the replies are marked New and the red number has already dropped by them.
+With replies on two events, press Mark as read on one row of New replies:
+that row goes and the number drops. Press Mark all as read. Ask a second person who can edit the
 same event to check theirs is unchanged. Open a past event's RSVP page from
 more than 14 days ago: its replies are there, and it is not on New replies.
 

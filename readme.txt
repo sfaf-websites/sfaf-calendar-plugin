@@ -540,7 +540,7 @@ restriction is what makes a key that is visible by design safe to have visible.
 * **My events or All events is remembered between visits**, per person.
 * The searches on Users & Teams, a series' list and the RSVP page are put back after a save.
 * **New replies**, a tab on Events with its count, "New replies (5)": every event you can edit with replies you have not read, newest reply first, each opening at its Replies. The sidebar's red badge opens it.
-* **Mark as read**, per event on the RSVP page and on New replies, and Mark all as read on New replies. **Opening the RSVP page no longer marks replies read.**
+* **Mark as read** and **Mark all as read** on New replies, without opening each event. Opening an event's RSVP page still marks its replies read, as before.
 * A past event stops counting towards the badges 14 days after it ends. Its replies stay on its RSVP page.
 
 = 3.150.0 =

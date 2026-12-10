@@ -21,8 +21,9 @@
  *      first, a past event dropping off 14 days after it ends (its end date
  *      when it has one), on the sidebar, the rows and the tab alike; the tab
  *      and its renderer; Mark as read per event and for all, only on events
- *      the person may edit, only their own mark; opening the RSVP page marks
- *      nothing; the red badge is its own link, to the tab.
+ *      the person may edit, only their own mark, on the tab; opening the RSVP
+ *      page still marks that event's read (3.144.1), and the counts drawn
+ *      after it agree; the red badge is its own link, to the tab.
  *   D  The documents say so.
  *
  * Browser: release-31510-live.php. PLANTs in plant-31510.php.
@@ -205,9 +206,6 @@ rt( 'R: and stops the day after that', 3 === $count( $me ) );
 update_post_meta( 901, '_uc_end_date', '' );
 update_post_meta( 901, '_uc_event_date', '' );
 rt( 'R: an event with no date counts', 4 === $count( $me ) );
-update_post_meta( 901, '_uc_event_date', $day( -15 ) );
-$rp = rt_cap( function () use ( $new, $me ) { kit_call( 'SFAF_Portal', 'render_text_replies', $new(), array( $me, 901 ) ); } );
-rt( 'R: its replies stay on its RSVP page, still new', 1 === rt_x( $rp )->query( '//li[@data-uc-reply-new]' )->length );
 update_post_meta( 901, '_uc_event_date', $day( -3 ) );
 $GLOBALS['kit_posts'][901]->post_status = 'trash';
 rt( 'R: an event in the trash does not count', 3 === $count( $me ) );
@@ -217,19 +215,6 @@ $GLOBALS['kit_refused'] = array( 7 ); $GLOBALS['kit_cannot'] = array( 'manage_op
 rt( 'R: nothing on events the person may not edit', 0 === $count( $nobody ) && array() === kit_call( 'SFAF_Portal', 'reply_events', $new(), array( $nobody ) ) );
 $GLOBALS['kit_refused'] = array(); $GLOBALS['kit_cannot'] = array();
 
-// Opening the RSVP page marks nothing.
-$u0 = SFAF_Text_Inbox::unseen( 1 );
-$rp = rt_cap( function () use ( $new, $me ) { kit_call( 'SFAF_Portal', 'render_text_replies', $new(), array( $me, 900 ) ); } );
-$x  = rt_x( $rp );
-rt( 'R: opening the RSVP page marks nothing read', $u0 === SFAF_Text_Inbox::unseen( 1 ) && 3 === $x->query( '//li[@data-uc-reply-new]' )->length );
-$f = $x->query( '//form[@data-uc-replies-read]' )->item( 0 );
-rt( 'R: Replies offers Mark as read', $f && 'post' === $f->getAttribute( 'method' )
-    && 1 === $x->query( './/input[@name="uc_action" and @value="replies_read"]', $f )->length
-    && 1 === $x->query( './/input[@name="event_id" and @value="900"]', $f )->length
-    && 1 === $x->query( './/input[@name="back" and @value="rsvps"]', $f )->length
-    && 1 === $x->query( './/input[@name="uc_nonce"]', $f )->length
-    && 'Mark as read' === rt_text( $x->query( './/button[@type="submit"]', $f )->item( 0 ) ) );
-rt( 'R: in the Replies section', $f && $x->query( 'ancestor::details[@id="uc-replies"]', $f )->length );
 
 // The tab and its count.
 $_GET = array();
@@ -263,8 +248,9 @@ $lee = new WP_User(); $lee->ID = 8;
 rt( 'R: by this person only', 4 === $count( $lee ) );
 $in( '+14155550103', 'Otra' );
 rt( 'R: a later reply is new again', 1 === $count( $me, 901 ) );
-$u = $post( 'replies_read', array( 'event_id' => '901', 'back' => 'rsvps' ) );
-rt( 'R: on the RSVP page it returns to its Replies: ' . $u, '901' === rt_q( $u )['event_id'] && '1' === rt_q( $u )['replies'] && '#uc-replies' === substr( $u, -11 ) && 0 === $count( $me, 901 ) );
+$u = $post( 'replies_read', array( 'event_id' => '901' ) );
+rt( 'R: and read again', 0 === $count( $me, 901 ) );
+rt( 'R: one way back from Mark as read, to New replies', false === strpos( $pt, "\$_POST['back']" ) || false === strpos( $pt, "'msg' => 'replies_read' ), 'uc-replies'" ) );
 $GLOBALS['kit_user_id'] = 7; $GLOBALS['kit_refused'] = array( 7 ); $GLOBALS['kit_cannot'] = array( 'manage_options' );
 $u7 = SFAF_Text_Inbox::unseen( 7 );
 $u  = $post( 'replies_read', array( 'event_id' => '900' ) );
@@ -282,8 +268,7 @@ rt( 'R: by this person only', 5 === $count( $lee ) );
 $list = rt_cap( function () use ( $new, $me ) { kit_call( 'SFAF_Portal', 'render_reply_events', $new(), array( $me, 'replies', array( 's' => '', 'cat' => 0, 'status' => '', 'from' => '', 'to' => '', 'scope' => 'mine' ), array( 'orderby' => 'date', 'order' => 'asc' ) ) ); } );
 $x = rt_x( $list );
 rt( 'R: then nothing waiting', 0 === $x->query( '//tr' )->length && 0 === $x->query( '//form' )->length && 'No new replies' === rt_text( $x->query( '//h2' )->item( 0 ) ) );
-$rp = rt_cap( function () use ( $new, $me ) { kit_call( 'SFAF_Portal', 'render_text_replies', $new(), array( $me, 900 ) ); } );
-rt( 'R: and no Mark as read with nothing new', 0 === rt_x( $rp )->query( '//form[@data-uc-replies-read]' )->length );
+
 $_GET = array( 'msg' => 'replies_read' );
 rt( 'R: said', false !== strpos( rt_cap( function () use ( $new ) { kit_call( 'SFAF_Portal', 'flash', $new(), array() ); } ), 'Marked as read.' ) );
 $_GET = array( 'msg' => 'replies_all_read' );
@@ -307,9 +292,25 @@ rt( 'R: placed over the item, its focus ring teal, animated with it and still fo
     && false !== strpos( $css, '.uc-portal a.uc-reply-badge.uc-nav-badge-link:focus-visible { outline: 2px solid var(--sfaf-teal);' )
     && false !== strpos( $css, ".uc-anim-nav .uc-nav-item,\n.uc-anim-nav .uc-nav-badge-link {" )
     && false !== strpos( $css, "    .uc-anim-nav .uc-nav-item,\n    .uc-anim-nav .uc-nav-badge-link," ) );
-SFAF_Text_Inbox::mark_seen( 1, 900, 1000000 );
+SFAF_Text_Inbox::mark_seen( 1, 900, SFAF_Text_Inbox::unseen_last( 1 )[900]['id'] );
 $x = rt_x( rt_cap( function () use ( $new, $me ) { kit_call( 'SFAF_Portal', 'chrome_open', $new(), array( $me, 'dashboard', false ) ); } ) );
 rt( 'R: none with nothing new, and Events is a plain item again', 0 === $x->query( '//*[@data-uc-replies-badge]' )->length && 0 === $x->query( '//div[contains(@class,"uc-nav-row")]' )->length );
+
+// Opening the RSVP page marks its new replies read, for that person (3.144.1, kept in 3.151.0).
+$in( $P, 'Back again' );
+$lee8 = $count( $lee );
+$p    = $new();
+$before = kit_call( 'SFAF_Portal', 'new_reply_count', $p, array( $me ) );
+$x    = rt_x( rt_cap( function () use ( $p, $me ) { kit_call( 'SFAF_Portal', 'render_text_replies', $p, array( $me, 900 ) ); } ) );
+rt( 'R: opening the RSVP page shows the new reply as New', 1 === $before && 1 === $x->query( '//li[@data-uc-reply-new]' )->length );
+rt( 'R: and marks it read, for that person', ! isset( SFAF_Text_Inbox::unseen( 1 )[900] ) && $lee8 === $count( $lee ) );
+rt( 'R: so the sidebar drawn after it on that page counts it no more', 0 === kit_call( 'SFAF_Portal', 'new_reply_count', $p, array( $me ) ) );
+rt( 'R: the RSVP page has no Mark as read of its own', 0 === $x->query( '//form[.//input[@value="replies_read"]]' )->length && false === strpos( $pt, 'data-uc-replies-read>' ) );
+update_post_meta( 901, '_uc_event_date', $day( -15 ) );
+$in( '+14155550103', 'Una más' );
+rt( 'R: a past event\'s new reply is not on New replies', 0 === $count( $me, 901 ) );
+$x = rt_x( rt_cap( function () use ( $new, $me ) { kit_call( 'SFAF_Portal', 'render_text_replies', $new(), array( $me, 901 ) ); } ) );
+rt( 'R: its replies stay on its RSVP page, New', 1 === $x->query( '//li[@data-uc-reply-new]' )->length );
 
 /* =====================================================================
  * D. The documents

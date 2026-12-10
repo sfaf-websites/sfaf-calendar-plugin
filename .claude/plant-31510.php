@@ -106,11 +106,11 @@ $plants = array(
     'the sidebar ignores the cutoff' => array( $T, 'R: 15 days after, it does not, anywhere', array(
         array( $PT, "        foreach ( \$this->reply_events( \$user ) as \$r ) {\n            if ( \$event_id && \$r['id'] !== (int) \$event_id ) {\n                continue;\n            }\n            \$count += \$r['n'];", "        foreach ( SFAF_Text_Inbox::unseen( \$user->ID ) as \$rid => \$rn ) {\n            if ( \$event_id && (int) \$rid !== (int) \$event_id ) {\n                continue;\n            }\n            \$count += (int) \$rn;" ),
     ) ),
-    'opening the page marks them read' => array( $T, 'R: opening the RSVP page marks nothing read', array(
-        array( $PT, "            \$this->replies_new[ \$event_id ] = SFAF_Text_Inbox::unseen_ids( \$user->ID, \$event_id );\n", "            \$this->replies_new[ \$event_id ] = SFAF_Text_Inbox::unseen_ids( \$user->ID, \$event_id );\n            if ( \$this->replies_new[ \$event_id ] ) { SFAF_Text_Inbox::mark_seen( \$user->ID, \$event_id, max( \$this->replies_new[ \$event_id ] ) ); }\n" ),
+    'opening the page sees nothing' => array( $T, 'R: and marks it read, for that person', array(
+        array( $PT, "                SFAF_Text_Inbox::mark_seen( \$user->ID, \$event_id, max( \$ids ) );\n", '' ),
     ) ),
-    'no Mark as read on Replies' => array( $T, 'R: Replies offers Mark as read', array(
-        array( $PT, "                <?php if ( \$new ) : ?>\n                    <form method=\"post\" action=\"<?php echo esc_url( \$this->url( 'rsvps' ) ); ?>\"", "                <?php if ( false ) : ?>\n                    <form method=\"post\" action=\"<?php echo esc_url( \$this->url( 'rsvps' ) ); ?>\"" ),
+    'the sidebar counts from before the page was opened' => array( $T, 'R: so the sidebar drawn after it on that page counts it no more', array(
+        array( $PT, "                unset( \$this->reply_events_memo[ (int) \$user->ID ] );\n", '' ),
     ) ),
     'no count on the tab' => array( $T, 'R: a New replies tab, with its count', array(
         array( $PT, "echo esc_html( \$def['label'] . ( \$tab_n ? ' (' . \$tab_n . ')' : '' ) );", "echo esc_html( \$def['label'] );" ),
@@ -131,9 +131,6 @@ $plants = array(
     ) ),
     'Mark all as read on any event' => array( $T, 'R: and Mark all as read leaves those alone', array(
         array( $PT, "                        if ( \$post && 'uc_event' === \$post->post_type && \$this->can_edit_event( \$user, \$post ) ) {\n                            SFAF_Text_Inbox::mark_seen(", "                        if ( \$post && 'uc_event' === \$post->post_type ) {\n                            SFAF_Text_Inbox::mark_seen(" ),
-    ) ),
-    'Mark as read on the RSVP page goes to the tab' => array( $T, 'R: on the RSVP page it returns to its Replies', array(
-        array( $PT, "                if ( isset( \$_POST['back'] ) && 'rsvps' === \$_POST['back'] ) {", "                if ( false ) {" ),
     ) ),
     'the unseen last ignores the mark' => array( $T, 'R: a later reply moves its event up', array(
         array( $IB, "            if ( \$e && (int) \$r->id > ( isset( \$seen[ \$e ] ) ? \$seen[ \$e ] : 0 ) ) {\n                \$out[ \$e ] = array(", "            if ( \$e && (int) \$r->id > 0 && ! isset( \$out[ \$e ] ) ) {\n                \$out[ \$e ] = array(" ),

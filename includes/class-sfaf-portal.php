@@ -2655,8 +2655,9 @@ class SFAF_Portal {
                 $this->redirect( 'rsvps', array( 'event_id' => $event_id, 'replies' => 1 ) );
                 break;
 
-            /* ---- Mark as read (3.151.0): one event's new replies, or every
-             * event's this person may edit. Their mark only; nobody else's. */
+            /* ---- Mark as read (3.151.0), on New replies: one event's new
+             * replies, or every event's this person may edit, without opening
+             * each. Their mark only; nobody else's. */
             case 'replies_read':
                 $which = isset( $_POST['event_id'] ) ? sanitize_key( wp_unslash( $_POST['event_id'] ) ) : '';
                 $last  = SFAF_Text_Inbox::unseen_last( $user->ID );
@@ -2676,9 +2677,6 @@ class SFAF_Portal {
                 }
                 if ( isset( $last[ $event_id ] ) ) {
                     SFAF_Text_Inbox::mark_seen( $user->ID, $event_id, (int) $last[ $event_id ]['id'] );
-                }
-                if ( isset( $_POST['back'] ) && 'rsvps' === $_POST['back'] ) {
-                    $this->redirect( 'rsvps', array( 'event_id' => $event_id, 'replies' => 1, 'msg' => 'replies_read' ), 'uc-replies' );
                 }
                 $this->redirect( 'events', array( 'view' => 'replies', 'msg' => 'replies_read' ) );
                 break;
@@ -19643,9 +19641,8 @@ class SFAF_Portal {
             $this->load_editor = true;
             SFAF_Rich_Text::enqueue();
         }
-        /* Read before the sidebar is drawn, so the Replies section and the
-         * badges agree on this page (3.144.1). Nothing is marked read by
-         * opening it since 3.151.0: Mark as read does that. */
+        /* Seen before the sidebar is drawn, so its count is already the
+         * smaller one on this page (3.144.1). */
         if ( $event_id ) {
             $this->take_new_replies( $user, $event_id );
         }
@@ -20822,9 +20819,16 @@ class SFAF_Portal {
     private function take_new_replies( $user, $event_id ) {
         $event_id = (int) $event_id;
         if ( ! isset( $this->replies_new[ $event_id ] ) ) {
-            /* READ ONLY WHEN SAID SO (3.151.0): opening the page no longer
-             * marks them read; Mark as read does, here or on New replies. */
-            $this->replies_new[ $event_id ] = SFAF_Text_Inbox::unseen_ids( $user->ID, $event_id );
+            /* Opening the RSVP page marks them read, for this person (3.144.1,
+             * kept in 3.151.0 on Mark's word); New replies' Mark as read is a
+             * shortcut beside it. */
+            $ids = SFAF_Text_Inbox::unseen_ids( $user->ID, $event_id );
+            if ( $ids ) {
+                SFAF_Text_Inbox::mark_seen( $user->ID, $event_id, max( $ids ) );
+                // The counts drawn after this, on this page, are the smaller ones.
+                unset( $this->reply_events_memo[ (int) $user->ID ] );
+            }
+            $this->replies_new[ $event_id ] = $ids;
         }
         return $this->replies_new[ $event_id ];
     }
@@ -20923,15 +20927,6 @@ class SFAF_Portal {
                     <p class="uc-notice uc-notice-error" role="alert" data-uc-reply-said><?php echo esc_html( (string) $said['message'] ); ?></p>
                 <?php elseif ( is_array( $said ) ) : ?>
                     <p class="uc-notice" role="status" data-uc-reply-said><?php echo esc_html( (string) $said['message'] ); ?></p>
-                <?php endif; ?>
-                <?php if ( $new ) : ?>
-                    <form method="post" action="<?php echo esc_url( $this->url( 'rsvps' ) ); ?>" class="uc-inline-form uc-replies-read" data-uc-replies-read>
-                        <input type="hidden" name="uc_action" value="replies_read" />
-                        <input type="hidden" name="event_id" value="<?php echo (int) $event_id; ?>" />
-                        <input type="hidden" name="back" value="rsvps" />
-                        <?php wp_nonce_field( 'uc_portal_replies_read', 'uc_nonce' ); ?>
-                        <button class="uc-btn uc-btn-sm" type="submit">Mark as read</button>
-                    </form>
                 <?php endif; ?>
                 <?php if ( ! $threads ) : ?>
                     <p class="uc-hint" data-uc-replies-none>Replies to this event's texts and WhatsApp messages show here.</p>

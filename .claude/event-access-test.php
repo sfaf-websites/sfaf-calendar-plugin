@@ -446,6 +446,13 @@ $ALLOWED = array(
      */
     'POST:bulk_events'             => array( 'event' ),
     /*
+     * MARK AS READ (3.151.0), on New replies. One event's new replies, or
+     * "all": every event the person has new replies on, each asked of the
+     * event gate before its mark moves. Only that person's mark moves, never
+     * anybody else's; release-31510-test plants both.
+     */
+    'POST:replies_read'            => array( 'event' ),
+    /*
      * THE IMAGE LIBRARY (3.74.0). NONE OF THESE IS AN EVENT ROUTE, and that is
      * the thing to be deliberate about: they act on ATTACHMENTS, which no event
      * gate has anything to say about. An image is not owned by an organizer and

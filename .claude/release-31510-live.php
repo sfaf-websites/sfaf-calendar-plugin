@@ -17,7 +17,7 @@
  *      screen; focused, a teal ring
  *   L  New replies: every row's event, count and Mark as read on screen and
  *      inside the card, Mark all as read in the card head; the tab's count
- *   M  Replies' Mark as read on screen, inside the section
+ *   M  Replies on the RSVP page has no Mark as read: opening it marks them read
  *   A  an address ending #uc-event-<id> lands that row 88px below the top,
  *      clear of the sticky bar
  *   K  a search kept from a post is put back once and narrows the list;
@@ -203,8 +203,8 @@ foreach ( $files as $name => $file ) {
     }
     rl( $r['allBtn'] && 'Mark all as read' === $r['allBtn']['text'] && $r['allBtn']['seen'] && $r['allBtn']['inHead'] && $r['allBtn']['onScreen'], "PLANT L: $name: Mark all as read is " . json_encode( $r['allBtn'] ) );
 
-    /* M. Replies' Mark as read. */
-    rl( $r['markRead'] && 'Mark as read' === $r['markRead']['text'] && $r['markRead']['seen'] && $r['markRead']['inside'] && $r['markRead']['onScreen'], "PLANT M: $name: Replies' Mark as read is " . json_encode( $r['markRead'] ) );
+    /* M. Opening the RSVP page marks them read (3.144.1), so it has no Mark as read. */
+    rl( null === $r['markRead'], "$name: Replies has a Mark as read: " . json_encode( $r['markRead'] ) );
 }
 
 echo "\n3.151.0 in a browser: the red badge, New replies, landing on a row, the kept search\n" . str_repeat( '=', 72 ) . "\n";

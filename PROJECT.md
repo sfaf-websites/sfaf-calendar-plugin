@@ -5937,14 +5937,16 @@ holds event id => the last reply that person has seen; anything above it is
 new to them. The count shows as a red badge on the sidebar's Events and beside
 the RSVP count in the Events list's editable rows (`events_table()`, so My
 events and All events), over the events `user_can_edit_event()` gives them
-and no others. Replies opens by itself on an event with new ones and marks
-them New.
+and no others. Opening the event's RSVP page moves only that person's mark,
+before the sidebar is drawn so the page's own count is already the smaller
+one (the count's per-request list is dropped when it moves); Replies opens by
+itself and marks those replies New.
 
-**New replies (3.151.0).** Only **Mark as read** moves a person's mark:
-per event, on the RSVP page's Replies and on the New replies tab, and **Mark
-all as read** on the tab, each over events the gate gives that person and no
-others. Opening the RSVP page reads the replies and marks nothing, on Mark's
-decision; answering one does not mark it either. **New replies** is a tab on
+**New replies (3.151.0).** **Mark as read** is a shortcut beside opening
+the RSVP page, never a replacement for it (Mark's decision): per event and
+**Mark all as read**, on the New replies tab only, each over events the gate
+gives that person and no others. The RSVP page has none, because opening it
+has already marked them; answering one marks nothing more. **New replies** is a tab on
 Events with its count, drawn by its own renderer (`render_reply_events()`, as
 Deleted is): every event with new replies the person can edit, past or
 upcoming, newest reply first (`SFAF_Text_Inbox::unseen_last()`), each linked
