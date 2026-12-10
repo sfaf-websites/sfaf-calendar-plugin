@@ -35,9 +35,9 @@ $plants = array(
         array( $SC, "            'relation' => 'OR',\n            array(\n                'taxonomy' => SFAF_Series::TAXONOMY,",
                     "            'relation' => 'AND',\n            array(\n                'taxonomy' => SFAF_Series::TAXONOMY," ),
     ) ),
-    'the categories drop when every series is gone' => array( $T, 'O: series=14 with support-groups does not list', array(
-        array( $SC, "        if ( ! \$term_ids ) {\n            // Every series named is gone: the categories are what is left.\n            \$args['tax_query'][] = \$cats;\n            return;\n        }",
-                    "        if ( true ) {\n            return;\n        }" ),
+    'the categories drop when every series is gone' => array( $T, 'O: a gone series with support-groups lists', array(
+        array( $SC, "            // Every series named is gone: the categories are what is left.\n            \$args['tax_query'][] = \$cats;\n",
+                    "            // Every series named is gone: the categories are what is left.\n" ),
     ) ),
     'the visitor\'s category ignored' => array( $T, 'V: choosing Testing does not narrow to the ride', array(
         array( $SC, "        \$filters['category'] = \$this->effective_category( \$clamp_category, \$requested );",

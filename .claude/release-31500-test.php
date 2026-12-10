@@ -118,6 +118,10 @@ foreach ( array( 'Cycle to Zero social', 'Support group private', 'Support group
 }
 rt( 'O: an event in several of them is listed more than once: ' . json_encode( $t ), count( $t ) === count( array_unique( $t ) ) );
 
+/* A series that is gone leaves the categories, never everything. */
+$t = $titles( $block( array( 'series' => '999', 'category' => 'support-groups' ) ) );
+rt( 'O: a gone series with support-groups lists ' . json_encode( $t ), $same( $t, array( 'World AIDS Day vigil', 'Support group circle' ) ) );
+
 /* The query itself, for the month grid's builder too. */
 list( $l, ) = $list( array( 'series' => '14', 'or_category' => 'support-groups' ) );
 rt( 'O: the list query for 14 or support-groups is ' . json_encode( $who( $l ) ), $same( $l, $ids( array( 'vigil', 'ride', 'group' ) ) ) );
