@@ -179,13 +179,16 @@ rt( 'B: never an answer', 0 === $x->query( '//li[@data-uc-reply-msg="out" and @d
 // 3.151.0: opening the page marks nothing read; Mark as read does.
 rt( 'B: then still new: opening marks nothing read', array( 900 => 2, 901 => 1 ) === SFAF_Text_Inbox::unseen( 1 ) && 3 === $count( $me ) );
 $lee = new WP_User(); $lee->ID = 8;
-rt( 'B: and nobody else: they still have theirs', array( 900 => 2, 901 => 1 ) === SFAF_Text_Inbox::unseen( 8 ) && 3 === $count( $lee ) );
 $portal2 = ( new ReflectionClass( 'SFAF_Portal' ) )->newInstanceWithoutConstructor();
 $x = rt_x( rt_cap( function () use ( $portal2, $me ) { kit_call( 'SFAF_Portal', 'render_text_replies', $portal2, array( $me, 900 ) ); } ) );
 rt( 'B: the next visit: still new, still open', 2 === $x->query( '//li[@data-uc-reply-new]' )->length && 1 === $x->query( '//details[@id="uc-replies" and @open]' )->length );
 $in( $P, 'Hello again' );
 $u1 = SFAF_Text_Inbox::unseen( 1 ); ksort( $u1 );
 rt( 'B: a later reply adds to them', array( 900 => 3, 901 => 1 ) === $u1 );
+// 3.151.0: a person's mark moves by Mark as read; nobody else's moves with it.
+$ul = SFAF_Text_Inbox::unseen_last( 1 );
+SFAF_Text_Inbox::mark_seen( 1, 900, $ul[900]['id'] );
+rt( 'B: and nobody else: they still have theirs', array( 901 => 1 ) === SFAF_Text_Inbox::unseen( 1 ) && array( 900 => 3, 901 => 1 ) === SFAF_Text_Inbox::unseen( 8 ) && 4 === $count( $lee ) );
 rt( 'B: the RSVP page sees them before the sidebar is drawn', (bool) preg_match( '/\$this->take_new_replies\( \$user, \$event_id \);\s*\}\s*\/\/[^\n]*\n\s*\$this->chrome_open\( \$user, \'events\', true \);/', $pt ) );
 rt( 'B: and only for an event the viewer may edit', ( $g = strpos( $pt, "if ( ! \$event || 'uc_event' !== \$event->post_type || ! \$this->can_edit_event( \$user, \$event ) ) {\n                \$this->send_to_public_page( \$event_id );" ) ) && ( $t = strpos( $pt, '$this->take_new_replies( $user, $event_id );' ) ) && $t > $g );
 rt( 'B: the mark is the person\'s own meta, never a role or a capability', false !== strpos( $ib, "const SEEN       = '_uc_replies_seen';" ) && false === strpos( $ib, 'add_cap' ) && false === strpos( $ib, 'set_role' ) );

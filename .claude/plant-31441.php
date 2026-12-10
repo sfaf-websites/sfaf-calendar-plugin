@@ -84,7 +84,7 @@ $plants = array(
     'the new reply not tinted, in Chrome' => array( $L, 'PLANT N:', array(
         array( $PC, ".uc-text-replies .uc-reply-msg.is-new { padding: 8px 10px; border: 1px solid var(--uc-primary); border-radius: 8px; background: #FFFAE0; }\n", '' ),
     ) ),
-    'a public file changes' => array( $I, 'differs from 3.144.0', array(
+    'a public file changes' => array( $I, 'public/js/calendar.js differs from 3.', array(
         array( $CJ, " * SFAF Calendar Frontend JS\n", " * SFAF Calendar Frontend JS \n" ),
     ) ),
 );
