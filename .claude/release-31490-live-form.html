@@ -1742,7 +1742,7 @@
             currentFormats = ($(this).attr('data-uc-formats') || '');
             currentEmailRequired = ($(this).attr('data-uc-email-required') === '1');
             // Last name required (3.149.0): the label says so, and so does the check.
-            currentLastRequired = ($(this).attr('data-uc-last-required') === '1');
+            currentLastRequired = currentLastRequired || ($(this).attr('data-uc-last-required') === '1');
             $('#uc-rsvp-last-label').attr('data-uc-w', currentLastRequired ? 'last_req' : 'last')
                 .data('ucEn', currentLastRequired ? 'Last Name *' : 'Last Name (optional)');
             $('#uc-rsvp-last-name').prop('required', currentLastRequired).attr('aria-required', currentLastRequired ? 'true' : null);
