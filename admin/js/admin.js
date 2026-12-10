@@ -802,13 +802,17 @@
             var name = $which.length ? ($which.find('option:selected').attr('data-name') || '') : '';
             /* Series are ticks, one or several (3.147.0): the ids in list
              * order, comma separated, and their names for the comment. */
+            /* Categories are ticks beside them (3.150.0), written as
+             * data-category, and the two together are an OR. */
+            var catValue = '';
+            var catName = '';
             if (type === 'series') {
                 var $ticked = $('.uc-embed-series-id:checked');
                 value = $ticked.map(function () { return this.value; }).get().join(',');
-                var names = $ticked.map(function () { return $(this).attr('data-name') || ''; }).get();
-                name = names.length > 1
-                    ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1]
-                    : (names[0] || '');
+                name = andList($ticked.map(function () { return $(this).attr('data-name') || ''; }).get());
+                var $cats = $('.uc-embed-category-slug:checked');
+                catValue = $cats.map(function () { return this.value; }).get().join(',');
+                catName = andList($cats.map(function () { return $(this).attr('data-name') || ''; }).get());
             }
 
             return {
@@ -819,6 +823,8 @@
                 filterType: value ? type : '',
                 filterValue: value,
                 filterName: name,
+                categoryValue: catValue,
+                categoryName: catName,
                 perPage: (perPage > 0 ? perPage : 12),
                 count: (count > 0 ? count : 10),
                 // Read raw and trimmed but NOT defaulted. An empty box means
@@ -843,6 +849,13 @@
                 // Pinned event ids, in the order ticked down the list (3.111.0).
                 pin: $('.uc-embed-pin-id:checked').map(function () { return this.value; }).get().join(',')
             };
+        }
+
+        /** Names joined as a sentence: "A", "A and B", "A, B and C". */
+        function andList(names) {
+            return names.length > 1
+                ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1]
+                : (names[0] || '');
         }
 
         /** Show only the fields that apply to the current mode and filter. */
@@ -871,10 +884,13 @@
             var what = choices.filterName
                 ? ({
                     organizer: 'events from ' + choices.filterName,
-                    series: 'the ' + choices.filterName + ' series',
-                    category: choices.filterName + ' events'
+                    series: 'the ' + choices.filterName + ' series'
                 })[choices.filterType]
-                : 'all upcoming events';
+                : '';
+            if (choices.categoryName) {
+                what = (what ? what + ' and ' : '') + choices.categoryName + ' events';
+            }
+            what = what || 'all upcoming events';
 
             var how;
             if (choices.view === 'sidebar') {
@@ -919,6 +935,9 @@
 
             if (choices.filterType && choices.filterValue) {
                 attrs['data-' + choices.filterType] = choices.filterValue;
+            }
+            if (choices.categoryValue) {
+                attrs['data-category'] = choices.categoryValue;
             }
             if (choices.view === 'sidebar') {
                 attrs['data-count'] = String(choices.count);

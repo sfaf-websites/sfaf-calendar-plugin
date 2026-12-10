@@ -19,8 +19,8 @@
  *      except embed.js's EMBED_JS_VERSION line, and the caladmin files in
  *      CALADMIN_ONLY, which no public calendar page loads.
  *
- * BASE is the release compared against: 3.148.0's released commit, d9d771cc, for 3.149.0
- * (3.147.0's, 5d4b4b9c, for 3.148.0; 3.146.0's, 701e08ea, for 3.147.0; 3.145.0's, 7806179b, for 3.146.0)
+ * BASE is the release compared against: 3.149.0's released commit, 4f47a7b3, for 3.150.0
+ * (3.148.0's, d9d771cc, for 3.149.0; 3.147.0's, 5d4b4b9c, for 3.148.0; 3.146.0's, 701e08ea, for 3.147.0; 3.145.0's, 7806179b, for 3.146.0)
  * (3.144.2's, 9ef4d7d1, for 3.145.0)
  * (3.144.1's, f01766a0, for 3.144.2)
  * (3.144.0's, 56a1e1fa, for 3.144.1)
@@ -67,17 +67,17 @@
  * name, in ALLOWED or ALLOWED_FILES.
  */
 
-const BASE      = 'd9d771cc';
-const BASE_NAME = '3.148.0';
+const BASE      = '4f47a7b3';
+const BASE_NAME = '3.149.0';
 
 /* Files under public/ and templates/ a release means to change, as path =>
    why. Probe A still compares every embed answer, so none of these can reach
    the embed unseen. */
 const ALLOWED_FILES = array(
-    // 3.149.0: Last name required. The form reads data-uc-last-required, drawn only on an event that ticks it,
-    // so every probe answer is 3.148.0's; ucData.rsvpWords gains last_req and need_last, which the probe, keeping
-    // only ucData's keys, does not compare.
-    'public/js/calendar.js' => 'the RSVP form asks for a last name when the event ticks Last name required',
+    // 3.150.0: series and categories together. A block naming both sends no category until the visitor picks one,
+    // because the server joins its categories to the series; every other block sends what it always did.
+    'public/js/calendar.js' => 'a block naming series and categories sends only the visitor\'s category',
+    // 3.149.0 named public/js/calendar.js, the RSVP form asking for a last name when the event ticks it.
     // None in 3.148.0: Add attendee, the report and Change notifications are portal.css, portal.js and caladmin, CALADMIN_ONLY; the PDF and the email are includes/.
     // None in 3.147.0: the series list is read on the server; embed.js passes data-series through as it always did.
     // None in 3.146.0: the Deleted tab, the Team admin column and the folded Calendar users are portal.css and caladmin, CALADMIN_ONLY; the team admins' email is includes/.
@@ -125,6 +125,7 @@ $root    = str_replace( '\\', '/', dirname( __DIR__ ) );
    this tree's text (3.113.8). Applied to the base's answers before they are
    compared, so the embed may differ by exactly these and by nothing else. */
 const EXPECTED_EDITS = array(
+    // None in 3.150.0: no probe snippet names a category; release-31500-test proves one category, and series alone, unchanged.
     // None in 3.149.0: no probe event ticks Last name required; release-31490-test covers the attribute.
     // None in 3.148.0: caladmin only.
     // None in 3.147.0: every probe snippet names one series or none, and answers exactly as before.

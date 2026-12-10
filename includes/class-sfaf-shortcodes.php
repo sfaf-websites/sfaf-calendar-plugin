@@ -66,6 +66,10 @@ class SFAF_Shortcodes {
             'venue'     => $this->slug_list( isset( $raw['venue'] ) ? $raw['venue'] : '' ),
             // One series or several (3.147.0); see series_list().
             'series'    => isset( $raw['series'] ) ? self::series_list( $raw['series'] ) : '',
+            /* The block's categories when it names series as well (3.150.0):
+             * they widen the series, an OR, and never narrow. Set only by
+             * split_category_scope(); see there. */
+            'or_category' => isset( $raw['or_category'] ) ? SFAF_Slug_Aliases::resolve_list( 'uc_event_category', $this->slug_list( $raw['or_category'] ) ) : '',
             /*
              * SEARCH IS A FILTER LIKE THE REST OF THEM.
              *
@@ -279,6 +283,27 @@ class SFAF_Shortcodes {
         }
         $inside = array_intersect( explode( ',', $active ), explode( ',', $scope ) );
         return empty( $inside ) ? $scope : implode( ',', $inside );
+    }
+
+    /**
+     * A block's categories, split by whether it names series too (3.150.0).
+     *
+     * A block that names only categories is scoped to them, as always: the
+     * visitor's choice is clamped inside them. A block that names series AND
+     * categories shows the events in ANY of them, so its categories join the
+     * series as an OR and stop being a clamp; the visitor's category then
+     * narrows that whole set, as it narrows a series-only block.
+     *
+     * @param string $scope  The block's category slugs.
+     * @param string $series The block's series, from series_list().
+     * @return array { 0: the clamp for effective_category(), 1: or_category }
+     */
+    public function split_category_scope( $scope, $series ) {
+        $scope = $this->slug_list( $scope );
+        if ( '' !== $scope && '' !== (string) self::series_list( $series ) ) {
+            return array( '', $scope );
+        }
+        return array( $scope, '' );
     }
 
     /**
@@ -576,7 +601,7 @@ class SFAF_Shortcodes {
         // "This series" includes the events shown in it through "Also show
         // this event in series" since 3.145.0, as the series filter has since
         // 3.143.1. See apply_series_scope().
-        $this->apply_series_scope( $args, $this->series_terms( $filters['series'] ) );
+        $this->apply_block_scope( $args, $filters );
 
         /*
          * THE GROUPS THE VISITOR CHOSE. Several slugs are an OR, because
@@ -649,6 +674,48 @@ class SFAF_Shortcodes {
             'field'    => 'term_id',
             // One series keeps the clause it always had.
             'terms'    => 1 === count( $term_ids ) ? $term_ids[0] : $term_ids,
+        ) );
+    }
+
+    /**
+     * The block's own scope as a clause on $args: its series, and, when it
+     * names categories as well (3.150.0), the events in any of those too.
+     *
+     * Without or_category this is apply_series_scope() exactly, so every
+     * snippet that names one kind behaves as it did. With it, the series'
+     * clause and the categories' clause are one OR group, and the events
+     * shown in the series through "Also show this event in series" join
+     * through apply_series_terms(), as they do for series alone. An event that
+     * matches more than one is one post, so it shows once.
+     *
+     * @param array $args    WP_Query args, changed in place.
+     * @param array $filters Normalized filters.
+     */
+    private function apply_block_scope( &$args, $filters ) {
+        $term_ids = $this->series_terms( $filters['series'] );
+        $or       = isset( $filters['or_category'] ) ? (string) $filters['or_category'] : '';
+        if ( '' === $or ) {
+            $this->apply_series_scope( $args, $term_ids );
+            return;
+        }
+        $cats = array(
+            'taxonomy' => 'uc_event_category',
+            'field'    => 'slug',
+            'terms'    => explode( ',', $or ),
+        );
+        if ( ! $term_ids ) {
+            // Every series named is gone: the categories are what is left.
+            $args['tax_query'][] = $cats;
+            return;
+        }
+        $this->apply_series_terms( $args, $term_ids, array(
+            'relation' => 'OR',
+            array(
+                'taxonomy' => SFAF_Series::TAXONOMY,
+                'field'    => 'term_id',
+                'terms'    => $term_ids,
+            ),
+            $cats,
         ) );
     }
 
@@ -1222,7 +1289,7 @@ class SFAF_Shortcodes {
         }
         // Same resolution as list_query_args(); see the note there on why the
         // number in an existing snippet keeps meaning what it always meant.
-        $this->apply_series_scope( $args, $this->series_terms( $filters['series'] ) );
+        $this->apply_block_scope( $args, $filters );
 
         // The chosen groups, so the grid cannot contradict the list beside it.
         // Already clamped by whoever built these filters.
@@ -2004,6 +2071,12 @@ class SFAF_Shortcodes {
             }
         }
         $group = implode( ',', $slugs );
+        /* Series and categories together (3.150.0) are an OR the calendar's
+         * address cannot say: the series alone would drop the categories'
+         * events, so the link is not narrowed by the block's scope at all. */
+        if ( ! empty( $filters['or_category'] ) ) {
+            $group = '';
+        }
 
         $home = sfaf_calendar_home_url();
         if ( '' !== $home ) {
@@ -3550,7 +3623,10 @@ class SFAF_Shortcodes {
             : $this->slug_list( $args['active_category'] );
 
         $requested           = $active_category;
-        $filters['category'] = $this->effective_category( $scope_category, $requested );
+        /* A block naming series as well joins its categories to them, and
+         * then they are not a clamp (3.150.0). See split_category_scope(). */
+        list( $clamp_category, $filters['or_category'] ) = $this->split_category_scope( $scope_category, $filters['series'] );
+        $filters['category'] = $this->effective_category( $clamp_category, $requested );
 
         /*
          * THE ORGANIZER, THE SAME WAY (3.50.0).
@@ -3863,8 +3939,8 @@ class SFAF_Shortcodes {
                     if ( is_wp_error( $categories ) ) {
                         $categories = array();
                     }
-                    if ( '' !== $scope_category ) {
-                        $in_scope   = explode( ',', $scope_category );
+                    if ( '' !== $clamp_category ) {
+                        $in_scope   = explode( ',', $clamp_category );
                         $categories = array_values( array_filter( $categories, function ( $c ) use ( $in_scope ) {
                             return in_array( $c->slug, $in_scope, true );
                         } ) );
@@ -4312,6 +4388,8 @@ class SFAF_Shortcodes {
         ), $atts );
 
         $filters = $this->normalize_filters( $atts );
+        // Series and categories together are an OR, as on every block (3.150.0).
+        list( $filters['category'], $filters['or_category'] ) = $this->split_category_scope( $filters['category'], $filters['series'] );
 
         // per_page attribute wins; fall back to legacy count; then global.
         $raw      = ( $atts['per_page'] !== '' ) ? $atts['per_page'] : $atts['count'];
@@ -4375,18 +4453,20 @@ class SFAF_Shortcodes {
         // The scope rides along so it can be enforced here rather than trusted
         // to the browser. Without it a crafted request could show a scoped block
         // events its author never put in it. See effective_category().
-        $filters['category'] = $this->effective_category(
+        /* Split as the block was (3.150.0): with series named, the scope's
+         * categories widen and the visitor's narrows. */
+        list( $clamp_cat, $filters['or_category'] ) = $this->split_category_scope(
             isset( $_POST['scope_category'] ) ? sanitize_text_field( wp_unslash( $_POST['scope_category'] ) ) : '',
-            $filters['category']
+            $filters['series']
         );
+        $filters['category'] = $this->effective_category( $clamp_cat, $filters['category'] );
         $filters['groups'] = $this->clamp_groups(
             $filters,
             isset( $_POST['groups'] ) ? sanitize_text_field( wp_unslash( $_POST['groups'] ) ) : ''
         );
 
         /* Pinned events, unless the visitor has narrowed the list (3.111.0). */
-        $scope_cat      = isset( $_POST['scope_category'] ) ? sanitize_text_field( wp_unslash( $_POST['scope_category'] ) ) : '';
-        $filters['pin'] = ( '' === $filters['groups'] && '' === trim( $filters['s'] ) && $filters['category'] === $this->slug_list( $scope_cat ) )
+        $filters['pin'] = ( '' === $filters['groups'] && '' === trim( $filters['s'] ) && $filters['category'] === $clamp_cat )
             ? ( isset( $_POST['pin'] ) ? self::pin_list( wp_unslash( $_POST['pin'] ) ) : '' )
             : '';
 
@@ -4490,10 +4570,13 @@ class SFAF_Shortcodes {
         // below is built from the normalized filters, so a clamped request
         // shares the cache entry with the honest one rather than creating a
         // second.
-        $filters['category'] = $this->effective_category(
+        /* Split as the block was (3.150.0): with series named, the scope's
+         * categories widen and the visitor's narrows. */
+        list( $clamp_cat, $filters['or_category'] ) = $this->split_category_scope(
             isset( $_POST['scope_category'] ) ? sanitize_text_field( wp_unslash( $_POST['scope_category'] ) ) : '',
-            $filters['category']
+            $filters['series']
         );
+        $filters['category'] = $this->effective_category( $clamp_cat, $filters['category'] );
         $filters['groups'] = $this->clamp_groups( $filters, $filters['groups'] );
 
         /*

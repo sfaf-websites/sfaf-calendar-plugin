@@ -168,7 +168,7 @@ $admin = ( new ReflectionClass( 'SFAF_Admin' ) )->newInstanceWithoutConstructor(
 ob_start();
 $admin->render_embed_page();
 $page = (string) ob_get_clean();
-rt( 'B: Limit to does not offer Series', false !== strpos( $page, '<option value="series">Series</option>' ) );
+rt( 'B: Limit to does not offer Series (and categories, from 3.150.0)', false !== strpos( $page, '<option value="series">Series and categories</option>' ) );
 rt( 'B: the builder still says One series', false === strpos( $page, 'One series' ) );
 rt( 'B: the series are still a select', false === strpos( $page, '<select id="uc-embed-series"' ) );
 preg_match_all( '#<input type="checkbox" class="uc-embed-series-id" value="(\d+)"\s+data-name="([^"]*)" />#', $page, $ticks );

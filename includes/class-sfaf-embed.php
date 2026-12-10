@@ -469,12 +469,16 @@ class SFAF_Embed {
         $al = function ( $tax, $key ) use ( $request ) { return SFAF_Slug_Aliases::resolve_list( $tax, (string) $request->get_param( $key ) ); };
         $scope_category  = $al( 'uc_event_category', 'category' );
         $active_category = $al( 'uc_event_category', 'active_category' );
+        /* Series and categories together are an OR (3.150.0): the categories
+         * then widen the series and the visitor's choice narrows the whole. */
+        list( $clamp_category, $or_category ) = $this->shortcodes->split_category_scope( $scope_category, SFAF_Shortcodes::series_list( $request->get_param( 'series' ) ) );
 
         return array(
             'category'     => $scope_category,
+            'or_category'  => $or_category,
             // What the query actually runs with, computed once here so the
             // three modes below cannot disagree about it.
-            'effective_category' => $this->shortcodes->effective_category( $scope_category, $active_category ),
+            'effective_category' => $this->shortcodes->effective_category( $clamp_category, $active_category ),
             'active_category'    => $active_category,
             'active_groups'      => $al( 'uc_series', 'active_groups' ),
             'organizer'    => $al( 'uc_organizer', 'organizer' ),

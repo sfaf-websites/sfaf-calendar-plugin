@@ -2091,8 +2091,7 @@ class SFAF_Admin {
                         <select id="uc-embed-filter-type" class="uc-input">
                             <option value="" selected>All events</option>
                             <option value="organizer">One organizer</option>
-                            <option value="series">Series</option>
-                            <option value="category">One category</option>
+                            <option value="series">Series and categories</option>
                         </select>
                         <p class="description">All events is the default, so a block shows the whole calendar unless it is deliberately narrowed. Organizer is usually the right narrowing for a program page: a team&rsquo;s work is often several series and several categories.</p>
                     </div>
@@ -2135,18 +2134,30 @@ class SFAF_Admin {
                         <?php endif; ?>
                     </div>
 
-                    <div class="uc-embed-field" data-when-filter="category" hidden>
-                        <label class="uc-embed-label" for="uc-embed-category">Which category</label>
-                        <select id="uc-embed-category" class="uc-input uc-embed-which">
-                            <?php if ( empty( $categories ) ) : ?>
-                                <option value="">No categories yet</option>
-                            <?php else : ?>
+                    <?php
+                    /*
+                     * SEVERAL CATEGORIES (3.150.0): ticks, as the series are,
+                     * written as data-category="a,b". Beside series they are an
+                     * OR: the block shows an event in any series or category
+                     * ticked. See SFAF_Shortcodes::split_category_scope().
+                     */
+                    ?>
+                    <div class="uc-embed-field" data-when-filter="series" hidden>
+                        <span class="uc-embed-label" id="uc-embed-category-label">Which categories</span>
+                        <?php if ( empty( $categories ) ) : ?>
+                            <p class="description">No categories yet.</p>
+                        <?php else : ?>
+                            <div class="uc-embed-pins" id="uc-embed-category" role="group" aria-labelledby="uc-embed-category-label">
                                 <?php foreach ( $categories as $cat ) : ?>
-                                    <option value="<?php echo esc_attr( $cat->slug ); ?>"
-                                            data-name="<?php echo esc_attr( $cat->name ); ?>"><?php echo esc_html( $cat->name ); ?></option>
+                                    <label class="uc-embed-check">
+                                        <input type="checkbox" class="uc-embed-category-slug" value="<?php echo esc_attr( $cat->slug ); ?>"
+                                               data-name="<?php echo esc_attr( $cat->name ); ?>" />
+                                        <?php echo esc_html( $cat->name ); ?>
+                                    </label>
                                 <?php endforeach; ?>
-                            <?php endif; ?>
-                        </select>
+                            </div>
+                        <?php endif; ?>
+                        <p class="description">The block shows every event in any series or category ticked.</p>
                     </div>
 
                     <?php
