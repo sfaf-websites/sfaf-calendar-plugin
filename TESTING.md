@@ -9,7 +9,7 @@ reading the repository. Each item says what to do and why it needs a person.
 backlog, not a record of what has been checked. What a test proved, if it is
 worth keeping, belongs in `PROJECT.md`.
 
-**Outstanding: 471 items.** Quick 378, needs real conditions 88, blocked on other
+**Outstanding: 472 items.** Quick 379, needs real conditions 88, blocked on other
 people 5.
 
 ---
@@ -161,7 +161,7 @@ them were embed-only. The five things to look at are in `PROJECT.md` §1.
 Nothing in the build can see a rendered stripe. Put a closure on a day that
 **already has two or three events**, then look at the month grid:
 
-- **Full width.** Red diagonal stripes on the cell, a CLOSED chip with the
+- **Full width.** Pale pink with faint diagonal stripes on the cell (3.151.1), a CLOSED chip with the
   closure's name under it, and **the events still legible on their own white
   panels below it**. The cell should have grown rather than crowded.
 - **Narrow the window until the grid collapses to dots** (560px of the
@@ -5003,6 +5003,20 @@ more than 14 days ago: its replies are there, and it is not on New replies.
 
 **Why it needs a person:** real replies from Twilio, two real accounts, and
 real dates.
+
+### 1.381 A closed day on the live calendar (3.151.1)
+
+After installing 3.151.1, open the month grid on sfaf.org and on a partner
+embed, on a month with a closure that has events on it, at desktop width and
+on a phone. The closed day should be pale pink with stripes you have to look
+for, the CLOSED box white with red CLOSED as before, and the events' titles
+and times easy to read over the stripes. Open the list view and check the
+closure card's ground is the same pink. Say whether the stripes are faint
+enough, or too faint to notice.
+
+**Why it needs a person:** the look on a real screen, beside the theme, is a
+judgment, and whether the embed has the new stylesheet depends on the site's
+cache.
 ### 1.374 Add attendee, on a phone at the door (3.148.0)
 
 On a phone, open a real event's RSVP page in caladmin and press Add attendee.

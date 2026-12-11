@@ -4,7 +4,7 @@ Tags: calendar, events, rsvp, nonprofit, embed
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 3.151.0
+Stable tag: 3.151.1
 License: GPLv2 or later
 
 The San Francisco AIDS Foundation event calendar: manage events, RSVPs, reminders, and recurring series in one place, display them on this site, and embed them on any other site with a small block of HTML.
@@ -530,6 +530,14 @@ it against this account from their own site indefinitely. The referrer
 restriction is what makes a key that is visible by design safe to have visible.
 
 == Changelog ==
+
+= 3.151.1 =
+
+**A closed day, quieter.** The embed's one change is public/css/calendar.css: against 3.151.0, embed-identity-test.php finds every other public file and every embed answer unchanged.
+
+* **A closed day on the calendar is pale pink with faint stripes**, in the month grid and on the list's closure card: the Pink family's tint #FDEDF1, with brand Pink striped over it at 5%, in place of strong red stripes.
+* **Every event on a closed day reads at 4.5:1 or more**, even where a stripe crosses it: its time, and the number of a closed day outside the month, are Dark Gray on a closed day.
+* The CLOSED box is unchanged.
 
 = 3.151.0 =
 

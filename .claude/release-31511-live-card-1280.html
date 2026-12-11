@@ -1,0 +1,99 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="../public/css/calendar.css"></head><body style="margin:0;background:#fff"><div class="uc-calendar"><div class="uc-events-list">                <div class="uc-closure-card uc-closed-hatch" role="note">
+            <span class="uc-closure-panel">
+                <span class="uc-closure-label">
+                    <span class="uc-closed-word">Closed</span>
+                                            <span class="uc-closed-name">Thanksgiving</span>
+                                    </span>
+                <span class="uc-closure-when">Friday, January 15, 2027</span>
+                                    <span class="uc-closed-open">Alpha open 10 am–2 pm</span>
+                                                    <span class="uc-closure-note">Offices reopen the next morning.</span>
+                            </span>
+        </div>
+        </div></div><script src="vendor/jquery-3.7.1.min.js"></script><script>window.ucData={ajaxUrl:""};</script><script src="../public/js/calendar.js"></script><script>window.RC_PAGE="card-1280";(function () {
+var out = { page: window.RC_PAGE, errors: [], texts: [] };
+window.addEventListener('error', function (e) { out.errors.push(String(e.message)); });
+function q(s, r) { return (r || document).querySelector(s); }
+function qa(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function seen(el) { if (!el || !el.getClientRects().length) { return false; } var cs = getComputedStyle(el); return cs.display !== 'none' && cs.visibility !== 'hidden'; }
+function rgba(s) { var m = String(s).match(/-?\d+(\.\d+)?/g); if (!m) { return null; } var c = m.slice(0, 4).map(Number); if (c.length < 4) { c.push(1); } return c; }
+function over(top, under) { var a = top[3]; return [0, 1, 2].map(function (i) { return top[i] * a + under[i] * (1 - a); }).concat([1]); }
+function lum(c) { return c.slice(0, 3).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce(function (a, v, i) { return a + v * [0.2126, 0.7152, 0.0722][i]; }, 0); }
+function ratio(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+function hex(c) { return '#' + c.slice(0, 3).map(function (v) { return ('0' + Math.round(v).toString(16)).slice(-2); }).join('').toUpperCase(); }
+/* Every colour that can be behind el: from the first solid background up,
+   each layer's colour over every candidate so far, and each stop of a
+   gradient over every candidate too. A url() image cannot be measured. */
+function grounds(el) {
+  var chain = [];
+  for (var n = el; n && n.nodeType === 1; n = n.parentNode) {
+    var cs = getComputedStyle(n), c = rgba(cs.backgroundColor);
+    chain.push({ color: c, image: cs.backgroundImage });
+    if (c && c[3] >= 1) { break; }
+  }
+  var set = [[255, 255, 255, 1]];
+  for (var i = chain.length - 1; i >= 0; i--) {
+    var L = chain[i];
+    if (L.color && L.color[3] > 0) { set = set.map(function (s) { return over(L.color, s); }); }
+    if (L.image && L.image !== 'none') {
+      if (/url\(/.test(L.image)) { return 'IMAGE'; }
+      var stops = (L.image.match(/rgba?\([^)]*\)/g) || []).map(rgba);
+      var more = [];
+      stops.forEach(function (st) { set.forEach(function (s) { more.push(over(st, s)); }); });
+      set = set.concat(more);
+    }
+  }
+  return set;
+}
+function measure(root, where) {
+  var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+  var node, done = [];
+  while ((node = walker.nextNode())) {
+    if (!node.nodeValue.replace(/[\s\u00AD]+/g, '')) { continue; }
+    var el = node.parentNode;
+    if (done.indexOf(el) >= 0 || !seen(el)) { continue; }
+    var rg = document.createRange(); rg.selectNodeContents(node);
+    var big = Array.prototype.some.call(rg.getClientRects(), function (r) { return r.width > 1 && r.height > 1; });
+    if (!big) { continue; }
+    var clip = getComputedStyle(el).clip; if (clip && clip !== 'auto' && /rect\(0/.test(clip)) { continue; }
+    done.push(el);
+    var fg = rgba(getComputedStyle(el).color), g = grounds(el);
+    var worst = null, at = null;
+    if (g !== 'IMAGE') { g.forEach(function (b) { var r = ratio(fg[3] < 1 ? over(fg, b) : fg, b); if (worst === null || r < worst) { worst = r; at = b; } }); }
+    out.texts.push({ where: where, cls: el.className || el.tagName, text: node.nodeValue.replace(/\s+/g, ' ').trim().slice(0, 40),
+      color: hex(fg), worst: worst === null ? 'on an image' : Math.round(worst * 100) / 100, against: at ? hex(at) : null, grounds: g === 'IMAGE' ? 0 : g.length });
+  }
+}
+function style(el) { if (!el) { return null; } var cs = getComputedStyle(el); return { bg: cs.backgroundColor, image: cs.backgroundImage, border: cs.borderTopStyle + ' ' + cs.borderTopWidth + ' ' + cs.borderTopColor, radius: cs.borderTopLeftRadius, color: cs.color, size: cs.fontSize, weight: cs.fontWeight, transform: cs.textTransform, padding: cs.padding }; }
+function finish() { out.pageWidth = document.documentElement.scrollWidth; out.vw = document.documentElement.clientWidth; window.parent.postMessage(JSON.stringify(out), '*'); }
+window.addEventListener('load', function () { setTimeout(function () {
+  if (out.page.indexOf('card') === 0) {
+    var cd = q('.uc-closure-card');
+    out.ground = style(cd);
+    if (cd) { measure(cd, 'card'); }
+    return finish();
+  }
+  var cells = qa('td.uc-day-closed');
+  out.closedCells = cells.length;
+  out.outClosed = qa('td.uc-day-closed.uc-day-out').length;
+  out.ground = style(cells[0]);
+  out.outGround = style(q('td.uc-day-closed.uc-day-out'));
+  cells.forEach(function (td) { measure(td, 'cell ' + td.getAttribute('data-day')); });
+  var mark = q('td.uc-day-closed .uc-day-closed-mark');
+  out.label = { box: style(mark), word: style(q('.uc-closed-word', mark)), name: style(q('.uc-closed-name', mark)) };
+  var busy = qa('td.uc-day-closed').filter(function (td) { return td.getAttribute('data-count') === '3'; })[0];
+  out.busyEvents = busy ? qa('.uc-day-event', busy).filter(seen).length : 0;
+  out.busyTimes = busy ? qa('.uc-day-event-time', busy).filter(seen).length : 0;
+  /* A phone reads the day in the panel under the grid: open it. */
+  if (busy && document.documentElement.clientWidth <= 640) {
+    busy.click();
+    return setTimeout(function () {
+      var panel = q('.uc-month-day-panel');
+      out.panelSeen = !!panel && seen(panel);
+      out.panelEvents = panel ? qa('.uc-day-event', panel).filter(seen).length : 0;
+      if (panel) { measure(panel, 'day panel'); }
+      finish();
+    }, 300);
+  }
+  finish();
+}, 500); });
+})();</script></body></html>

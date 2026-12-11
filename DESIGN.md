@@ -783,8 +783,16 @@ screen?** If yes, it is carrying information and it must clear 3:1 as a non-text
 graphic. If no, it is decoration and it should be neutral.
 
 **The closure hatch (3.60.0) passes that test rather than being exempt from
-it.** A closed day is striped in Red — tint `#FDE9E7`, ink `#AD1C0D`, stripe
-`#F04937` at 14% — and every closure also says the word "Closed" in text, in
+it.** A closed day's ground is the Pink family's tint `#FDEDF1`, flat, with the
+brand Pink `#F1668C` striped over it at 5%, `#FCE6EC` at its darkest (3.151.1,
+Mark's decision: the Red tint under brand Red at 14% read as too strong). The
+word CLOSED stays the Red family's ink `#AD1C0D` on the label's white panel,
+and that box is unchanged. **Every word drawn on the ground clears 4.5:1 at the
+darkest stripe**, measured in Chrome by `release-31511-live.php`: a title
+`#1A1D21` 14.26:1, a cancelled title `#6B6764` 4.72:1, Cancelled `#AD1C0D`
+6.01:1. The time's usual `#6B7280` is 4.27:1 on the flat tint alone, so on a
+closed day the time and an out-of-month day's number are Dark Gray `#373433`,
+10.41:1. Every closure also says the word "Closed" in text, in
 both renderers, with the grid cell's `aria-label` carrying the whole sentence
 before its event count. The stripes agree with something already legible instead
 of encoding it, so a reader who cannot see the color loses nothing. **Red is the

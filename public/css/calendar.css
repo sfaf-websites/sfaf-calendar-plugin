@@ -96,15 +96,20 @@
        answer different questions and must not answer them in different
        clothes, so both read these and neither carries a colour of its own.
 
-       WHY RED, AND WHERE IT COMES FROM. The palette gives Red exactly two
-       roles, "category, and destructive state", and a closure is the second:
-       the message is do not come. The two values are the measured stops from
-       the category ramp in DESIGN.md — tint #FDE9E7, ink #AD1C0D, 6.10:1 — so
-       nothing here is a new colour. The stripe is the brand Red itself at 14%,
-       which over the tint resolves to about #FBD3CE and keeps the ink at
-       5.19:1, still past the 4.5:1 floor even where a stripe falls behind text.
-       Text does not sit on the pattern anyway: both renderers put it on a
-       solid panel.
+       THE WORD IS RED, THE GROUND IS PINK (3.151.1). The word CLOSED is the
+       Red family's ink #AD1C0D, on the label's white panel, unchanged since
+       3.60.0. The ground under it was the Red tint with the brand Red striped
+       over it at 14%, and Mark found the stripes too strong: it is now the
+       Pink family's tint #FDEDF1 (DESIGN.md, the category ramps), flat, with
+       the brand Pink #F1668C striped over it at 5%, which resolves to
+       #FCE6EC at its darkest.
+
+       EVENT TEXT DOES SIT ON THE GROUND. A closed day's events are drawn in
+       the cell, over the stripes, so every line there is measured against
+       #FCE6EC: the title #1A1D21 at 14.2:1, a cancelled title #6B6764 at
+       4.71:1. The time's usual #6B7280 is 4.27:1 on the flat tint alone, so
+       a closed cell sets it in Dark Gray #373433, 10.4:1, and an
+       out-of-month closed day's number the same (release-31511-live.php).
 
        WHY NOT GREY, WHICH IS WHAT THIS WAS. The month grid already spends grey
        on days belonging to the previous and next month, and a grid where two
@@ -117,9 +122,9 @@
        sentence that is already legible rather than encoding one. Recorded here
        so the next decoration audit does not remove it as unexplained.
        -------------------------------------------------------------------- */
-    --uc-closed-tint: #FDE9E7;
+    --uc-closed-tint: #FDEDF1;
     --uc-closed-ink: #AD1C0D;
-    --uc-closed-stripe: rgba( 240, 73, 55, 0.14 );
+    --uc-closed-stripe: rgba( 241, 102, 140, 0.05 );
     --uc-closed-edge: rgba( 240, 73, 55, 0.35 );
 
     /* WHAT STAYS OPEN ON A CLOSED DAY (3.105.0) IS THE GREEN FAMILY'S INK,
@@ -4801,6 +4806,13 @@ input.uc-invalid:focus { outline: 2px solid #dc2626; outline-offset: 1px; }
     background-image: var( --uc-closed-hatch-image );
     background-color: var( --uc-closed-tint );
 }
+
+/* TEXT ON THE GROUND, AT 4.5:1 OVER THE DARKEST STRIPE (3.151.1). The time and
+   an out-of-month day's number are #6B7280 everywhere else, and that measures
+   4.27:1 on the pink tint before a stripe crosses it. Dark Gray is 10.4:1 at
+   the stripe. Today's number keeps its own pill and colours. */
+.uc-calendar .uc-month-grid td.uc-day-closed .uc-day-event-time,
+.uc-calendar .uc-month-grid td.uc-day-closed.uc-day-out .uc-day-num { color: var( --uc-dark ); }
 
 /* THE CHIP. Solid, so the two lines are never read over the hatch, and edged
    in the closure's own colour so it is not mistaken for the white event
