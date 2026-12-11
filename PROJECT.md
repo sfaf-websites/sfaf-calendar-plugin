@@ -9086,6 +9086,22 @@ the host (`--host-resolver-rules="MAP fonts.googleapis.com ~NOTFOUND"`) and
 the import fails at once. **The same holds on a real host page:** an
 isolated embed is unstyled until Google Fonts answers or fails.
 
+**An iframe's navigation does not hold `--virtual-time-budget`'s clock, and a
+local `php -S` loses a request now and then (3.151.1).** `release-31421-live.php`
+failed in two ways, each about once in twenty runs, and passed alone after
+both. (1) Between setting a frame's `src`, or pressing submit, and the
+response, the page had no fetch and no timer pending, so the clock ran to the
+end of the 45 s budget in a few real milliseconds and Chrome dumped the page
+mid-drive: "the step never ran", while the server's log showed the requests
+still arriving. A 1.5 s slow answer did NOT reproduce it, which is how the
+gap was found to be before the request, not during it. The driver now keeps a
+fetch to the server outstanding from each navigation's start to its onload.
+(2) The page's `admin.css` request failed (status 0, no bytes), the page laid
+out unstyled and the notice measured -0.25px: "outside the window (top 0)".
+The stylesheet is inline now, and a step with no rules fails as that. **When
+a browser check reads a position that is nearly right, record the raw value
+and whether the stylesheet arrived before believing the position.**
+
 **Headless Chrome will not open a window narrower than 504px (3.106.0).**
 `--window-size=390,...` gives a 504px viewport and no error, so every "phone"
 measurement taken that way was a 504px one. `release-3106-live.php` puts a phone

@@ -23,6 +23,24 @@
  * an attachment id. The server takes 1M in one POST, so a too-large save can
  * be sent. At 1280, 430 and 390px, each from an empty site.
  *
+ * A FETCH IS ALWAYS PENDING WHILE THE FRAME NAVIGATES (3.151.1). Chrome's
+ * --virtual-time-budget holds the clock only while the page has a fetch or a
+ * timer pending. An iframe's navigation is the browser's request, not the
+ * page's, so between setting src (or pressing submit) and the response there
+ * was nothing to hold it, and now and then the clock ran to the end of the
+ * 45 s budget in a few real milliseconds: Chrome dumped the page mid-drive and
+ * every later step "never ran" (3.147.0, and 2 in 40 runs here; the server
+ * log showed the requests still arriving after the dump). The driver now keeps
+ * a /tick fetch outstanding from each navigation's start to its onload, so
+ * the clock cannot move while a page is on its way.
+ *
+ * ADMIN.CSS IS INLINE (3.151.1). Its own request to `php -S` now and then
+ * failed (status 0, no bytes: 2 of about 1,160 pages measured here), the page laid out
+ * unstyled, 296px shorter above the announcements and without the notice's
+ * margin, and the notice sat at -0.25px: "outside the window (top 0)", which
+ * is what 3.151.1's suite run reported. The rules are now in the page, and a
+ * step with none fails as that, never as a position.
+ *
  *   A  a full save (title, dates, description, link, PNG icon, picture):
  *      "Announcement saved." in the window and inside the announcements
  *      section, the row says Icon, Description, Image, Link, and the stored
@@ -47,6 +65,13 @@ if ( 'cli-server' === PHP_SAPI ) {
     $port = getenv( 'RL_PORT' );
     $path = parse_url( $_SERVER['REQUEST_URI'], PHP_URL_PATH );
     $root = dirname( __DIR__ );
+    /* The driver's hold on the clock: answered after 10 ms, never logged. */
+    if ( '/tick' === $path ) {
+        usleep( 10000 );
+        header( 'Cache-Control: no-store' );
+        echo 'ok';
+        return true;
+    }
     if ( '/admin/css/admin.css' === $path ) {
         header( 'Content-Type: text/css' );
         readfile( $root . '/admin/css/admin.css' );
@@ -104,7 +129,9 @@ if ( 'cli-server' === PHP_SAPI ) {
     header( 'Content-Type: text/html; charset=utf-8' );
     header( 'Cache-Control: no-store' );
     echo '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
-        . '<link rel="stylesheet" href="/admin/css/admin.css"></head>'
+        /* Inline, where the link was: the same rules at the same point in the
+           cascade, with no second request to lose (3.151.1, the header note). */
+        . '<style id="rl-admin-css">' . file_get_contents( $root . '/admin/css/admin.css' ) . '</style></head>'
         . '<body class="wp-admin" style="margin:0;background:#f0f0f1;font-family:sans-serif"><div id="wpwrap"><div id="wpcontent">'
         . $page . '</div></div>'
         . '<script>'
@@ -252,10 +279,11 @@ foreach ( $widths as $w ) {
         if ( ! $s ) { return null; }
         rl( false !== strpos( (string) $s['notice'], $want ), "$w $name: no message saying \"$want\" (messages: \"" . $s['notice'] . '")' );
         if ( '' !== (string) $s['notice'] ) {
-            rl( $s['inWindow'], "$w $name: the message is outside the window (top " . $s['noticeTop'] . ', window ' . $s['winH'] . ')' );
+            rl( $s['inWindow'], "$w $name: the message is outside the window (top " . $s['noticeTop'] . ', window ' . $s['winH'] . ', measured ' . json_encode( $s['raw'] ) . ')' );
             rl( $s['inSection'], "$w $name: the message is not in the announcements section" );
         }
         rl( $s['scrolled'], "$w $name: the page did not land at the announcements, so the window test cannot tell" );
+        rl( $s['css'] > 0, "$w $name: admin.css is not on the page (" . $s['css'] . ' rules), so nothing measured here is the real layout' );
         return $s;
     };
 
@@ -323,8 +351,13 @@ __halt_compiler();<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><ti
   var URL0 = '/wp-admin/edit.php?post_type=uc_event&page=uc-closures';
   function win() { return f.contentWindow; }
   function doc() { return f.contentDocument; }
-  function go(url) { return new Promise(function (ok) { f.onload = function () { setTimeout(ok, 300); }; f.src = url; }); }
-  function submitted() { return new Promise(function (ok) { f.onload = function () { setTimeout(ok, 300); }; }); }
+  /* A /tick fetch outstanding until the frame's onload, so virtual time
+     cannot run out while the browser fetches the next page. */
+  var holding = false;
+  function hold() { holding = true; (function tick() { if (!holding) { return; } fetch('/tick?' + Math.random(), { cache: 'no-store' }).then(tick, tick); })(); }
+  function arrived(ok) { return function () { holding = false; setTimeout(ok, 300); }; }
+  function go(url) { return new Promise(function (ok) { f.onload = arrived(ok); hold(); f.src = url; }); }
+  function submitted() { return new Promise(function (ok) { f.onload = arrived(ok); hold(); }); }
   function bytes(name) { return fetch('/fixture/' + name).then(function (r) { return r.arrayBuffer(); }); }
   function form() { return doc().getElementById('uc_ann_title') ? doc().getElementById('uc_ann_title').form : null; }
   function put(id, files) {
@@ -345,6 +378,12 @@ __halt_compiler();<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><ti
     form().querySelector('button[type="submit"]').click();
     return p;
   }
+  /* Whether admin.css reached the page: its rules, and what the network said. */
+  function css(d, w) {
+    var el = d.getElementById('rl-admin-css'), n = -1;
+    try { n = el && el.sheet ? el.sheet.cssRules.length : -2; } catch (e) { n = -3; }
+    return n;
+  }
   function look(name) {
     var d = doc(), w = win();
     var anchor = d.getElementById('uc-announcements');
@@ -358,6 +397,8 @@ __halt_compiler();<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><ti
     steps.push({
       name: name, url: w.location.href, notice: text,
       inWindow: !!r && r.top >= 0 && r.bottom <= w.innerHeight, noticeTop: r ? Math.round(r.top) : null, winH: w.innerHeight,
+      css: css(d, w),
+      raw: r ? { top: r.top, bottom: r.bottom, scrollY: w.scrollY, anchorTop: anchor ? anchor.getBoundingClientRect().top : null } : null,
       inSection: !!(shown.length && anchor && (anchor.compareDocumentPosition(shown[0]) & 4) && (!fm || (shown[0].compareDocumentPosition(fm) & 4))),
       scrolled: !!h1 && h1.getBoundingClientRect().bottom < 0,
       form: !!fm, rows: rows,
