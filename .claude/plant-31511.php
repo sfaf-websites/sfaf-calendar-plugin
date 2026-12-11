@@ -36,7 +36,7 @@ $plants = array(
         array( $CC, ",\n.uc-calendar .uc-month-grid td.uc-day-closed.uc-day-out .uc-day-num { color: var( --uc-dark ); }", "\n.uc-calendar .uc-month-grid td.uc-day-closed .uc-day-event-time { color: var( --uc-dark ); }" ),
     ) ),
     'a stripe dark enough to fail the cancelled title, in Chrome' => array( $L, 'PLANT T:', array(
-        array( $CC, '    --uc-closed-stripe: rgba( 241, 102, 140, 0.05 );', '    --uc-closed-stripe: rgba( 241, 102, 140, 0.09 );' ),
+        array( $CC, '    --uc-closed-stripe: rgba( 241, 102, 140, 0.05 );', '    --uc-closed-stripe: rgba( 241, 102, 140, 0.12 );' ),
     ) ),
 
     /* L. The label box. */
