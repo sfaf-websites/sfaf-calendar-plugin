@@ -65,7 +65,7 @@ $plants = array(
     ) ),
 
     /* Y. The fiscal year. */
-    'the fiscal year is the calendar year' => array( $T, 'PLANT Y.1', array(
+    'the fiscal year is the calendar year' => array( $T, 'PLANT Y.3', array(
         array( $RP, "        \$start = ( (int) substr( \$today, 5, 2 ) >= 7 ) ? \$y : \$y - 1;", "        \$start = \$y;" ),
     ) ),
     'Last FY is This FY' => array( $T, 'PLANT Y.2', array(
@@ -210,7 +210,7 @@ $plants = array(
         array( $PC, ".uc-report-dates .uc-field { flex: 1 1 140px; min-width: 0; margin-bottom: 0; }", ".uc-report-dates .uc-field { flex: 1 1 140px; min-width: 0; margin-bottom: 0; margin-right: -400px; }" ),
     ) ),
     'the Reports page scrolls sideways, in Chrome' => array( $L, 'PLANT W:', array(
-        array( $PC, ".uc-report-dates input[type=\"date\"] { width: 100%; min-width: 0; }", ".uc-report-dates input[type=\"date\"] { width: 100%; min-width: 460px; }" ),
+        array( $PC, ".uc-reports-form { max-width: 560px; }", ".uc-reports-form { max-width: 560px; min-width: 700px; }" ),
     ) ),
 
     /* The embed. */

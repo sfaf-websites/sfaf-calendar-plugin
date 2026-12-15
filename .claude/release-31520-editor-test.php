@@ -68,6 +68,9 @@ function world() {
         }
         $rows = isset( $GLOBALS['rows'][ (int) $m[1] ] ) ? $GLOBALS['rows'][ (int) $m[1] ] : array();
         if ( 'get_var' === $method ) {
+            if ( false !== strpos( $sql, "status = 'confirmed'" ) ) {
+                $rows = array_filter( $rows, function ( $r ) { return 'confirmed' === $r['status']; } );
+            }
             return preg_match( '/COUNT\(\*\)/', $sql ) ? count( $rows ) : null;
         }
         return 'get_results' === $method ? array_map( function ( $r ) { return (object) $r; }, $rows ) : null;

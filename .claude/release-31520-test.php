@@ -78,13 +78,14 @@ $S2 = mk_term( 'uc_series', 'Other Series' );
 $O1 = mk_term( 'uc_organizer', 'Prevention Team' );
 $in1 = function ( $id ) use ( $S1, $O1 ) { wp_set_object_terms( $id, array( $S1 ), 'uc_series' ); wp_set_object_terms( $id, array( $O1 ), 'uc_organizer' ); return $id; };
 
-$E1  = $in1( ev( 'Coffee one', -1, array( '_uc_start_time' => '18:00', '_uc_end_time' => '19:30' ) ) );
+$E1  = $in1( ev( 'Coffee one', -1, array( '_uc_start_time' => '18:00', '_uc_end_time' => '19:30', SFAF_Checkin::MODE_META => 'name', SFAF_Checkin::ATTEND_META => 0 ) ) );
 row( $E1, 'Ana', 'Lopez', 'ana@example.org', true );
 row( $E1, 'Ben', 'Okafor', 'ben@example.org' );
 row( $E1, 'Zoe', 'Walker', '', true, array( 'walk_in' => 1 ) );
 row( $E1, 'Cat', 'Ng', 'cat@example.org', false, array( 'status' => 'cancelled' ) );
 $E2  = $in1( ev( 'Café dos', -3, array( '_uc_start_time' => '10:00', '_uc_end_time' => '12:00', '_uc_rsvp_enabled' => '0', '_uc_language' => 'es', SFAF_Attendance::BOX_META => 15 ) ) );
 $E3  = $in1( ev( 'Coffee three', -5, array( '_uc_end_time' => null, SFAF_Checkin::MODE_META => 'count', SFAF_Checkin::ATTEND_META => 30 ) ) );
+row( $E3, 'Kay', 'Moss', 'kay@example.org', true );
 $E4  = $in1( ev( 'Coffee four', -6, array( '_uc_start_time' => '09:00', '_uc_end_time' => '10:00' ) ) );
 row( $E4, 'Fay', 'Diaz', 'fay@example.org' );
 $E5  = $in1( ev( 'Coffee canceled', -7, array( '_uc_cancelled' => '1' ) ) );
@@ -111,10 +112,10 @@ t( 'PLANT F.2: events canceled', $T['canceled'], 1 );
 t( 'F: an upcoming event is left out and counted apart', $T['upcoming'], 1 );
 t( 'PLANT F.3: hours, 90 + 120 + 60 + 60 minutes', $T['hours'], 5.5 );
 t( 'F: an event with no end time adds no hours', $T['no_hours'], 1 );
-t( 'PLANT F.4: registrations are registered ahead, confirmed, no walk-ins', $T['registered'], 6 );
-t( 'PLANT F.5: total attendance: 2 checked in + 15 box + 30 count + 3 checked in', $T['attended'], 50 );
+t( 'PLANT F.4: registrations are registered ahead, confirmed, no walk-ins', $T['registered'], 7 );
+t( 'PLANT F.5: total attendance: 2 checked in (a 0 left stored in name mode ignored) + 15 box + 30 count + 3 checked in', $T['attended'], 50 );
 t( 'F: walk-ins', $T['walkins'], 1 );
-t( 'PLANT F.6: unique people by email (case and space ignored), phone, name; never a count', $T['unique'], 4 );
+t( 'PLANT F.6: unique people by email (case and space ignored), phone, name; never from an event whose figure is a count', $T['unique'], 4 );
 t( 'PLANT F.7: the rate, only events checked in by name: 4 of 5', $T['rate'], 80 );
 t( 'F: one event with attendance unknown', $T['unknown'], 1 );
 t( 'F: two entered counts', $T['entered'], 2 );
@@ -137,7 +138,7 @@ t( 'F: a series or organizer that is gone is no report', SFAF_Reports::data( 'se
 /* ======================================================================== Y */
 t( 'PLANT Y.1: This FY in December', SFAF_Reports::fiscal_year( 'this', '2026-12-15' ), array( '2026-07-01', '2027-06-30' ) );
 t( 'PLANT Y.2: Last FY in December', SFAF_Reports::fiscal_year( 'last', '2026-12-15' ), array( '2025-07-01', '2026-06-30' ) );
-t( 'Y: June 30 is the last day of the year before', SFAF_Reports::fiscal_year( 'this', '2026-06-30' ), array( '2025-07-01', '2026-06-30' ) );
+t( 'PLANT Y.3: June 30 is the last day of the year before', SFAF_Reports::fiscal_year( 'this', '2026-06-30' ), array( '2025-07-01', '2026-06-30' ) );
 t( 'Y: July 1 starts a year', SFAF_Reports::fiscal_year( 'this', '2026-07-01' ), array( '2026-07-01', '2027-06-30' ) );
 
 /* ======================================================================== A */
@@ -151,7 +152,7 @@ t( 'A: and a series with none of theirs counts nothing', SFAF_Reports::data( 'se
 
 /* ======================================================================== O */
 $csv = SFAF_Reports::csv( $d );
-$names = array( 'Ana', 'Lopez', 'ana@example.org', 'Okafor', 'Walker', 'Dee', '555-0101', '4155550101', 'Eli', 'Fay' );
+$names = array( 'Ana', 'Lopez', 'ana@example.org', 'Okafor', 'Walker', 'Dee', '555-0101', '4155550101', 'Eli', 'Fay', 'Kay', 'kay@example.org' );
 $hit = array();
 foreach ( $names as $n ) { if ( false !== stripos( $csv, $n ) ) { $hit[] = $n; } }
 t( 'PLANT O.1: no name, email or phone in the CSV', $hit, array() );
