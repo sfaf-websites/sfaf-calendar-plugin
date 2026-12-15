@@ -45,6 +45,15 @@ if ( ! function_exists( 'wp_specialchars_decode' ) ) { function wp_specialchars_
 if ( ! function_exists( 'number_format_i18n' ) ) { function number_format_i18n( $n, $d = 0 ) { return number_format( (float) $n, (int) $d ); } }
 if ( ! function_exists( 'sanitize_file_name' ) ) { function sanitize_file_name( $s ) { return $s; } }
 if ( ! function_exists( 'wp_die' ) ) { function wp_die( $m = '' ) { throw new RuntimeException( 'wp_die: ' . ( is_string( $m ) ? $m : '' ) ); } }
+// Deleting a term, as WordPress does: the term and every event's tie to it go.
+if ( ! function_exists( 'wp_delete_term' ) ) {
+    function wp_delete_term( $id, $tax ) {
+        do_action( 'pre_delete_term', (int) $id, $tax );
+        unset( $GLOBALS['mk_terms'][ (int) $id ] );
+        foreach ( $GLOBALS['mk_obj_terms'] as $oid => $by ) { if ( isset( $by[ $tax ] ) ) { $GLOBALS['mk_obj_terms'][ $oid ][ $tax ] = array_values( array_diff( $by[ $tax ], array( (int) $id ) ) ); } }
+        return true;
+    }
+}
 if ( ! function_exists( 'has_term' ) ) {
     function has_term( $term, $tax = '', $post = null ) {
         $id = is_object( $post ) ? $post->ID : (int) $post;
