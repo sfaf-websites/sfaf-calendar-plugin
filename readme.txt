@@ -4,7 +4,7 @@ Tags: calendar, events, rsvp, nonprofit, embed
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 3.151.1
+Stable tag: 3.152.0
 License: GPLv2 or later
 
 The San Francisco AIDS Foundation event calendar: manage events, RSVPs, reminders, and recurring series in one place, display them on this site, and embed them on any other site with a small block of HTML.
@@ -530,6 +530,16 @@ it against this account from their own site indefinitely. The referrer
 restriction is what makes a key that is visible by design safe to have visible.
 
 == Changelog ==
+
+= 3.152.0 =
+
+**Reports, and recorded attendance.** caladmin only: against 3.151.1, embed-identity-test.php finds every public file and every embed answer unchanged; the one difference is the new scheduled task.
+
+* **A Reports page** in the sidebar: a series or an organizer, This FY, Last FY or your own dates, as a PDF or a CSV. Numbers only, never names: events held and canceled, hours, registrations, total attendance, walk-ins, unique people, attendance rate, English and Spanish, and a row per event. Anybody but an admin reports on their own events only.
+* **How many attended?** on Edit event, once an event with No RSVP or External RSVP, or an imported one, has started, with its own Save.
+* **Exclude from reports**, a tick in Classification on Add event and Edit event, for an invitation or promotion rather than programming. Not counted in reports, and no attendance reminder.
+* **An attendance reminder** at 9 am the morning after an event with nothing recorded, to the people who get its notifications (its creator when nobody is listed) and its teams' Change notifications people, one email each listing every event, each linked to where attendance is entered. One follow-up three days later; none after. Not for canceled, excluded or imported events.
+* **A started event that anybody registered for cannot be deleted**: Edit event offers no Delete and says why, and the Events list shows a padlock.
 
 = 3.151.1 =
 

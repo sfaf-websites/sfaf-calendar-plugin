@@ -135,7 +135,7 @@ foreach ( $files as $name => $file ) {
     $r = json_decode( html_entity_decode( $m[1], ENT_QUOTES, 'UTF-8' ), true );
     if ( in_array( '--verbose', $argv, true ) ) { echo $name . ': ' . json_encode( $r, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . "\n"; }
     rl( empty( $r['errors'] ), "$name threw: " . implode( '; ', (array) $r['errors'] ) );
-    rl( (int) $r['pageWidth'] <= $w, "PLANT W: $name: the page scrolls sideways, " . $r['pageWidth'] . "px in $w" );
+    rl( (int) $r['pageWidth'] <= $w, "$name: the page scrolls sideways, " . $r['pageWidth'] . "px in $w" );
 
     if ( 0 === strpos( $name, 'reports' ) ) {
         foreach ( (array) $r['controls'] as $k => $c ) {

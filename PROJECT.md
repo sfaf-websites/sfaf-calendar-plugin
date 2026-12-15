@@ -7417,6 +7417,83 @@ typed count and there is no rate.
   about 400 KB.
 - `.claude/release-31480-test.php` reads the PDF's own cross-reference table
   and checks it lands on every object.
+### Reports, recorded attendance and the attendance reminder (3.152.0)
+
+Caladmin only: `embed-identity-test.php` against 3.151.1 found every public
+file and embed answer the same, the one difference being the new scheduled
+task in the task list.
+
+**Where an event's attendance comes from**, in the order
+`SFAF_Attendance::figure()` asks (`includes/class-sfaf-attendance.php`):
+
+- **count**: "Enter a count" on the RSVP page, `_uc_attendance`, read **only
+  while `_uc_checkin_mode` is `count`**. Going back to by name recounts it to
+  the checked-in rows, so a stored figure in name mode is never a count.
+- **name**: confirmed rows with `checked_in_at`, walk-ins included.
+- **box**: **How many attended?** on Edit event, `_uc_attended`, for an event
+  that takes no RSVPs here (No RSVP, External RSVP) or was imported, once it
+  has started. It sits at the foot of the RSVP card with its own Save, which
+  posts a separate form drawn after the event form (`attended_save`, the event
+  gate), so saving it never saves the event. Edit-only by nature
+  (`data-uc-saved-action="attendance"`).
+- none of the three: attendance unknown. **Only `name` names people**, so only
+  it adds to unique people.
+
+**Exclude from reports** (`_uc_exclude_reports`, a tick in the Classification
+card on Add event and Edit event, off by default, saved behind the
+`uc_exclude_present` marker): an invitation or promotion rather than
+programming. No report counts it and no attendance reminder goes out for it.
+
+**The Reports page** (`reports`, in the sidebar before Preferences, every
+calendar user) picks a series or an organizer, This FY or Last FY (July 1 to
+June 30, `SFAF_Reports::fiscal_year()`) or Custom From and To, and PDF or CSV.
+`reports/export` is a GET behind the `uc_portal_reports` nonce:
+
+- **Whose events**: `SFAF_Reports::event_ids()` asks
+  `user_can_edit_event()` of every event, so an admin's report is every event
+  and anybody else's is their own. The list offers the series and organizers
+  of the person's own events (`choices()`, from `user_event_ids()`); an admin
+  is offered all of them. Asserted in `event-access-test.php` (R.2, R.3).
+- **The figures**, as `class-sfaf-reports.php`'s header lists them: events
+  held (published, ended, not canceled), canceled, hours (end less start, times
+  the days of a multi-day event; no end time adds none and is noted),
+  registrations (confirmed, registered ahead), total attendance (each held
+  event's figure), walk-ins, unique people (checked-in rows of `name` events,
+  by email, else phone digits, else name), attendance rate (registered ahead
+  who checked in, over registered ahead, at `name` events only), and English
+  and Spanish by the event's language. Upcoming events in the range are not
+  counted and the report says how many.
+- **Numbers only.** Nothing from a registration row but its status, walk-in
+  mark and check-in reaches the output; the release test fails on any name,
+  email or phone in the CSV and on any registrant field in the PDF's rows.
+- **The PDF** is `SFAF_Event_Report`'s look through `SFAF_PDF`: logo, SERIES
+  REPORT or ORGANIZER REPORT, the name, the range, eight figure tiles, the
+  language lines, the notes, and a table of held events (Date, Event,
+  Registered, Attended, Walk-ins; "Unknown", or "N entered" for a count or the
+  box), running onto more pages. The release test draws it through a writer
+  that records every line and fails on one outside the margins or over
+  another. **The CSV** has the same figures, then one row per held event with
+  how its attendance was recorded; a cell starting `=`, `+`, `-` or `@` is
+  quoted so a spreadsheet does not run it.
+
+**The attendance reminder** (`SFAF_Attendance::run()`, the `attendance` task in
+`SFAF_Cron::tasks()`, hourly with the others; nothing before 9 am site time):
+
+- **Due**: a published event whose last day was before today, nothing
+  recorded, not canceled, excluded or imported. The first reminder only for an
+  event that ended in the last three days, so turning it on did not mail every
+  past event; one follow-up from 9 am three days after the first; none after.
+  `_uc_attendance_nudged` holds `stage|time`.
+- **To**: the event's notification list (`SFAF_Reminders::notify_entries()`),
+  or its creator's account when that is empty, plus its teams' Change
+  notifications people (`SFAF_Team_Alerts::recipients()`, which admits only
+  those the gate gives the event).
+- **One email per person per run**, listing every event, each linked to where
+  attendance is entered: the RSVP page's check-in (`#uc-checkin`) for an event
+  that takes RSVPs here, Edit event's box (`#uc-attendance`) for any other.
+  Each person and event is claimed in the reminder ledger first
+  (`attendance1|email`, `attendance2|email`), so a second run sends nothing
+  twice. Through `SFAF_Email::send()`, so `wp_mail()` and Postmark.
 ### Cancellation tokens
 
 A registration gets a **128-bit token** (`SFAF_Reminders::new_token()`). The
@@ -8166,6 +8243,22 @@ an event deleted before 3.146.0.
   `purge()` runs after it and deletes the calendar events past 60, which also
   covers a site whose own period is longer. Any deletion outside that job is
   never held.
+- **A started event with any registration row, any status, cannot be deleted
+  (3.152.0).** `SFAF_Attendance::refuse_trash()` on `pre_trash_post` refuses
+  every path, caladmin's and WordPress's own (WordPress's bulk Trash shows its
+  error page). Edit event offers no Delete and says why; the Events list shows
+  a padlock in place of Remove; `trash_event` refuses with `delete_kept`. An
+  upcoming event, or a past one nobody registered for, deletes as before.
+- **What still removes attendance data, left as it is**: the 60-day purge
+  deletes an event trashed before 3.152.0 with its meta (an entered count, the
+  box); its registration rows stay in `wp_uc_rsvps`, the title snapshotted.
+  A past event with only a box figure and no registrations is not protected.
+  Removing a registrant cancels the row, kept with its check-in time but no
+  longer counted as attended, and a typed count is not recounted. Removing a
+  series takes the past events out of it, so a report on that series no longer
+  finds them; an organizer's still does. Pending's Delete permanently deletes
+  only a dismissed import or a rejected submission. No fetch writes the three
+  keys, and the plugin has no uninstall step, so removing it deletes nothing.
 
 ### Change notifications (3.146.0, "Team admin" until 3.148.0)
 
@@ -9336,45 +9429,6 @@ and asserts the message is in the window.
 Decisions settled in conversation that have no code yet. They live here because
 a chat ends and this file does not. Move an entry into the body of this document
 when it ships, and delete it here.
-
-### Reports, recorded attendance and the attendance reminder (agreed 2026-12-15, building as 3.152.0)
-
-Mark's plan for 3.152.0, caladmin only: **the embed must not change**, proved by
-`embed-identity-test.php` against 3.151.1. Nothing else goes in that release.
-
-1. **Reports page (caladmin).** Pick a series or an organizer, then a date
-   range: custom (from and to), or the quick picks This FY and Last FY. SFAF's
-   fiscal year runs July 1 to June 30. Output a PDF (branded per the brand guide
-   and `DESIGN.md`, like the per-event post-event report) or a CSV. Numbers only,
-   never attendee names: events held, events canceled; total hours of
-   programming (sum of durations); registrations, attended (checked in plus
-   entered counts), walk-ins; unique people (by registration identity) and total
-   attendance; attendance rate; English and Spanish split; a per-event table of
-   date, title, registered, attended, walk-ins. Attendance from "Enter a count"
-   or the new attendance box adds to attendance but not to unique people; an
-   event with no attendance recorded counts as held with attendance unknown; the
-   report says both, briefly. Events ticked "Exclude from reports" are left out.
-   Access: series and organizers whose events the person can edit
-   (`SFAF_Portal::user_can_edit_event()`); admins everything.
-2. **Recording attendance.** A "How many attended?" box on events that take no
-   RSVPs here (No RSVP, External RSVP) and on imported events, available once
-   the event has started, stored on the event and read by reports. An "Exclude
-   from reports" tick on every event, Add event and Edit event both, off by
-   default, for invitations and promotion rather than programming. Excluded
-   events count in no report and get no attendance reminder.
-3. **Attendance reminder email.** The morning after an event (about 9 am
-   Pacific) when nothing is recorded: no check-ins, no "Enter a count", no box.
-   To the event's notification list ("Who gets these emails"), or its creator
-   when that is empty, plus everyone ticked for Change notifications on the
-   event's teams. One follow-up 3 days later if still nothing; none after. One
-   email per person per send listing every event. Each event links straight to
-   where attendance is entered. Skipped: canceled, excluded, imported (imported
-   events keep the box and the tick). Through `wp_mail()` like the others.
-4. **Protect the data.** A past event with any registrations or check-ins
-   cannot be deleted: no Delete offered, it stays in Archived. Future events and
-   past events with none delete as now. Confirm nothing else removes attendance
-   data (removing a registrant, removing a series, the Deleted tab's 60-day
-   purge, imports, uninstall) and report anything that does without changing it.
 
 ### Series followers count events shown in the series (agreed 2026-11-19)
 

@@ -209,7 +209,7 @@ $plants = array(
     'From and To on top of each other, in Chrome' => array( $L, 'PLANT R:', array(
         array( $PC, ".uc-report-dates .uc-field { flex: 1 1 140px; min-width: 0; margin-bottom: 0; }", ".uc-report-dates .uc-field { flex: 1 1 140px; min-width: 0; margin-bottom: 0; margin-right: -400px; }" ),
     ) ),
-    'the Reports page scrolls sideways, in Chrome' => array( $L, 'PLANT W:', array(
+    'the form wider than the screen, in Chrome' => array( $L, 'PLANT R:', array(
         array( $PC, ".uc-reports-form { max-width: 560px; }", ".uc-reports-form { max-width: 560px; min-width: 700px; }" ),
     ) ),
 

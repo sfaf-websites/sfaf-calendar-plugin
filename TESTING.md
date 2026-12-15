@@ -9,7 +9,7 @@ reading the repository. Each item says what to do and why it needs a person.
 backlog, not a record of what has been checked. What a test proved, if it is
 worth keeping, belongs in `PROJECT.md`.
 
-**Outstanding: 472 items.** Quick 379, needs real conditions 88, blocked on other
+**Outstanding: 475 items.** Quick 381, needs real conditions 89, blocked on other
 people 5.
 
 ---
@@ -5017,6 +5017,36 @@ enough, or too faint to notice.
 **Why it needs a person:** the look on a real screen, beside the theme, is a
 judgment, and whether the embed has the new stylesheet depends on the site's
 cache.
+
+### 1.382 A report from the Reports page, PDF and CSV (3.152.0)
+
+After installing 3.152.0, open Reports in caladmin's sidebar. Pick a series
+you know well, Last FY, PDF, and Download report. Check the figures against
+what you know of that year: events held, canceled, hours, registrations, total
+attendance, walk-ins, unique people, attendance rate, and English and Spanish.
+Check the PDF has no name, email or phone anywhere, its table lists the year's
+held events, and "Unknown" or "N entered" sits where you would expect. Then
+the same as CSV, opened in Excel. Then sign in as an editor who is not an
+admin: Reports should offer only the series and organizers of their own
+events, and their report count only those.
+
+**Why it needs a person:** whether the figures match the real year is
+something only somebody who ran the events can say, and the look of the PDF
+on paper or in Acrobat is a judgment.
+
+### 1.383 How many attended?, Exclude from reports, and a kept event (3.152.0)
+
+On an event with No RSVP that has already happened, open Edit event: How many
+attended? is at the foot of the RSVP card. Type a number and press Save
+attendance: the page comes back on the box with "Attendance saved." and
+nothing else on the event changed. On an upcoming No RSVP event the box is
+not there. Tick Exclude from reports (Classification card) on Add event and
+save; reopen it and see it ticked. Then open a past event with registrations:
+there is no Delete, and the line under the bar says why; on the Events list
+its row shows a padlock where Remove was.
+
+**Why it needs a person:** the real editor, with the real theme's styles and
+a real event's data.
 ### 1.374 Add attendee, on a phone at the door (3.148.0)
 
 On a phone, open a real event's RSVP page in caladmin and press Add attendee.
@@ -6332,6 +6362,21 @@ check-ins, make the report: say how long it took and how many pages it ran to.
 
 **Why it needs a person:** the real database's upgrade and a real event's
 size.
+
+### 2.91 The attendance reminder, the morning after a real event (3.152.0)
+
+Leave one real event with No RSVP and no attendance entered, and one with
+registrations nobody checked in. After 9 am the next morning, check the inbox
+of whoever is on its "Who gets these emails" list (or its creator, if that
+list is empty) and of a Change notifications person on its team: one email
+each, listing both events if they share them, each "Record attendance" link
+opening the right place (the RSVP page's check-in, or Edit event's box). Enter
+attendance for one of them. Three days later, at 9 am, only the other should
+get "Still needed:", saying it is the last reminder; after that, nothing. Read
+Scheduled tasks for "Attendance reminders" each morning.
+
+**Why it needs a person:** a real overnight wait, real inboxes through
+Postmark, and the site's real cron.
 
 ## 3. Blocked on other people
 

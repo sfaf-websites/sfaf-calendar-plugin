@@ -235,7 +235,8 @@ casually.
   event may be Edit-only: Cancel event, Delete, the RSVP list, Edit the
   schedule, Manage the series, the no-JavaScript FAQ form, a private
   event's link with its Copy button (3.110.0), and View event page with its
-  copy icon, or Preview, at the top of the page (3.122.0). Team and access, "Who can edit
+  copy icon, or Preview, at the top of the page (3.122.0), and How many
+  attended? on a started event (3.152.0). Team and access, "Who can edit
   this" until 3.110.1, is on both. The series
   prefill is Add-only, and so is Add event's team rule (3.141.0: the
   creator's one team ticked, or a team before saving). Anything else that
