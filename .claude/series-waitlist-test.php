@@ -35,7 +35,8 @@ function sw_world( $statuses ) {
     $GLOBALS['sw_mail'] = array();
     $GLOBALS['kit_redirect_throws'] = true;
     $ids = array();
-    foreach ( array( '2026-11-12', '2026-11-19' ) as $d ) {
+    // Upcoming, from the clock (3.152.0): a series with a past event cannot be removed.
+    foreach ( array( date( 'Y-m-d', strtotime( '+7 days' ) ), date( 'Y-m-d', strtotime( '+14 days' ) ) ) as $d ) {
         $id = kit_write_post( array( 'post_type' => 'uc_event', 'post_status' => 'publish', 'post_title' => 'Support group', 'post_author' => 1 ) );
         foreach ( array( '_uc_event_date' => $d, '_uc_start_time' => '18:00', '_uc_end_time' => '19:30', '_uc_rsvp_enabled' => '1', '_uc_capacity' => '1' ) as $k => $v ) { update_post_meta( $id, $k, $v ); }
         wp_set_object_terms( $id, array( 11 ), SFAF_Series::TAXONOMY );
@@ -43,7 +44,12 @@ function sw_world( $statuses ) {
     }
     $GLOBALS['sw_events'] = $ids;
     $GLOBALS['kit_query'] = function ( $a ) {
-        return ( isset( $a['fields'] ) && 'ids' === $a['fields'] ) ? $GLOBALS['sw_events'] : array_map( 'get_post', $GLOBALS['sw_events'] );
+        // Asked for past events only, as SFAF_Series::has_past_events() asks: those before the date given.
+        $ids = $GLOBALS['sw_events'];
+        if ( isset( $a['meta_query']['past'] ) ) {
+            $ids = array_values( array_filter( $ids, function ( $id ) use ( $a ) { return get_post_meta( $id, '_uc_event_date', true ) < $a['meta_query']['past']['value']; } ) );
+        }
+        return ( isset( $a['fields'] ) && 'ids' === $a['fields'] ) ? $ids : array_map( 'get_post', $ids );
     };
     $rows = array();
     $n = 0;

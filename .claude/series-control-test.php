@@ -624,6 +624,7 @@ require_once $root . '/includes/class-sfaf-faq-sets.php';
 require_once $root . "/includes/class-sfaf-video.php";
 require_once $root . '/includes/class-sfaf-online.php';
 require_once $root . '/includes/class-sfaf-cancellation.php';
+require_once $root . '/includes/class-sfaf-attendance.php'; // 3.152.0: Edit event asks it
 require_once $root . '/includes/class-sfaf-notifications.php';
 require_once $root . '/includes/class-sfaf-messages.php';
 // Team and access and Replies go to read the creator (3.141.0).

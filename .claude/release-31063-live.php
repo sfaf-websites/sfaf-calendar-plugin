@@ -43,13 +43,15 @@ function rt_capture( $fn ) {
 $GLOBALS['kit_query'] = function ( $a ) {
     $out = array();
     foreach ( $GLOBALS['kit_posts'] as $id => $p ) {
+        // Asked for past events only, as SFAF_Series::has_past_events() asks (3.152.0).
+        if ( isset( $a['meta_query']['past'] ) && ! ( get_post_meta( $id, '_uc_event_date', true ) < $a['meta_query']['past']['value'] ) ) { continue; }
         if ( 'uc_event' === $p->post_type ) { $out[] = ( isset( $a['fields'] ) && 'ids' === $a['fields'] ) ? (int) $id : $p; }
     }
     return $out;
 };
 function rt_event( $meta ) {
     $id = kit_write_post( array( 'post_type' => 'uc_event', 'post_status' => 'publish', 'post_title' => 'Community dinner', 'post_author' => 1 ) );
-    foreach ( array_merge( array( '_uc_event_date' => '2026-11-20', '_uc_start_time' => '18:00', '_uc_end_time' => '19:30', '_uc_rsvp_enabled' => '1', '_uc_capacity' => '20' ), $meta ) as $k => $v ) { update_post_meta( $id, $k, $v ); }
+    foreach ( array_merge( array( '_uc_event_date' => date( 'Y-m-d', strtotime( '+7 days' ) ), '_uc_start_time' => '18:00', '_uc_end_time' => '19:30', '_uc_rsvp_enabled' => '1', '_uc_capacity' => '20' ), $meta ) as $k => $v ) { update_post_meta( $id, $k, $v ); }
     return $id;
 }
 $opt = function ( $i, $t, $more = false ) { return array( 'id' => sprintf( 'o%010d', $i ), 'text' => $t, 'more' => $more ); };
