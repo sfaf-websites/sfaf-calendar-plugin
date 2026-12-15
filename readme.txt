@@ -539,7 +539,8 @@ restriction is what makes a key that is visible by design safe to have visible.
 * **How many attended?** on Edit event, once an event with No RSVP or External RSVP, or an imported one, has started, with its own Save.
 * **Exclude from reports**, a tick in Classification on Add event and Edit event, for an invitation or promotion rather than programming. Not counted in reports, and no attendance reminder.
 * **An attendance reminder** at 9 am the morning after an event with nothing recorded, to the people who get its notifications (its creator when nobody is listed) and its teams' Change notifications people, one email each listing every event, each linked to where attendance is entered. One follow-up three days later; none after. Not for canceled, excluded or imported events.
-* **A started event that anybody registered for cannot be deleted**: Edit event offers no Delete and says why, and the Events list shows a padlock.
+* **A started event that anybody registered for, or that has an attendance number, cannot be deleted**: Edit event offers no Delete and says why, and the Events list shows a padlock.
+* **A series with past events cannot be removed**: its screen says so where Remove series was.
 
 = 3.151.1 =
 

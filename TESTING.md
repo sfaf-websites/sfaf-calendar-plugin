@@ -5043,7 +5043,11 @@ nothing else on the event changed. On an upcoming No RSVP event the box is
 not there. Tick Exclude from reports (Classification card) on Add event and
 save; reopen it and see it ticked. Then open a past event with registrations:
 there is no Delete, and the line under the bar says why; on the Events list
-its row shows a padlock where Remove was.
+its row shows a padlock where Remove was. Do the same on a past No RSVP event
+with How many attended? filled in and nobody registered: no Delete either.
+Then open a series with a past event: the bar says "This series has past
+events, so it cannot be removed." where Remove series was. A series with
+only upcoming dates still offers Remove series.
 
 **Why it needs a person:** the real editor, with the real theme's styles and
 a real event's data.

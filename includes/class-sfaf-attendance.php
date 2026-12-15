@@ -17,7 +17,8 @@
  * promotion rather than programming. No report counts it and no attendance
  * reminder goes out for it.
  *
- * A STARTED EVENT WITH REGISTRATIONS CANNOT BE DELETED. refuse_trash() is on
+ * A STARTED EVENT WITH REGISTRATIONS, OR WITH AN ATTENDANCE NUMBER (an entered
+ * count or the box), CANNOT BE DELETED. refuse_trash() is on
  * pre_trash_post, so every path that deletes an event, caladmin's or
  * WordPress's own, is refused; caladmin offers no Delete for it.
  *
@@ -150,15 +151,25 @@ class SFAF_Attendance {
      * Deleting
      * ================================================================== */
 
-    /** A started event with any registration row, any status: it cannot be deleted. */
+    /** A started event with any registration row, any status, or an attendance number: it cannot be deleted. */
     public static function is_protected( $event_id ) {
         $event_id = (int) $event_id;
         if ( 'uc_event' !== get_post_type( $event_id ) || ! self::has_started( $event_id ) ) {
             return false;
         }
+        if ( self::has_number( $event_id ) ) {
+            return true;
+        }
         global $wpdb;
         $table = $wpdb->prefix . 'uc_rsvps';
         return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $table WHERE event_id = %d", $event_id ) ) > 0;
+    }
+
+    /** An attendance number on the event: the box, or a count entered in count mode. */
+    public static function has_number( $event_id ) {
+        $event_id = (int) $event_id;
+        return null !== self::box( $event_id )
+            || ( 'count' === SFAF_Checkin::mode( $event_id ) && null !== SFAF_Checkin::attendance( $event_id ) );
     }
 
     /** pre_trash_post: false refuses the deletion. */

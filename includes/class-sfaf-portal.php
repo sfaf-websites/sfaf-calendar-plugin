@@ -75,7 +75,7 @@ class SFAF_Portal {
      * as errors (3.144.1); every other one is the plain flash.
      */
     const FLASH_ERRORS = array(
-        'schedule_time_past', 'bulk_cat_failed', 'delete_needs_cancel', 'delete_kept', 'report_dates', 'series_needs_cancel', 'series_has_waitlist',
+        'schedule_time_past', 'bulk_cat_failed', 'delete_needs_cancel', 'delete_kept', 'series_has_past', 'report_dates', 'series_needs_cancel', 'series_has_waitlist',
         'cancel_failed', 'duplicate_failed', 'approve_held', 'approve_picture_series', 'approved_picture_failed',
         'organizer_required', 'venue_failed', 'reassign_first', 'reassign_invalid', 'series_slug_refused',
         'series_picture_refused', 'category_failed', 'series_failed', 'faq_set_failed', 'purge_refused',
@@ -1637,6 +1637,10 @@ class SFAF_Portal {
                 // Writes the series' events: the one gate, of each of them (3.110.1).
                 if ( ! $this->can_manage_series_events( $user, isset( $_POST['series_id'] ) ? intval( $_POST['series_id'] ) : 0 ) ) { wp_die( 'Denied' ); }
                 $term_id = intval( $_POST['series_id'] );
+                // Past events keep their series (3.152.0). SFAF_Series::remove() refuses too.
+                if ( SFAF_Series::has_past_events( $term_id ) ) {
+                    $this->redirect( 'series/edit/' . $term_id, array( 'msg' => 'series_has_past' ) );
+                }
                 $mode    = isset( $_POST['remove_mode'] ) ? sanitize_key( wp_unslash( $_POST['remove_mode'] ) ) : 'keep_events';
 
                 // The sub-choice only means anything under "keep", and only
@@ -5676,7 +5680,8 @@ class SFAF_Portal {
             'prefs_saved'   => 'Preferences saved.',
             'attendance_saved' => 'Attendance saved.',
             'attended_saved'   => 'Attendance saved.',
-            'delete_kept'      => 'People registered for this event and it has started, so it cannot be deleted.',
+            'delete_kept'      => 'This event has started and has registrations or attendance recorded, so it cannot be deleted.',
+            'series_has_past'  => 'This series has past events, so it cannot be removed.',
             'report_dates'     => 'Choose a From date and a To date, with From first.',
             'attendee_added'   => 'Added and checked in. Nothing was sent to them.',
             'password_changed' => 'Password changed. You are still signed in.',
@@ -8890,9 +8895,9 @@ class SFAF_Portal {
                             ?>
                             <?php if ( $row_kept ) : ?>
                                 <span class="uc-icon-action uc-icon-action-locked"
-                                      title="People registered for this event and it has started, so it cannot be deleted.">
+                                      title="This event has started and has registrations or attendance recorded, so it cannot be deleted.">
                                     <?php echo sfaf_icon( 'lock', array( 'size' => '17px' ) ); ?>
-                                    <span class="uc-visually-hidden">Registered and started, so it cannot be deleted.</span>
+                                    <span class="uc-visually-hidden">This event has started and has registrations or attendance recorded, so it cannot be deleted.</span>
                                 </span>
                             <?php elseif ( $blocked && $row_imported ) : ?>
                                 <span class="uc-icon-action uc-icon-action-locked"
@@ -12214,7 +12219,9 @@ class SFAF_Portal {
          */
         ?>
         <div class="uc-form-actions uc-form-actions-primary uc-editor-actions uc-editor-bar" data-uc-card="actions" data-uc-editor-bar data-uc-series-bar>
-            <?php if ( $term ) : ?>
+            <?php if ( $term && SFAF_Series::has_past_events( (int) $term_id ) ) : ?>
+                <span class="uc-editor-kept" data-uc-series-kept><?php echo esc_html( SFAF_Series::HAS_PAST ); ?></span>
+            <?php elseif ( $term ) : ?>
                 <a class="uc-link-danger uc-editor-delete" href="<?php echo esc_url( $this->url( 'series/remove/' . (int) $term_id ) ); ?>">Remove series</a>
             <?php endif; ?>
             <button type="submit" form="uc-series-form" class="uc-btn uc-btn-go uc-editor-save-main uc-editor-save"><?php echo $term ? 'Save changes' : 'Create series'; ?></button>
@@ -12255,6 +12262,11 @@ class SFAF_Portal {
 
         if ( ! $term ) {
             echo '<div class="uc-card"><p class="uc-empty">That series no longer exists.</p></div>';
+            $this->chrome_close();
+            return;
+        }
+        if ( SFAF_Series::has_past_events( $term_id ) ) {
+            echo '<div class="uc-card" data-uc-series-kept><p class="uc-empty">' . esc_html( SFAF_Series::HAS_PAST ) . '</p></div>';
             $this->chrome_close();
             return;
         }
@@ -16686,17 +16698,16 @@ class SFAF_Portal {
         if ( ! $this->shows_attendance_box( $event_id ) ) {
             return;
         }
-        $form = 'uc-attended-form-' . (int) $event_id;
-        $n    = SFAF_Attendance::box( (int) $event_id );
+        $n = SFAF_Attendance::box( (int) $event_id );
         ?>
         <div class="uc-attendance-box" id="uc-attendance" data-uc-saved-action="attendance">
             <label class="uc-field">
                 <span class="uc-field-label">How many attended?</span>
-                <input type="number" name="attended" min="0" step="1" inputmode="numeric" form="<?php echo esc_attr( $form ); ?>"
+                <input type="number" name="attended" min="0" step="1" inputmode="numeric" form="uc-attended-form"
                        value="<?php echo null === $n ? '' : (int) $n; ?>" />
             </label>
             <div class="uc-form-actions uc-attendance-actions">
-                <button type="submit" class="uc-btn" form="<?php echo esc_attr( $form ); ?>">Save attendance</button>
+                <button type="submit" class="uc-btn" form="uc-attended-form">Save attendance</button>
             </div>
         </div>
         <?php
@@ -16707,7 +16718,7 @@ class SFAF_Portal {
             return;
         }
         ?>
-        <form method="post" action="<?php echo esc_url( $this->url( 'events' ) ); ?>" id="uc-attended-form-<?php echo (int) $event_id; ?>" data-uc-saved-action="attendance">
+        <form method="post" action="<?php echo esc_url( $this->url( 'events' ) ); ?>" id="uc-attended-form" data-uc-saved-action="attendance">
             <input type="hidden" name="uc_action" value="attended_save" />
             <input type="hidden" name="event_id" value="<?php echo (int) $event_id; ?>" />
             <?php wp_nonce_field( 'uc_portal_attended_save', 'uc_nonce' ); ?>
@@ -16784,7 +16795,7 @@ class SFAF_Portal {
         ?>
         <div class="uc-delete-block">
             <?php if ( $kept ) : ?>
-                <p class="uc-hint">People registered for this event and it has started, so it cannot be deleted.</p>
+                <p class="uc-hint">This event has started and has registrations or attendance recorded, so it cannot be deleted.</p>
             <?php elseif ( $blocked ) : ?>
                 <p class="uc-hint">
                     People are registered for this one, so it cannot be deleted. Cancel it above:

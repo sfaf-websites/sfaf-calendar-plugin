@@ -8243,20 +8243,28 @@ an event deleted before 3.146.0.
   `purge()` runs after it and deletes the calendar events past 60, which also
   covers a site whose own period is longer. Any deletion outside that job is
   never held.
-- **A started event with any registration row, any status, cannot be deleted
-  (3.152.0).** `SFAF_Attendance::refuse_trash()` on `pre_trash_post` refuses
+- **A started event with any registration row, any status, or an attendance
+  number (How many attended?, or a count entered in count mode, 0 included),
+  cannot be deleted (3.152.0).** `SFAF_Attendance::refuse_trash()` on
+  `pre_trash_post` refuses
   every path, caladmin's and WordPress's own (WordPress's bulk Trash shows its
   error page). Edit event offers no Delete and says why; the Events list shows
   a padlock in place of Remove; `trash_event` refuses with `delete_kept`. An
-  upcoming event, or a past one nobody registered for, deletes as before.
+  upcoming event, or a past one with no registrations and no number, deletes as
+  before.
+- **A series with a past event cannot be removed (3.152.0)**: one published or
+  private, dated before today, canceled or not (`SFAF_Series::has_past_events()`).
+  The series bar shows "This series has past events, so it cannot be removed."
+  where Remove series was; `series/remove` says the same and offers nothing;
+  `remove_series` refuses with `series_has_past`; `SFAF_Series::remove()`
+  refuses; and `pre_delete_term` stops WordPress's own term screen with that
+  sentence. A series with only upcoming or draft events is removed as before.
 - **What still removes attendance data, left as it is**: the 60-day purge
   deletes an event trashed before 3.152.0 with its meta (an entered count, the
   box); its registration rows stay in `wp_uc_rsvps`, the title snapshotted.
-  A past event with only a box figure and no registrations is not protected.
   Removing a registrant cancels the row, kept with its check-in time but no
-  longer counted as attended, and a typed count is not recounted. Removing a
-  series takes the past events out of it, so a report on that series no longer
-  finds them; an organizer's still does. Pending's Delete permanently deletes
+  longer counted as attended, and a typed count is not recounted. Pending's
+  Delete permanently deletes
   only a dismissed import or a rejected submission. No fetch writes the three
   keys, and the plugin has no uninstall step, so removing it deletes nothing.
 

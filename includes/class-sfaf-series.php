@@ -198,6 +198,8 @@ class SFAF_Series {
 
         add_action( 'uc_series_pre_add_form', array( __CLASS__, 'render_fallback_notice' ) );
         add_action( 'uc_series_pre_edit_form', array( __CLASS__, 'render_fallback_notice' ) );
+        // A series with past events is never deleted, by any route (3.152.0).
+        add_action( 'pre_delete_term', array( __CLASS__, 'refuse_delete_term' ), 10, 2 );
     }
 
     /**
@@ -895,6 +897,24 @@ class SFAF_Series {
      *
      * @return string[]
      */
+    const HAS_PAST = 'This series has past events, so it cannot be removed.';
+
+    /**
+     * Whether the series has an event that has happened (3.152.0): published
+     * or private, dated before today, canceled or not. Such a series is never
+     * removed, so its past events keep it for reports.
+     */
+    public static function has_past_events( $term_id ) {
+        return (bool) self::events( (int) $term_id, array( 'past' => true, 'status' => array( 'publish', 'private' ), 'limit' => 1 ) );
+    }
+
+    /** pre_delete_term: a series with past events stops the deletion, from any screen. */
+    public static function refuse_delete_term( $term_id, $taxonomy ) {
+        if ( self::TAXONOMY === $taxonomy && self::has_past_events( (int) $term_id ) ) {
+            wp_die( esc_html( self::HAS_PAST ), '', array( 'response' => 403, 'back_link' => true ) );
+        }
+    }
+
     public static function editable_statuses() {
         return array( 'publish', 'pending', 'draft', 'future', 'private' );
     }
@@ -2061,6 +2081,9 @@ class SFAF_Series {
         $term    = self::get( $term_id );
         if ( ! $term ) {
             return new WP_Error( 'sfaf_series_missing', 'That series no longer exists.' );
+        }
+        if ( self::has_past_events( $term_id ) ) {
+            return new WP_Error( 'sfaf_series_has_past', self::HAS_PAST );
         }
 
         $mode    = ( 'delete_events' === $mode ) ? 'delete_events' : 'keep_events';

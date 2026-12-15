@@ -18,11 +18,14 @@
  *   K  a started event with registrations: no Delete on Edit event, one line
  *      saying why, a padlock and no Remove on the Events list, and
  *      trash_event refusing it; an event with none keeps Delete
+ *   S  a series with a past event: no Remove series on its screen, the
+ *      reason in its place; series/remove says it and offers nothing;
+ *      remove_series refuses; a series with none keeps Remove series
  *   P  the Reports page: Reports in the sidebar; series and organizers in
  *      one list; This FY, Last FY, Custom with From and To; PDF or CSV; a GET
  *      to reports/export carrying its nonce
  *
- * PLANT X, B, K and P in plant-31520.php.
+ * PLANT X, B, K, S and P in plant-31520.php.
  */
 
 require __DIR__ . '/wp-kit.php';
@@ -181,16 +184,55 @@ $free = event( -2, array( '_uc_rsvp_enabled' => '0' ) );
 $h = editor( $kept );
 $x = dom( $h );
 t( 'PLANT K.1: no Delete on Edit event', $x->query( '//button[@data-uc-dialog-open="uc-delete-this"] | //*[@id="uc-delete-this"]' )->length, 0 );
-t( 'K: one line saying why', false !== strpos( $h, 'People registered for this event and it has started, so it cannot be deleted.' ), true );
+t( 'K: one line saying why', false !== strpos( $h, 'This event has started and has registrations or attendance recorded, so it cannot be deleted.' ), true );
 t( 'K: an event with none keeps Delete', dom( editor( $free ) )->query( '//button[@data-uc-dialog-open="uc-delete-this"]' )->length, 1 );
 $list = cap( function () use ( $portal, $user, $kept, $free ) { kit_call( 'SFAF_Portal', 'events_table', $portal, array( array( $kept, $free ), $user ) ); } );
 $x = dom( $list );
 $remove = function ( $id ) use ( $x ) { return $x->query( '//form[.//input[@name="uc_action"][@value="trash_event"]][.//input[@name="event_id"][@value="' . $id . '"]]' )->length; };
 t( 'PLANT K.2: no Remove on the Events list', $remove( $kept ), 0 );
-t( 'K: a padlock in its place', false !== strpos( $list, 'Registered and started, so it cannot be deleted.' ), true );
+t( 'K: a padlock in its place', false !== strpos( $list, 'This event has started and has registrations or attendance recorded, so it cannot be deleted.' ), true );
+$boxed = event( -2, array( '_uc_rsvp_enabled' => '0', SFAF_Attendance::BOX_META => 40 ) );
+t( 'PLANT K.4: a started event with How many attended? has no Delete either', dom( editor( $boxed ) )->query( '//button[@data-uc-dialog-open="uc-delete-this"]' )->length, 0 );
+$said = post( 'trash_event', array( 'event_id' => $boxed ) );
+t( 'K: and trash_event refuses it', array( false !== strpos( $said, 'msg=delete_kept' ), get_post_status( $boxed ) ), array( true, 'publish' ) );
 t( 'K: an event with none keeps Remove', $remove( $free ), 1 );
 $said = post( 'trash_event', array( 'event_id' => $kept ) );
 t( 'PLANT K.3: trash_event refuses it', array( false !== strpos( $said, 'msg=delete_kept' ), get_post_status( $kept ) ), array( true, 'publish' ) );
+
+/* ======================================================================== S */
+world();
+// Series queries filtered as WP_Query would: type, status, series, and the past clause.
+$GLOBALS['kit_query'] = function ( $a ) {
+    $o = array();
+    foreach ( $GLOBALS['kit_posts'] as $id => $p ) {
+        if ( 'uc_event' !== $p->post_type || ( isset( $a['post_status'] ) && ! in_array( $p->post_status, (array) $a['post_status'], true ) ) ) { continue; }
+        foreach ( isset( $a['tax_query'] ) ? (array) $a['tax_query'] : array() as $tq ) {
+            if ( ! is_array( $tq ) || ! isset( $tq['taxonomy'] ) ) { continue; }
+            $on = isset( $GLOBALS['kit_terms'][ (int) $id ][ $tq['taxonomy'] ] ) ? $GLOBALS['kit_terms'][ (int) $id ][ $tq['taxonomy'] ] : array();
+            if ( ! array_intersect( array_map( 'intval', (array) $tq['terms'] ), $on ) ) { continue 2; }
+        }
+        if ( isset( $a['meta_query']['past'] ) && ! ( get_post_meta( $id, '_uc_event_date', true ) < $a['meta_query']['past']['value'] ) ) { continue; }
+        $o[] = ( isset( $a['fields'] ) && 'ids' === $a['fields'] ) ? (int) $id : $p;
+    }
+    return $o;
+};
+$GLOBALS['kit_get_posts'] = $GLOBALS['kit_query'];
+wp_set_object_terms( event( -20 ), array( 11 ), 'uc_series' );
+wp_set_object_terms( event( 20 ), array( 12 ), 'uc_series' );
+$series = function ( $id ) use ( $portal, $user ) { $_GET = array(); return cap( function () use ( $portal, $user, $id ) { kit_call( 'SFAF_Portal', 'render_series_edit', $portal, array( $user, $id ) ); } ); };
+$h11 = $series( 11 );
+$x   = dom( $h11 );
+t( 'S: the series screen renders', 0 === strpos( $h11, 'THREW' ) ? substr( $h11, 0, 200 ) : 'ok', 'ok' );
+t( 'PLANT S.4: no Remove series on a series with a past event', $x->query( '//a[contains(@href,"series/remove/11")]' )->length, 0 );
+t( 'S: the reason in its place, in the bar', $x->query( '//*[@data-uc-series-bar]//*[@data-uc-series-kept][normalize-space()="This series has past events, so it cannot be removed."]' )->length, 1 );
+$x12 = dom( $series( 12 ) );
+t( 'PLANT S.5: a series with none keeps Remove series', array( $x12->query( '//a[contains(@href,"series/remove/12")]' )->length, $x12->query( '//*[@data-uc-series-kept]' )->length ), array( 1, 0 ) );
+$rm = cap( function () use ( $portal, $user ) { kit_call( 'SFAF_Portal', 'render_series_remove', $portal, array( $user, 11 ) ); } );
+$xr = dom( $rm );
+t( 'PLANT S.6: series/remove says why and offers nothing', array( $xr->query( '//*[@data-uc-series-kept]' )->length, $xr->query( '//input[@name="uc_action"][@value="remove_series"]' )->length ), array( 1, 0 ) );
+t( 'S: series/remove still offers it on a series with none', dom( cap( function () use ( $portal, $user ) { kit_call( 'SFAF_Portal', 'render_series_remove', $portal, array( $user, 12 ) ); } ) )->query( '//input[@name="uc_action"][@value="remove_series"]' )->length > 0, true );
+$said = post( 'remove_series', array( 'series_id' => 11, 'remove_mode' => 'keep_events' ) );
+t( 'PLANT S.7: remove_series refuses, back on the series, saying why', array( false !== strpos( $said, 'series/edit/11' ) && false !== strpos( $said, 'msg=series_has_past' ) ), array( true ) );
 
 /* ======================================================================== P */
 world();
@@ -224,4 +266,4 @@ if ( $fails ) {
     echo 'FAIL: ' . count( $fails ) . " of $count\n  " . implode( "\n  ", $fails ) . "\n";
     exit( 1 );
 }
-echo "OK: $count checks (Exclude from reports, How many attended?, what cannot be deleted, the Reports page)\n";
+echo "OK: $count checks (Exclude from reports, How many attended?, what cannot be deleted, a series with past events, the Reports page)\n";

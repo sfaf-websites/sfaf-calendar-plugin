@@ -16,6 +16,8 @@
  *      the RSVP card
  *   X  Exclude from reports: the tick and its words on screen inside the
  *      Classification card, the tick 16px or more
+ *   S  a series with a past event: the reason on screen in the series bar,
+ *      where Remove series was, not over Save changes
  *
  * Every page: no script error and no sideways scroll. PLANT in plant-31520.php.
  */
@@ -56,12 +58,34 @@ $reg  = rl_outer( $ed, '//section[@data-uc-card="registration"]' );
 $cls  = rl_outer( $ed, '//section[@data-uc-card="classification"]' );
 rl( '' !== $reg && '' !== $cls, 'Edit event did not render its RSVP and Classification cards: ' . substr( $ed, 0, 300 ) );
 
+// The series screen, on a series with a past event.
+$GLOBALS['kit_query'] = function ( $a ) {
+    $o = array();
+    foreach ( $GLOBALS['kit_posts'] as $id => $p ) {
+        if ( ( isset( $a['post_type'] ) ? $a['post_type'] : 'uc_event' ) !== $p->post_type ) { continue; }
+        foreach ( isset( $a['tax_query'] ) ? (array) $a['tax_query'] : array() as $tq ) {
+            if ( ! is_array( $tq ) || ! isset( $tq['taxonomy'] ) ) { continue; }
+            $on = isset( $GLOBALS['kit_terms'][ (int) $id ][ $tq['taxonomy'] ] ) ? $GLOBALS['kit_terms'][ (int) $id ][ $tq['taxonomy'] ] : array();
+            if ( ! array_intersect( array_map( 'intval', (array) $tq['terms'] ), $on ) ) { continue 2; }
+        }
+        if ( isset( $a['meta_query']['past'] ) && ! ( get_post_meta( $id, '_uc_event_date', true ) < $a['meta_query']['past']['value'] ) ) { continue; }
+        $o[] = ( isset( $a['fields'] ) && 'ids' === $a['fields'] ) ? (int) $id : $p;
+    }
+    return $o;
+};
+wp_set_object_terms( $ev, array( 11 ), 'uc_series' );
+$_GET = array();
+$ser  = rl_cap( function () use ( $mk, $me ) { kit_call( 'SFAF_Portal', 'render_series_edit', $mk(), array( $me, 11 ) ); } );
+$bar  = rl_outer( $ser, '//div[@data-uc-series-bar]' );
+rl( false !== strpos( $bar, 'data-uc-series-kept' ), 'the series bar did not render its reason: ' . substr( $ser, 0, 300 ) );
+
 function rl_page( $body ) {
     return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
         . '<link rel="stylesheet" href="../public/css/portal.css"></head><body class="uc-portal" style="margin:0">'
         . $body . '<script src="../public/js/portal.js"></script>';
 }
 $reports = '<div class="uc-portal-layout">' . $side . '<main class="uc-portal-main"><div class="uc-portal-content">' . $head . $sec . '</div></main></div>';
+$seriesp = '<div class="uc-portal-layout"><main class="uc-portal-main"><div class="uc-portal-content">' . $bar . '</div></main></div>';
 $editor  = '<div class="uc-portal-layout"><main class="uc-portal-main"><div class="uc-portal-content"><div class="uc-bento"><div class="uc-bento-main">'
     . $reg . $cls . '</div></div></div></main></div>';
 
@@ -79,6 +103,15 @@ function onScreen(r) { return r.l >= -0.5 && r.r <= document.documentElement.cli
 function placed(el, card) { if (!el) { return null; } var r = box(el); return { seen: seen(el), inCard: card ? within(r, box(card)) : false, onScreen: onScreen(r), w: Math.round(r.w), h: Math.round(r.h) }; }
 function finish() { out.pageWidth = document.documentElement.scrollWidth; out.vw = document.documentElement.clientWidth; window.parent.postMessage(JSON.stringify(out), '*'); }
 window.addEventListener('load', function () { setTimeout(function () {
+  if (window.RL_PAGE.indexOf('series') === 0) {
+    var sbar = q('[data-uc-series-bar]'), note = q('[data-uc-series-kept]'), save = q('[data-uc-series-bar] button[type="submit"]');
+    out.note = placed(note, sbar);
+    out.noteText = text(note);
+    out.remove = !!q('[data-uc-series-bar] a.uc-editor-delete');
+    if (note && save) { var a = box(note), b = box(save); out.overSave = !(a.r <= b.l + 0.5 || b.r <= a.l + 0.5 || a.b <= b.t + 0.5 || b.b <= a.t + 0.5); }
+    out.noteColor = note ? getComputedStyle(note).color : '';
+    return finish();
+  }
   if (window.RL_PAGE.indexOf('reports') === 0) {
     var card = q('#uc-report-make .uc-card');
     out.controls = {};
@@ -113,6 +146,7 @@ $pages = array();
 foreach ( array( 1280, 430, 390 ) as $w ) {
     $pages[ "reports-$w" ] = array( $w, rl_page( $reports ), 1600 );
     $pages[ "editor-$w" ]  = array( $w, rl_page( $editor ), 1800 );
+    $pages[ "series-$w" ]  = array( $w, rl_page( $seriesp ), 400 );
 }
 $files = array();
 foreach ( $pages as $name => $p ) {
@@ -147,6 +181,11 @@ foreach ( $files as $name => $file ) {
         rl( false === $r['customBefore'] && true === $r['customAfter'], "PLANT R: $name: typing a date did not tick Custom: " . json_encode( array( $r['customBefore'], $r['customAfter'] ) ) );
         continue;
     }
+    if ( 0 === strpos( $name, 'series' ) ) {
+        rl( rl_ok( $r['note'] ) && false === $r['overSave'] && ! $r['remove'], "PLANT S: $name: the series' reason is not on screen in its bar, clear of Save changes: " . json_encode( $r ) );
+        rl( 'This series has past events, so it cannot be removed.' === $r['noteText'] && 'rgb(107, 103, 100)' === $r['noteColor'], "$name: the reason reads " . json_encode( array( $r['noteText'], $r['noteColor'] ) ) );
+        continue;
+    }
     rl( rl_ok( $r['box'] ) && rl_ok( $r['save'] ), "PLANT B: $name: How many attended? is not on screen in the RSVP card: " . json_encode( array( $r['box'], $r['save'] ) ) );
     rl( 'How many attended?' === $r['label'] && '140' === $r['value'] && 'Save attendance' === $r['saveText'], "$name: the box reads " . json_encode( array( $r['label'], $r['value'], $r['saveText'] ) ) );
     rl( rl_ok( $r['tick'] ) && rl_ok( $r['tickWords'] ) && rl_ok( $r['hint'] ), "PLANT X: $name: Exclude from reports is not on screen in Classification: " . json_encode( array( $r['tick'], $r['tickWords'], $r['hint'] ) ) );
@@ -155,5 +194,5 @@ foreach ( $files as $name => $file ) {
 
 echo "\n3.152.0 in a browser: the Reports page, How many attended?, Exclude from reports\n" . str_repeat( '=', 72 ) . "\n";
 if ( $fails ) { echo count( $fails ) . " FAILURE(S):\n  - " . implode( "\n  - ", $fails ) . "\n"; exit( 1 ); }
-echo count( $files ) . " pages: the Reports page and Edit event's two cards at 1280, 430 and 390px.\n";
+echo count( $files ) . " pages: the Reports page, Edit event's two cards and the series bar at 1280, 430 and 390px.\n";
 exit( 0 );

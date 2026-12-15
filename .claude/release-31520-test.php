@@ -22,9 +22,12 @@
  *      per person; each event's link to where attendance is entered; none for
  *      canceled, excluded, imported or recorded events or before 9 am; once;
  *      one follow-up three days later; none after
- *   D  a started event with registrations is kept; pre_trash_post refuses it
+ *   D  a started event with registrations, an entered count or the box is
+ *      kept; pre_trash_post refuses it
+ *   S  a series with a past event, published or private, is never removed:
+ *      SFAF_Series::remove() and pre_delete_term both refuse
  *
- * PLANT F, Y, A, O, N and D in plant-31520.php.
+ * PLANT F, Y, A, O, N, D and S in plant-31520.php.
  */
 
 require __DIR__ . '/mail-kit.php';
@@ -41,6 +44,7 @@ $root = dirname( __DIR__ );
 if ( ! function_exists( 'wp_specialchars_decode' ) ) { function wp_specialchars_decode( $s, $q = ENT_NOQUOTES ) { return htmlspecialchars_decode( (string) $s, ENT_QUOTES ); } }
 if ( ! function_exists( 'number_format_i18n' ) ) { function number_format_i18n( $n, $d = 0 ) { return number_format( (float) $n, (int) $d ); } }
 if ( ! function_exists( 'sanitize_file_name' ) ) { function sanitize_file_name( $s ) { return $s; } }
+if ( ! function_exists( 'wp_die' ) ) { function wp_die( $m = '' ) { throw new RuntimeException( 'wp_die: ' . ( is_string( $m ) ? $m : '' ) ); } }
 if ( ! function_exists( 'has_term' ) ) {
     function has_term( $term, $tax = '', $post = null ) {
         $id = is_object( $post ) ? $post->ID : (int) $post;
@@ -214,6 +218,33 @@ t( 'D: started, with none: may be deleted', SFAF_Attendance::is_protected( $E13 
 t( 'PLANT D.2: upcoming, with registrations: as before', SFAF_Attendance::is_protected( $E7 ), false );
 t( 'PLANT D.3: pre_trash_post refuses a kept event', SFAF_Attendance::refuse_trash( null, get_post( $E1 ) ), false );
 t( 'D: and lets any other go', array( SFAF_Attendance::refuse_trash( null, get_post( $E13 ) ), SFAF_Attendance::refuse_trash( null, get_post( $E7 ) ) ), array( null, null ) );
+$E14 = ev( 'Past, a box figure only', -2, array( '_uc_rsvp_enabled' => '0', SFAF_Attendance::BOX_META => 0 ) );
+$E15 = ev( 'Past, a count only', -2, array( SFAF_Checkin::MODE_META => 'count', SFAF_Checkin::ATTEND_META => 12 ) );
+$E16 = ev( 'Past, name mode with the 0 a switch leaves', -2, array( SFAF_Checkin::MODE_META => 'name', SFAF_Checkin::ATTEND_META => 0 ) );
+$E17 = ev( 'Upcoming, a box figure', 4, array( '_uc_rsvp_enabled' => '0', SFAF_Attendance::BOX_META => 9 ) );
+t( 'PLANT D.4: started, with How many attended? (even 0): kept', array( SFAF_Attendance::is_protected( $E14 ), SFAF_Attendance::refuse_trash( null, get_post( $E14 ) ) ), array( true, false ) );
+t( 'PLANT D.5: started, with Enter a count: kept', array( SFAF_Attendance::is_protected( $E15 ), SFAF_Attendance::refuse_trash( null, get_post( $E15 ) ) ), array( true, false ) );
+t( 'D: by name, the stored 0 is no number', SFAF_Attendance::is_protected( $E16 ), false );
+t( 'D: upcoming, with a number: as before', SFAF_Attendance::is_protected( $E17 ), false );
+
+/* ======================================================================== S */
+$SP = mk_term( 'uc_series', 'Has a past event' );
+$SQ = mk_term( 'uc_series', 'Only upcoming and drafts' );
+$SV = mk_term( 'uc_series', 'Only a private past event' );
+wp_set_object_terms( ev( 'Was held', -30, array( '_uc_cancelled' => '1' ) ), array( $SP ), 'uc_series' );
+wp_set_object_terms( ev( 'Next', 10 ), array( $SP ), 'uc_series' );
+wp_set_object_terms( ev( 'Next too', 10 ), array( $SQ ), 'uc_series' );
+wp_set_object_terms( ev( 'A past draft', -30, array(), array( 'post_status' => 'draft' ) ), array( $SQ ), 'uc_series' );
+wp_set_object_terms( ev( 'A past private one', -30, array(), array( 'post_status' => 'private' ) ), array( $SV ), 'uc_series' );
+t( 'PLANT S.1: a past event, canceled or not, holds its series', array( SFAF_Series::has_past_events( $SP ), SFAF_Series::has_past_events( $SV ), SFAF_Series::has_past_events( $SQ ) ), array( true, true, false ) );
+$gone = SFAF_Series::remove( $SP, 'keep_events' );
+t( 'PLANT S.2: SFAF_Series::remove() refuses it, whichever way it was asked', array( is_wp_error( $gone ) ? $gone->get_error_code() : 'removed', is_wp_error( SFAF_Series::remove( $SP, 'delete_events' ) ), (bool) get_term( $SP, 'uc_series' ) ), array( 'sfaf_series_has_past', true, true ) );
+$died = '';
+try { SFAF_Series::refuse_delete_term( $SP, 'uc_series' ); } catch ( RuntimeException $e ) { $died = $e->getMessage(); }
+t( 'PLANT S.3: pre_delete_term stops it from any screen, saying why', $died, 'wp_die: This series has past events, so it cannot be removed.' );
+$died = '';
+try { SFAF_Series::refuse_delete_term( $SQ, 'uc_series' ); SFAF_Series::refuse_delete_term( $SP, 'uc_organizer' ); } catch ( RuntimeException $e ) { $died = $e->getMessage(); }
+t( 'S: and leaves any other series, and any other taxonomy, alone', $died, '' );
 
 /* ======================================================================== N */
 mk_reset();
@@ -278,4 +309,4 @@ if ( $fails ) {
     echo 'FAIL: ' . count( $fails ) . " of $count\n  " . implode( "\n  ", $fails ) . "\n";
     exit( 1 );
 }
-echo "OK: $count checks (the figures, the fiscal years, access, the CSV and PDF, the reminder, what is kept)\n";
+echo "OK: $count checks (the figures, the fiscal years, access, the CSV and PDF, the reminder, what is kept, a series with past events)\n";

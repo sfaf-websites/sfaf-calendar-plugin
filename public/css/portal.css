@@ -3883,6 +3883,8 @@ body.uc-modal-open { overflow: hidden; }
 .uc-editor-actions .uc-editor-delete  { margin-right: 20px; font-size: 14px; }
 /* The series page's bar has no caption to push Remove series left (3.116.0). */
 .uc-editor-actions[data-uc-series-bar] .uc-editor-delete { margin-right: auto; }
+/* In Remove series' place on a series with past events (3.152.0). */
+.uc-editor-actions .uc-editor-kept { order: -1; margin-right: auto; font-size: 14px; color: var(--p-muted); }
 .uc-editor-actions .uc-cancel-open,
 .uc-editor-actions .uc-cancel-open:hover { background: transparent; }
 /* ITS EDGE IS --p-muted, NOT --p-border-strong (3.113.4): on the grey bar the
@@ -3988,7 +3990,8 @@ body.uc-modal-open { overflow: hidden; }
     .uc-portal .uc-form-actions-primary.uc-editor-bar { margin: 24px -18px 0; padding: 10px 18px; gap: 8px; }
     .uc-portal .uc-editor-bar .uc-btn { padding: 10px 12px; font-size: 14px; }
     /* The note takes the first line here, so Delete takes the last, on its own. */
-    .uc-editor-actions .uc-editor-delete { order: 30; flex: 1 1 100%; margin: 0; text-align: left; }
+    .uc-editor-actions .uc-editor-delete,
+    .uc-editor-actions .uc-editor-kept { order: 30; flex: 1 1 100%; margin: 0; text-align: left; }
 }
 
 /* ---------------------------------------------------------------------------

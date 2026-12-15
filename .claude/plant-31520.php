@@ -24,6 +24,7 @@ $E  = 'release-31520-editor-test.php';
 $L  = 'release-31520-live.php --run';
 $I  = 'embed-identity-test.php';
 $A  = 'event-access-test.php';
+$SR = 'includes/class-sfaf-series.php';
 
 $plants = array(
     /* F. The figures. */
@@ -149,6 +150,15 @@ $plants = array(
     'an upcoming event kept' => array( $T, 'PLANT D.2', array(
         array( $AT, "        if ( 'uc_event' !== get_post_type( \$event_id ) || ! self::has_started( \$event_id ) ) {", "        if ( 'uc_event' !== get_post_type( \$event_id ) ) {" ),
     ) ),
+    'a box figure lets it go' => array( $T, 'PLANT D.4', array(
+        array( $AT, "        return null !== self::box( \$event_id )\n", "        return false\n" ),
+    ) ),
+    'an entered count lets it go' => array( $T, 'PLANT D.5', array(
+        array( $AT, "            || ( 'count' === SFAF_Checkin::mode( \$event_id ) && null !== SFAF_Checkin::attendance( \$event_id ) );", "            || false;" ),
+    ) ),
+    'a number never asked, on Edit event' => array( $E, 'PLANT K.4', array(
+        array( $AT, "        if ( self::has_number( \$event_id ) ) {\n            return true;\n        }\n", '' ),
+    ) ),
     'the trash not refused' => array( $T, 'PLANT D.3', array(
         array( $AT, "        return self::is_protected( (int) \$post->ID ) ? false : \$check;", "        return \$check;" ),
     ) ),
@@ -160,6 +170,35 @@ $plants = array(
     ) ),
     'trash_event deletes a kept event' => array( $E, 'PLANT K.3', array(
         array( $PT, "                if ( SFAF_Attendance::is_protected( \$event_id ) ) {\n                    \$this->redirect( 'events/edit/' . \$event_id, array( 'msg' => 'delete_kept' ) );\n                }\n", '' ),
+    ) ),
+
+    /* S. A series with past events. */
+    'no series has past events' => array( $T, 'PLANT S.1', array(
+        array( $SR, "        return (bool) self::events( (int) \$term_id, array( 'past' => true,", "        return false && self::events( (int) \$term_id, array( 'past' => true," ),
+    ) ),
+    'a past draft holds its series' => array( $T, 'PLANT S.1', array(
+        array( $SR, "array( 'past' => true, 'status' => array( 'publish', 'private' ), 'limit' => 1 )", "array( 'past' => true, 'status' => array( 'publish', 'private', 'draft' ), 'limit' => 1 )" ),
+    ) ),
+    'SFAF_Series::remove() removes it' => array( $T, 'PLANT S.2', array(
+        array( $SR, "        if ( self::has_past_events( \$term_id ) ) {\n            return new WP_Error( 'sfaf_series_has_past', self::HAS_PAST );\n        }\n", '' ),
+    ) ),
+    'the term screen deletes it' => array( $T, 'PLANT S.3', array(
+        array( $SR, "            wp_die( esc_html( self::HAS_PAST ), '', array( 'response' => 403, 'back_link' => true ) );", "            // nothing" ),
+    ) ),
+    'Remove series offered' => array( $E, 'PLANT S.4', array(
+        array( $PT, "            <?php if ( \$term && SFAF_Series::has_past_events( (int) \$term_id ) ) : ?>", "            <?php if ( false ) : ?>" ),
+    ) ),
+    'Remove series never offered' => array( $E, 'PLANT S.5', array(
+        array( $PT, "            <?php elseif ( \$term ) : ?>\n                <a class=\"uc-link-danger uc-editor-delete\"", "            <?php elseif ( false ) : ?>\n                <a class=\"uc-link-danger uc-editor-delete\"" ),
+    ) ),
+    'series/remove offers it' => array( $E, 'PLANT S.6', array(
+        array( $PT, "        if ( SFAF_Series::has_past_events( \$term_id ) ) {\n            echo '<div class=\"uc-card\" data-uc-series-kept>", "        if ( false ) {\n            echo '<div class=\"uc-card\" data-uc-series-kept>" ),
+    ) ),
+    'remove_series goes ahead' => array( $E, 'PLANT S.7', array(
+        array( $PT, "                if ( SFAF_Series::has_past_events( \$term_id ) ) {\n                    \$this->redirect( 'series/edit/' . \$term_id, array( 'msg' => 'series_has_past' ) );\n                }\n", '' ),
+    ) ),
+    'the reason under Save changes, in Chrome' => array( $L, 'PLANT S:', array(
+        array( $PC, ".uc-editor-actions .uc-editor-kept { order: -1; margin-right: auto;", ".uc-editor-actions .uc-editor-kept { order: -1; margin-right: -400px;" ),
     ) ),
 
     /* X. Exclude from reports. */
@@ -181,7 +220,7 @@ $plants = array(
         array( $PT, "        return \$event_id && SFAF_Attendance::takes_box( \$event_id ) && SFAF_Attendance::has_started( \$event_id );", "        return \$event_id && SFAF_Attendance::has_started( \$event_id );" ),
     ) ),
     'the box inside the event form' => array( $E, 'PLANT B.2', array(
-        array( $PT, "                <button type=\"submit\" class=\"uc-btn\" form=\"<?php echo esc_attr( \$form ); ?>\">Save attendance</button>", "                <button type=\"submit\" class=\"uc-btn\">Save attendance</button>" ),
+        array( $PT, "<button type=\"submit\" class=\"uc-btn\" form=\"uc-attended-form\">Save attendance</button>", "<button type=\"submit\" class=\"uc-btn\">Save attendance</button>" ),
     ) ),
     'attended_save stores nothing' => array( $E, 'PLANT B.5', array(
         array( $PT, "                    SFAF_Attendance::set_box( \$event_id, isset( \$_POST['attended'] ) ? (string) wp_unslash( \$_POST['attended'] ) : '' );", "                    // nothing" ),
