@@ -9337,6 +9337,45 @@ Decisions settled in conversation that have no code yet. They live here because
 a chat ends and this file does not. Move an entry into the body of this document
 when it ships, and delete it here.
 
+### Reports, recorded attendance and the attendance reminder (agreed 2026-12-15, building as 3.152.0)
+
+Mark's plan for 3.152.0, caladmin only: **the embed must not change**, proved by
+`embed-identity-test.php` against 3.151.1. Nothing else goes in that release.
+
+1. **Reports page (caladmin).** Pick a series or an organizer, then a date
+   range: custom (from and to), or the quick picks This FY and Last FY. SFAF's
+   fiscal year runs July 1 to June 30. Output a PDF (branded per the brand guide
+   and `DESIGN.md`, like the per-event post-event report) or a CSV. Numbers only,
+   never attendee names: events held, events canceled; total hours of
+   programming (sum of durations); registrations, attended (checked in plus
+   entered counts), walk-ins; unique people (by registration identity) and total
+   attendance; attendance rate; English and Spanish split; a per-event table of
+   date, title, registered, attended, walk-ins. Attendance from "Enter a count"
+   or the new attendance box adds to attendance but not to unique people; an
+   event with no attendance recorded counts as held with attendance unknown; the
+   report says both, briefly. Events ticked "Exclude from reports" are left out.
+   Access: series and organizers whose events the person can edit
+   (`SFAF_Portal::user_can_edit_event()`); admins everything.
+2. **Recording attendance.** A "How many attended?" box on events that take no
+   RSVPs here (No RSVP, External RSVP) and on imported events, available once
+   the event has started, stored on the event and read by reports. An "Exclude
+   from reports" tick on every event, Add event and Edit event both, off by
+   default, for invitations and promotion rather than programming. Excluded
+   events count in no report and get no attendance reminder.
+3. **Attendance reminder email.** The morning after an event (about 9 am
+   Pacific) when nothing is recorded: no check-ins, no "Enter a count", no box.
+   To the event's notification list ("Who gets these emails"), or its creator
+   when that is empty, plus everyone ticked for Change notifications on the
+   event's teams. One follow-up 3 days later if still nothing; none after. One
+   email per person per send listing every event. Each event links straight to
+   where attendance is entered. Skipped: canceled, excluded, imported (imported
+   events keep the box and the tick). Through `wp_mail()` like the others.
+4. **Protect the data.** A past event with any registrations or check-ins
+   cannot be deleted: no Delete offered, it stays in Archived. Future events and
+   past events with none delete as now. Confirm nothing else removes attendance
+   data (removing a registrant, removing a series, the Deleted tab's 60-day
+   purge, imports, uninstall) and report anything that does without changing it.
+
 ### Series followers count events shown in the series (agreed 2026-11-19)
 
 Nothing tells series followers about new dates yet (they get only the follow
