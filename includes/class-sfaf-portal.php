@@ -75,7 +75,7 @@ class SFAF_Portal {
      * as errors (3.144.1); every other one is the plain flash.
      */
     const FLASH_ERRORS = array(
-        'schedule_time_past', 'bulk_cat_failed', 'delete_needs_cancel', 'series_needs_cancel', 'series_has_waitlist',
+        'schedule_time_past', 'bulk_cat_failed', 'delete_needs_cancel', 'delete_kept', 'report_dates', 'series_needs_cancel', 'series_has_waitlist',
         'cancel_failed', 'duplicate_failed', 'approve_held', 'approve_picture_series', 'approved_picture_failed',
         'organizer_required', 'venue_failed', 'reassign_first', 'reassign_invalid', 'series_slug_refused',
         'series_picture_refused', 'category_failed', 'series_failed', 'faq_set_failed', 'purge_refused',
@@ -926,6 +926,12 @@ class SFAF_Portal {
                 return;
             }
         }
+        // The Reports page's report, a PDF or a CSV (3.152.0).
+        if ( isset( $segments[0], $segments[1] ) && $segments[0] === 'reports' && $segments[1] === 'export' ) {
+            if ( $this->export_reports() ) {
+                return;
+            }
+        }
         if ( isset( $segments[0], $segments[1] ) && $segments[0] === 'optins' && $segments[1] === 'export' ) {
             if ( $this->export_optins_csv() ) {
                 return;
@@ -1000,6 +1006,7 @@ class SFAF_Portal {
             case 'venues':     $this->render_venues( $user ); break;
             case 'organizers': $this->render_organizers( $user ); break;
             case 'faq-sets':   $this->render_faq_sets( $user ); break;
+            case 'reports':    $this->render_reports( $user ); break;
             case 'preferences': $this->render_preferences( $user ); break;
             default:           $this->render_dashboard( $user );
         }
@@ -1361,6 +1368,10 @@ class SFAF_Portal {
                  * has made that decision deliberately at the prompt, and this
                  * is not the place to second-guess it.
                  */
+                // Started, with registrations: kept (3.152.0). See SFAF_Attendance::is_protected().
+                if ( SFAF_Attendance::is_protected( $event_id ) ) {
+                    $this->redirect( 'events/edit/' . $event_id, array( 'msg' => 'delete_kept' ) );
+                }
                 if ( ! SFAF_Cancellation::is_cancelled( $event_id ) && SFAF_Announce::has_registrations( $event_id ) ) {
                     $this->redirect( 'events/edit/' . $event_id, array( 'msg' => 'delete_needs_cancel' ) );
                 }
@@ -2577,6 +2588,19 @@ class SFAF_Portal {
                 }
                 SFAF_Checkin::set_count( $event_id, isset( $_POST['attendance'] ) ? (int) $_POST['attendance'] : 0 );
                 $this->redirect( 'rsvps', array( 'event_id' => $event_id, 'msg' => 'attendance_saved' ) );
+                break;
+
+            /* ---- How many attended? (3.152.0). See SFAF_Attendance. ---- */
+            case 'attended_save':
+                $event_id = isset( $_POST['event_id'] ) ? (int) $_POST['event_id'] : 0;
+                $post     = $event_id ? get_post( $event_id ) : null;
+                if ( ! $post || 'uc_event' !== $post->post_type || ! $this->can_edit_event( $user, $post ) ) {
+                    wp_die( 'Denied' );
+                }
+                if ( SFAF_Attendance::takes_box( $event_id ) && SFAF_Attendance::has_started( $event_id ) ) {
+                    SFAF_Attendance::set_box( $event_id, isset( $_POST['attended'] ) ? (string) wp_unslash( $_POST['attended'] ) : '' );
+                }
+                $this->redirect( 'events/edit/' . $event_id, array( 'msg' => 'attended_saved', 'edit_scope' => 'this' ), 'uc-attendance' );
                 break;
 
             /* ---- Add attendee (3.148.0). See SFAF_RSVP::add_walk_in(). ---- */
@@ -3950,6 +3974,11 @@ class SFAF_Portal {
             SFAF_FAQ_Sets::apply_series_default( $event_id, $faq_default_from );
         }
 
+        // Exclude from reports (3.152.0). The marker says the tick was on the form.
+        if ( isset( $_POST['uc_exclude_present'] ) ) {
+            SFAF_Attendance::set_excluded( $event_id, ! empty( $_POST['uc_exclude_reports'] ) );
+        }
+
         /*
          * GENERATE, ONCE.
          *
@@ -4897,6 +4926,155 @@ class SFAF_Portal {
         exit;
     }
 
+    /**
+     * THE REPORTS PAGE (3.152.0): a series or an organizer, a range, PDF or
+     * CSV. The choices are the series and organizers of the person's own
+     * events, every one for an admin (SFAF_Reports::choices()); the report
+     * counts only the events the event gate gives them.
+     */
+    private function render_reports( $user ) {
+        $this->chrome_open( $user, 'reports' );
+        $choices = SFAF_Reports::choices( $user->ID );
+        $this_fy = SFAF_Reports::fiscal_year( 'this' );
+        $last_fy = SFAF_Reports::fiscal_year( 'last' );
+        $nonce   = wp_create_nonce( 'uc_portal_reports' );
+        ?>
+        <div class="uc-page-head"><h1>Reports</h1></div>
+
+        <section class="uc-section" id="uc-report-make">
+            <div class="uc-section-head">
+                <div>
+                    <h2>Make a report</h2>
+                    <p class="uc-section-sub">Numbers only: no names or contact details.</p>
+                </div>
+            </div>
+            <div class="uc-card">
+                <?php if ( ! $choices['series'] && ! $choices['organizer'] ) : ?>
+                    <p class="uc-empty">None of your events is in a series or has an organizer yet.</p>
+                <?php else : ?>
+                    <form method="get" action="<?php echo esc_url( $this->url( 'reports/export' ) ); ?>" class="uc-reports-form" data-uc-report-form>
+                        <input type="hidden" name="_wpnonce" value="<?php echo esc_attr( $nonce ); ?>" />
+                        <label class="uc-field">
+                            <span class="uc-field-label">Report on</span>
+                            <select name="report_for" required>
+                                <?php foreach ( array( 'series' => 'Series', 'organizer' => 'Organizers' ) as $kind => $group ) : ?>
+                                    <?php if ( $choices[ $kind ] ) : ?>
+                                        <optgroup label="<?php echo esc_attr( $group ); ?>">
+                                            <?php foreach ( $choices[ $kind ] as $tid => $name ) : ?>
+                                                <option value="<?php echo esc_attr( $kind . ':' . (int) $tid ); ?>"><?php echo esc_html( $name ); ?></option>
+                                            <?php endforeach; ?>
+                                        </optgroup>
+                                    <?php endif; ?>
+                                <?php endforeach; ?>
+                            </select>
+                        </label>
+
+                        <fieldset class="uc-field uc-report-range">
+                            <legend class="uc-field-label">Dates</legend>
+                            <label class="uc-radio-row">
+                                <input type="radio" name="range" value="this_fy" checked />
+                                <span>This FY, <?php echo esc_html( SFAF_Reports::range_label( $this_fy[0], $this_fy[1] ) ); ?></span>
+                            </label>
+                            <label class="uc-radio-row">
+                                <input type="radio" name="range" value="last_fy" />
+                                <span>Last FY, <?php echo esc_html( SFAF_Reports::range_label( $last_fy[0], $last_fy[1] ) ); ?></span>
+                            </label>
+                            <label class="uc-radio-row">
+                                <input type="radio" name="range" value="custom" data-uc-report-custom />
+                                <span>Custom</span>
+                            </label>
+                            <div class="uc-field-row uc-report-dates">
+                                <label class="uc-field">
+                                    <span class="uc-field-label">From</span>
+                                    <input type="date" name="from" data-uc-report-date />
+                                </label>
+                                <label class="uc-field">
+                                    <span class="uc-field-label">To</span>
+                                    <input type="date" name="to" data-uc-report-date />
+                                </label>
+                            </div>
+                        </fieldset>
+
+                        <fieldset class="uc-field uc-report-format">
+                            <legend class="uc-field-label">Format</legend>
+                            <label class="uc-radio-row">
+                                <input type="radio" name="format" value="pdf" checked />
+                                <span>PDF</span>
+                            </label>
+                            <label class="uc-radio-row">
+                                <input type="radio" name="format" value="csv" />
+                                <span>CSV, for a spreadsheet</span>
+                            </label>
+                        </fieldset>
+
+                        <div class="uc-form-actions">
+                            <button type="submit" class="uc-btn uc-btn-primary">Download report</button>
+                        </div>
+                    </form>
+                <?php endif; ?>
+            </div>
+        </section>
+        <?php
+        $this->chrome_close();
+    }
+
+    /**
+     * THE REPORT ITSELF (3.152.0): a PDF or a CSV. A series or organizer
+     * the person was not offered is refused; the events counted are the ones
+     * the event gate gives them (SFAF_Reports::event_ids(), which asks
+     * user_can_edit_event() of each), so is_admin_role() is every event.
+     */
+    private function export_reports() {
+        $nonce = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '';
+        if ( ! is_user_logged_in() || ! wp_verify_nonce( $nonce, 'uc_portal_reports' ) ) {
+            return $this->session_ended( 'download' );
+        }
+        $user = wp_get_current_user();
+        if ( ! self::get_role( $user->ID ) ) {
+            wp_die( 'Denied' );
+        }
+        $for     = isset( $_GET['report_for'] ) ? sanitize_text_field( wp_unslash( $_GET['report_for'] ) ) : '';
+        $parts   = explode( ':', $for, 2 );
+        $kind    = 'organizer' === $parts[0] ? 'organizer' : 'series';
+        $term_id = isset( $parts[1] ) ? (int) $parts[1] : 0;
+        $choices = SFAF_Reports::choices( $user->ID );
+        if ( ! $this->is_admin_role( $user ) && ! isset( $choices[ $kind ][ $term_id ] ) ) {
+            wp_die( 'Denied' );
+        }
+
+        $range = isset( $_GET['range'] ) ? sanitize_key( wp_unslash( $_GET['range'] ) ) : 'this_fy';
+        if ( 'custom' === $range ) {
+            $from = isset( $_GET['from'] ) ? sanitize_text_field( wp_unslash( $_GET['from'] ) ) : '';
+            $to   = isset( $_GET['to'] ) ? sanitize_text_field( wp_unslash( $_GET['to'] ) ) : '';
+            if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $from ) || ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $to ) || $from > $to ) {
+                $this->redirect( 'reports', array( 'msg' => 'report_dates' ) );
+            }
+        } else {
+            list( $from, $to ) = SFAF_Reports::fiscal_year( 'last_fy' === $range ? 'last' : 'this' );
+        }
+
+        $d = SFAF_Reports::data( $kind, $term_id, $from, $to, $user->ID );
+        if ( ! $d ) {
+            wp_die( 'That series or organizer no longer exists.' );
+        }
+        $name = SFAF_Reports::filename( $d );
+        if ( isset( $_GET['format'] ) && 'csv' === $_GET['format'] ) {
+            $bytes = SFAF_Reports::csv( $d );
+            header( 'Content-Type: text/csv; charset=utf-8' );
+            header( 'Content-Disposition: attachment; filename="' . $name . '.csv"' );
+        } else {
+            $bytes = SFAF_Reports::pdf( $d );
+            if ( '' === $bytes ) {
+                wp_die( 'The report could not be made: its fonts are missing from the plugin.' );
+            }
+            header( 'Content-Type: application/pdf' );
+            header( 'Content-Disposition: inline; filename="' . $name . '.pdf"' );
+        }
+        header( 'Content-Length: ' . strlen( $bytes ) );
+        echo $bytes; // phpcs:ignore WordPress.Security.EscapeOutput -- a file's bytes
+        exit;
+    }
+
     private function export_optins_csv() {
         $nonce = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '';
         if ( ! is_user_logged_in() || ! wp_verify_nonce( $nonce, 'uc_portal_export' ) ) {
@@ -5186,6 +5364,8 @@ class SFAF_Portal {
         if ( ! $is_admin && $review_ids ) {
             $nav['pending'] = array( 'Pending', 'pending', 'clock' );
         }
+        // Reports (3.152.0): everybody, each on the series and organizers of their own events.
+        $nav['reports'] = array( 'Reports', 'reports', 'book' );
         // Everybody's own, last (3.102.0).
         $nav['preferences'] = array( 'Preferences', 'preferences', 'bell' );
 
@@ -5495,6 +5675,9 @@ class SFAF_Portal {
             // Preferences (3.102.0).
             'prefs_saved'   => 'Preferences saved.',
             'attendance_saved' => 'Attendance saved.',
+            'attended_saved'   => 'Attendance saved.',
+            'delete_kept'      => 'People registered for this event and it has started, so it cannot be deleted.',
+            'report_dates'     => 'Choose a From date and a To date, with From first.',
             'attendee_added'   => 'Added and checked in. Nothing was sent to them.',
             'password_changed' => 'Password changed. You are still signed in.',
         );
@@ -8702,8 +8885,16 @@ class SFAF_Portal {
                              * control that would be refused.
                              */
                             $row_imported = ( '' !== (string) get_post_meta( $id, SFAF_Sources::META_SOURCE, true ) );
+                            // Started, with registrations: no Delete at all (3.152.0).
+                            $row_kept = SFAF_Attendance::is_protected( $id );
                             ?>
-                            <?php if ( $blocked && $row_imported ) : ?>
+                            <?php if ( $row_kept ) : ?>
+                                <span class="uc-icon-action uc-icon-action-locked"
+                                      title="People registered for this event and it has started, so it cannot be deleted.">
+                                    <?php echo sfaf_icon( 'lock', array( 'size' => '17px' ) ); ?>
+                                    <span class="uc-visually-hidden">Registered and started, so it cannot be deleted.</span>
+                                </span>
+                            <?php elseif ( $blocked && $row_imported ) : ?>
                                 <span class="uc-icon-action uc-icon-action-locked"
                                       title="<?php echo esc_attr(
                                           $rsvp_n . ( 1 === $rsvp_n ? ' person is' : ' people are' )
@@ -15933,6 +16124,8 @@ class SFAF_Portal {
                         <?php endif; ?>
                     </div>
                     </div>
+                    <?php // How many attended? (3.152.0): Edit event, once it has started. ?>
+                    <?php $this->render_attendance_box( $event_id ); ?>
                 </section>
 
                 <?php
@@ -15979,6 +16172,8 @@ class SFAF_Portal {
                 <section class="uc-bento-card" data-uc-card="classification">
                     <h2 class="uc-bento-title">Classification</h2>
                     <?php $placed = array_merge( $placed, $this->render_manager_fields( $mgr_ctx, array( 'category', 'organizer' ), $placed ) ); ?>
+                    <?php // Exclude from reports (3.152.0), on Add event and Edit event. ?>
+                    <?php $this->render_exclude_tick( $event_id ); ?>
                 </section>
 
                 <?php
@@ -16454,8 +16649,70 @@ class SFAF_Portal {
             $this->render_cancel_card( $user, $event_id, 'panel' );
             $this->render_delete_card( $user, $event_id );
         }
+        // The form How many attended? posts (3.152.0), outside the event form.
+        $this->render_attendance_form( $event_id );
 
         $this->chrome_close();
+    }
+
+    /**
+     * EXCLUDE FROM REPORTS (3.152.0), in the Classification card on Add event
+     * and Edit event. See SFAF_Attendance.
+     */
+    private function render_exclude_tick( $event_id ) {
+        $on = $event_id && SFAF_Attendance::is_excluded( (int) $event_id );
+        ?>
+        <input type="hidden" name="uc_exclude_present" value="1" />
+        <label class="uc-check uc-exclude-reports">
+            <input type="checkbox" name="uc_exclude_reports" value="1" <?php checked( $on ); ?> />
+            Exclude from reports
+        </label>
+        <p class="uc-hint">For an invitation or promotion rather than programming, such as a booth at a street fair. Not counted in reports, and no attendance reminder is sent.</p>
+        <?php
+    }
+
+    /** Whether Edit event draws How many attended? for this event. */
+    private function shows_attendance_box( $event_id ) {
+        $event_id = (int) $event_id;
+        return $event_id && SFAF_Attendance::takes_box( $event_id ) && SFAF_Attendance::has_started( $event_id );
+    }
+
+    /**
+     * HOW MANY ATTENDED? (3.152.0), in the RSVP card of an event that takes
+     * no RSVPs here or was imported, once it has started. Its own Save, which
+     * posts the form render_attendance_form() draws after the event form.
+     */
+    private function render_attendance_box( $event_id ) {
+        if ( ! $this->shows_attendance_box( $event_id ) ) {
+            return;
+        }
+        $form = 'uc-attended-form-' . (int) $event_id;
+        $n    = SFAF_Attendance::box( (int) $event_id );
+        ?>
+        <div class="uc-attendance-box" id="uc-attendance" data-uc-saved-action="attendance">
+            <label class="uc-field">
+                <span class="uc-field-label">How many attended?</span>
+                <input type="number" name="attended" min="0" step="1" inputmode="numeric" form="<?php echo esc_attr( $form ); ?>"
+                       value="<?php echo null === $n ? '' : (int) $n; ?>" />
+            </label>
+            <div class="uc-form-actions uc-attendance-actions">
+                <button type="submit" class="uc-btn" form="<?php echo esc_attr( $form ); ?>">Save attendance</button>
+            </div>
+        </div>
+        <?php
+    }
+
+    private function render_attendance_form( $event_id ) {
+        if ( ! $this->shows_attendance_box( $event_id ) ) {
+            return;
+        }
+        ?>
+        <form method="post" action="<?php echo esc_url( $this->url( 'events' ) ); ?>" id="uc-attended-form-<?php echo (int) $event_id; ?>" data-uc-saved-action="attendance">
+            <input type="hidden" name="uc_action" value="attended_save" />
+            <input type="hidden" name="event_id" value="<?php echo (int) $event_id; ?>" />
+            <?php wp_nonce_field( 'uc_portal_attended_save', 'uc_nonce' ); ?>
+        </form>
+        <?php
     }
 
     /**
@@ -16480,6 +16737,10 @@ class SFAF_Portal {
         }
         $post = get_post( $event_id );
         if ( ! $post || 'uc_event' !== $post->post_type || ! $this->can_edit_event( $user, $post ) ) {
+            return;
+        }
+        if ( SFAF_Attendance::is_protected( $event_id ) ) {
+            // Started, with registrations (3.152.0): render_delete_card() says so.
             return;
         }
         if ( ! SFAF_Cancellation::is_cancelled( $event_id ) && SFAF_Announce::has_registrations( $event_id ) ) {
@@ -16510,6 +16771,7 @@ class SFAF_Portal {
 
         $blocked = ( ! SFAF_Cancellation::is_cancelled( $event_id )
             && SFAF_Announce::has_registrations( $event_id ) );
+        $kept    = SFAF_Attendance::is_protected( $event_id );
         ?>
         <?php
         /*
@@ -16521,7 +16783,9 @@ class SFAF_Portal {
          */
         ?>
         <div class="uc-delete-block">
-            <?php if ( $blocked ) : ?>
+            <?php if ( $kept ) : ?>
+                <p class="uc-hint">People registered for this event and it has started, so it cannot be deleted.</p>
+            <?php elseif ( $blocked ) : ?>
                 <p class="uc-hint">
                     People are registered for this one, so it cannot be deleted. Cancel it above:
                     that keeps the registrations, closes new ones, and offers to tell everybody who signed up.
@@ -19913,7 +20177,7 @@ class SFAF_Portal {
         <div class="uc-card">
             <div class="uc-card-head"><h2><?php echo count( $rsvps ); ?> registrations</h2><?php if ( $event && ! empty( $ck_edit ) ) { $this->render_add_attendee( $user, $event_id ); } ?></div>
             <?php if ( $event && ! empty( $ck_edit ) ) : // Check-in, above the table (3.110.1). ?>
-                <div class="uc-checkin-bar" data-uc-checkin-bar>
+                <div class="uc-checkin-bar" id="uc-checkin" data-uc-checkin-bar>
                     <form method="post" action="<?php echo esc_url( $this->url( 'rsvps' ) ); ?>" class="uc-checkin-mode" aria-label="How to record who came">
                         <input type="hidden" name="uc_action" value="checkin_mode" />
                         <?php wp_nonce_field( 'uc_portal_checkin_mode', 'uc_nonce' ); ?>

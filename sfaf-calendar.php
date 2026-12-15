@@ -194,6 +194,9 @@ $sfaf_includes = array(
     // The post-event report as a PDF, and the writer it draws with (3.148.0).
     'includes/class-sfaf-pdf.php',
     'includes/class-sfaf-event-report.php',
+    // Recorded attendance, Exclude from reports, the attendance reminder, and the Reports page's report (3.152.0).
+    'includes/class-sfaf-attendance.php',
+    'includes/class-sfaf-reports.php',
     'includes/sfaf-sample-data.php',
     // Updates from GitHub releases. Last, because it depends on SFAF_VERSION
     // and on nothing else in the plugin.
@@ -282,6 +285,8 @@ function sfaf_init() {
     // Deleted events (3.146.0), and team admins told of changes (3.146.0).
     SFAF_Deleted::register();
     SFAF_Team_Alerts::register();
+    // A started event with registrations cannot be deleted (3.152.0).
+    SFAF_Attendance::register();
 
     // The public event request form. A front-end query var, like the cancel
     // link, so no rewrite rule and no REST route: see the note in the class.

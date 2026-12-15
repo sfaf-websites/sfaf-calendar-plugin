@@ -446,6 +446,14 @@ class SFAF_Cron {
                 'on'       => '__return_true',
                 'off'      => '',
             ),
+            /* THE ATTENDANCE REMINDER (3.152.0). See SFAF_Attendance. */
+            'attendance' => array(
+                'label'    => 'Attendance reminders',
+                'plain'    => 'At 9 am, the morning after an event with no attendance recorded, emails the people who get its notifications, with one follow-up three days later. Not for canceled, imported or excluded events.',
+                'callback' => array( 'SFAF_Attendance', 'run' ),
+                'on'       => '__return_true',
+                'off'      => '',
+            ),
             'fetch'     => array(
                 'label'    => 'Fetch from sources',
                 'plain'    => 'Brings in new and changed events from Eventbrite, GoFundMe Pro and EveryAction. EveryAction also needs its own Auto-Import switch on.',

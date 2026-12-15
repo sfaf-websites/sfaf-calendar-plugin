@@ -19,7 +19,8 @@
  *      except embed.js's EMBED_JS_VERSION line, and the caladmin files in
  *      CALADMIN_ONLY, which no public calendar page loads.
  *
- * BASE is the release compared against: 3.151.0's released commit, b4f779a4, for 3.151.1
+ * BASE is the release compared against: 3.151.1's released commit, 4db64e22, for 3.152.0
+ * (3.151.0's, b4f779a4, for 3.151.1)
  * (3.150.0's, a1a82ef3, for 3.151.0; 3.149.0's, 4f47a7b3, for 3.150.0)
  * (3.148.0's, d9d771cc, for 3.149.0; 3.147.0's, 5d4b4b9c, for 3.148.0; 3.146.0's, 701e08ea, for 3.147.0; 3.145.0's, 7806179b, for 3.146.0)
  * (3.144.2's, 9ef4d7d1, for 3.145.0)
@@ -68,14 +69,15 @@
  * name, in ALLOWED or ALLOWED_FILES.
  */
 
-const BASE      = 'b4f779a4';
-const BASE_NAME = '3.151.0';
+const BASE      = '4db64e22';
+const BASE_NAME = '3.151.1';
 
 /* Files under public/ and templates/ a release means to change, as path =>
    why. Probe A still compares every embed answer, so none of these can reach
    the embed unseen. */
 const ALLOWED_FILES = array(
-    'public/css/calendar.css' => 'a closed day pale pink, faintly striped, and its event times and out-of-month number in Dark Gray (3.151.1)',
+    // None in 3.152.0: Reports, How many attended? and Exclude from reports are portal.css, portal.js and caladmin, CALADMIN_ONLY.
+    // 3.151.1 named public/css/calendar.css, a closed day pale pink, faintly striped, and its event times and out-of-month number in Dark Gray.
     // None in 3.151.0: keeping the place, New replies and Mark as read are portal.css, portal.js and caladmin, CALADMIN_ONLY.
     // 3.150.0 named public/js/calendar.js, a block naming series and categories sending only the visitor's category.
     // 3.149.0 named public/js/calendar.js, the RSVP form asking for a last name when the event ticks it.
@@ -111,6 +113,8 @@ const CALADMIN_ONLY = array( 'public/css/portal.css', 'public/js/portal.js', 'pu
 
 /* Differences a release means to make, as 'key path' => why. None in 3.113.0 to 3.113.2. */
 const ALLOWED = array(
+    // 3.152.0: the attendance reminder, a scheduled email to staff; it is listed with the other tasks and changes no embed answer.
+    'cron_tasks > attendance' => 'the attendance reminder (3.152.0), staff email only',
     // 3.147.0: several series in one snippet, data-series="12,34". The route's series argument is a string read by
     // SFAF_Shortcodes::series_list(), so a list is not refused as not an integer; one number reads as absint() read it.
     'rest > sfaf-calendar/v1/embed > args > series > type'              => 'a string, so a list of series is accepted',
@@ -126,6 +130,7 @@ $root    = str_replace( '\\', '/', dirname( __DIR__ ) );
    this tree's text (3.113.8). Applied to the base's answers before they are
    compared, so the embed may differ by exactly these and by nothing else. */
 const EXPECTED_EDITS = array(
+    // None in 3.152.0: caladmin only.
     // None in 3.151.1: a closed day's look is calendar.css alone; every embed answer is 3.151.0's.
     // None in 3.151.0: caladmin only.
     // None in 3.150.0: no probe snippet names a category; release-31500-test proves one category, and series alone, unchanged.

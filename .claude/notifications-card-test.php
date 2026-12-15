@@ -109,7 +109,8 @@ nc( (string) get_post_meta( $new, '_uc_email_replyto', true ), 'events@example.o
  * conditional control that the page can draw is drawn.
  * ======================================================================== */
 // View event page, its copy icon and Preview, at the top of Edit event (3.122.0).
-$SAVED_ACTIONS = array( 'manage-series', 'edit-schedule', 'cancel', 'delete', 'faq-form', 'rsvp-list', 'private-link', 'view-page', 'copy-link', 'preview' );
+// How many attended? (3.152.0): a saved event that has started, its own form.
+$SAVED_ACTIONS = array( 'manage-series', 'edit-schedule', 'cancel', 'delete', 'faq-form', 'rsvp-list', 'private-link', 'view-page', 'copy-link', 'preview', 'attendance' );
 // Add event's team rule (3.141.0): the creator's team, or a team before saving.
 $ADD_ONLY      = array( 'series-prefill', 'team-rule' );
 

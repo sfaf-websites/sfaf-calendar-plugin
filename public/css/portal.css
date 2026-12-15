@@ -5884,3 +5884,16 @@ body.uc-modal-open { overflow: hidden; }
 .uc-walkin .uc-walkin-consent > span > [hidden] { display: none; }
 .uc-walkin .uc-dialog-actions .uc-btn { min-height: 44px; }
 .uc-report-ask .uc-report-form { display: flex; flex-direction: column; gap: 4px; }
+
+/* ---- Reports, and How many attended? (3.152.0) ---------------------------- */
+/* The Reports page's form; .uc-report-form is the RSVP page's report, a different form. */
+.uc-reports-form { max-width: 560px; }
+.uc-reports-form > .uc-field { margin: 0 0 18px; }
+.uc-reports-form fieldset.uc-field { border: 0; padding: 0; min-width: 0; }
+.uc-reports-form legend.uc-field-label { padding: 0; margin-bottom: 8px; }
+.uc-report-dates { flex-wrap: wrap; margin: 8px 0 0 24px; }
+.uc-report-dates .uc-field { flex: 1 1 140px; min-width: 0; margin-bottom: 0; }
+.uc-report-dates input[type="date"] { width: 100%; min-width: 0; }
+.uc-attendance-box { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--p-border); }
+.uc-attendance-box .uc-field { max-width: 220px; margin-bottom: 0; }
+.uc-attendance-box .uc-attendance-actions { justify-content: flex-start; margin-top: 10px; padding-top: 0; border-top: 0; }

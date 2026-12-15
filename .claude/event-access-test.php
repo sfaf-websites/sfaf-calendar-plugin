@@ -588,6 +588,7 @@ $ALLOWED = array(
     'POST:checkin_toggle'         => array( 'event' ),    // 3.110.0: the row's event, the event gate
     'POST:attendance_save'        => array( 'event' ),    // 3.110.0
     'POST:add_attendee'           => array( 'event' ),    // 3.148.0: SFAF_RSVP::add_walk_in(), the event gate
+    'POST:attended_save'          => array( 'event' ),    // 3.152.0: How many attended?, the event gate
     'POST:registrant_mail_preview' => array( 'event' ),   // 3.110.0: SFAF_Registrant_Mail, the event gate
     'POST:registrant_mail_send'   => array( 'event' ),    // 3.110.0
     'POST:text_registrants_send'  => array( 'event' ),    // 3.130.0: SFAF_Texts, the event gate
@@ -764,6 +765,25 @@ if ( ! preg_match( '#function export_report\s*\(\s*\)\s*\{#', $portal, $fm, PREG
     }
     if ( in_array( 'viewall', $gates, true ) ) {
         $fails[] = 'GET:rsvps/report asks can_view_all, a second rule beside the event gate.';
+    }
+}
+
+/*
+ * THE REPORTS PAGE'S REPORT (3.152.0), GET:reports/export: an admin's is every
+ * event; anybody else's is a series or organizer they were offered, and only
+ * the events the event gate gives them, asked of each in SFAF_Reports.
+ */
+if ( ! preg_match( '#function export_reports\s*\(\s*\)\s*\{#', $portal, $fm, PREG_OFFSET_CAPTURE ) ) {
+    $fails[] = 'GET:reports/export: export_reports() not found';
+} else {
+    $gates = gate_keys( substr( $portal, $fm[0][1], 2500 ) );
+    if ( ! in_array( 'caladmin', $gates, true ) || ! in_array( 'access', $gates, true ) ) {
+        $fails[] = 'PLANT R.2: GET:reports/export does not ask for calendar access and keep every event to admins.';
+    }
+    $rep = file_get_contents( dirname( __DIR__ ) . '/includes/class-sfaf-reports.php' );
+    $ev  = strpos( $rep, 'public static function event_ids(' );
+    if ( false === $ev || ! in_array( 'event', gate_keys( substr( $rep, $ev, 2000 ) ), true ) ) {
+        $fails[] = 'PLANT R.3: SFAF_Reports::event_ids() does not ask the event gate of each event, so a report could count events its reader cannot see.';
     }
 }
 

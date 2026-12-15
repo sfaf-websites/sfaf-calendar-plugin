@@ -115,6 +115,8 @@ $pages = array(
     'caladmin-preferences' => cs_screen( 'render_preferences', array( $user ) ),
     'caladmin-optins'      => cs_screen( 'render_optins', array( $user ) ),
     'caladmin-email-templates' => cs_screen( 'render_email_templates', array( $user ) ),
+    // The Reports page (3.152.0).
+    'caladmin-reports'     => cs_screen( 'render_reports', array( $user ) ),
     /* Added for the component sweep (3.112.1), which reads these pages too.
        Its two closed-day screens came with 3.112.0 and are set aside (3.113.0). */
     'caladmin-series-remove'   => cs_screen( 'render_series_remove', array( $user, 11 ) ),

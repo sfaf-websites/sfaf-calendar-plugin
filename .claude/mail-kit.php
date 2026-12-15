@@ -430,6 +430,8 @@ eval( 'class SFAF_Portal {'
     . mk_lift( $mk_port, 'public static function user_can_view_all(' )
     . mk_lift( $mk_port, 'public static function user_can_edit_event(' )
     . mk_lift( $mk_port, 'public static function link(' )
+    // Every event a person has (3.152.0): the Reports page's choices ask it.
+    . mk_lift( $mk_port, 'public static function user_event_ids(' )
     . '}' );
 
 /* The opt-ins as the RSVP path calls them (3.124.0: the ticks travel as one string). */
