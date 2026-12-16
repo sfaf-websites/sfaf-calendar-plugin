@@ -9438,6 +9438,61 @@ Decisions settled in conversation that have no code yet. They live here because
 a chat ends and this file does not. Move an entry into the body of this document
 when it ships, and delete it here.
 
+### Analytics dashboard, 3.153.0 (agreed 2026-12-16, held at step 0)
+
+caladmin only; the embed must not change (embed-identity-test.php against
+3.152.0). Nothing else goes in that release.
+
+**Held: teams are not linked to organizers.** Non-admins are to see analytics
+at their team's organizer level, and nothing in the calendar says which
+organizers a team has. The only link is an organizer's single Review team
+(`_sfaf_review_team`, 3.111.0), which decides who approves that organizer's
+submissions; it is not an ownership link and is not to be reused as one on a
+guess. The access part waits until Mark chooses how teams get organizers.
+
+1. **Analytics page** replaces the 3.152.0 Reports page, keeps its
+   calculations, and its old address redirects to Analytics. Range: This
+   month, This FY, Last FY (FY is July 1 to June 30), or custom. Filters:
+   organizer, series, category; they combine, show as chips with "Clear
+   filters", and the whole page updates together.
+   - Tiles: events held, total attendance, unique people, average attendance
+     per event; attendance rate (registered and came), walk-ins, hours of
+     programming, canceled; % of events taking RSVPs here; emails, texts and
+     WhatsApp messages sent. On This FY each tile shows the change against the
+     same period of the previous FY.
+   - Charts: attendance by month; attendance by organizer, or by series once
+     an organizer is chosen; language split (English, Spanish); updates chosen
+     (email only, text, WhatsApp); how people came (registered, walk-in).
+   - Table by organizer, or by series once one is chosen: events, attended,
+     unique people, attendance rate.
+   - Clicking a bar or table row filters the page to it. Clicking a tile, or
+     any number standing for a set of events, lists those events, each linked.
+   - 3.152.0 rules hold: "Exclude from reports" events are left out; "Enter a
+     count" and "How many attended?" add to attendance, not to unique people;
+     events with nothing recorded count as held, attendance unknown, and the
+     page says so briefly.
+2. **Gaps**, each a count for the current filters and dates, clicking lists
+   the events: no attendance recorded (past, no check-ins, no count); RSVPs but
+   no check-in; published late (live less than 7 days before start); few or no
+   registrations (published, RSVPs here, within 3 days of the event, threshold
+   to be agreed); no picture (none of its own and none on the series); high
+   no-show rate (series level, threshold to be agreed); unanswered text or
+   WhatsApp replies unread after 3 days; full or waitlisted.
+3. **Message counts**: no send log exists today. Start recording emails,
+   texts and WhatsApp messages sent by the calendar at release, and the
+   dashboard says from which date the counts run. Never estimate.
+4. **Who sees what**: admins open on all of SFAF and filter to anything;
+   everyone else opens on their team's organizers and those organizers' series
+   and events, and filters only within that (depends on the held decision).
+5. **Save view as PDF** (green, top right): SFAF-branded, exactly what is on
+   screen, range and filters listed at the top; "Include event list" tick, off
+   by default, adds date, title, registered, attended, walk-ins. No attendee
+   names. **CSV** of the current view.
+
+Release gate: every standard check, browser checks at 1280, 430 and 390px, the
+login and name check, the shrink check. Any failure, even one that passes on a
+rerun, stops the release for Mark.
+
 ### Series followers count events shown in the series (agreed 2026-11-19)
 
 Nothing tells series followers about new dates yet (they get only the follow
