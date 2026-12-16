@@ -200,7 +200,7 @@ $plants = array(
         array( $AN, "\$pdf->fit( 'r', 9, (string) \$r[ \$i ], \$c[1] - 6 )", "(string) \$r[ \$i ]" ),
     ) ),
     'a tile\'s change drawn over its figure' => array( $T, 'PLANT O.6', array(
-        array( $AN, "            \$pdf->text( \$tx + 10, \$ty + 56, ", "            \$pdf->text( \$tx + 10, \$ty + 36, " ),
+        array( $AN, "                \$pdf->text( \$tx + 8, \$ty + 56, ", "                \$pdf->text( \$tx + 8, \$ty + 36, " ),
     ) ),
     'no filters at the top of the PDF' => array( $T, 'PLANT O.7', array(
         array( $AN, "foreach ( \$pdf->wrap( 'r', 10, self::filters_line( \$d ), \$W ) as \$line ) {", "foreach ( \$pdf->wrap( 'r', 10, '', \$W ) as \$line ) {" ),
