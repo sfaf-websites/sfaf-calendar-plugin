@@ -7,8 +7,10 @@
  * Plants, one at a time, a fault in each part of 3.152.0 (the report's
  * figures, the fiscal year, access, names in the output, the PDF's layout,
  * the reminder, what cannot be deleted, Exclude from reports, How many
- * attended?, the Reports page, the embed left alone) and runs the check that
- * must catch it. Every file is put back from memory. Commit first, and never
+ * attended?) and runs the check that must catch it. The Reports page, the
+ * output files, the export's gate and the embed went with the page to
+ * plant-31530.php in 3.153.0; the figures and access are read through
+ * SFAF_Analytics, so their plants for scope and choices name its file. Every file is put back from memory. Commit first, and never
  * run this while run-all.sh is running.
  */
 
@@ -25,11 +27,12 @@ $L  = 'release-31520-live.php --run';
 $I  = 'embed-identity-test.php';
 $A  = 'event-access-test.php';
 $SR = 'includes/class-sfaf-series.php';
+$AN = 'includes/class-sfaf-analytics.php';
 
 $plants = array(
     /* F. The figures. */
     'a canceled event counted as held' => array( $T, 'PLANT F.1', array(
-        array( $RP, "            if ( SFAF_Cancellation::is_cancelled( \$id ) ) {\n                \$t['canceled']++;\n                continue;\n            }", "            if ( false ) {\n                \$t['canceled']++;\n                continue;\n            }" ),
+        array( $RP, "            if ( SFAF_Cancellation::is_cancelled( \$id ) ) {\n                \$t['canceled']++;", "            if ( false ) {\n                \$t['canceled']++;" ),
     ) ),
     'an upcoming event counted as held' => array( $T, 'PLANT F.1', array(
         array( $RP, "            if ( ! sfaf_event_has_ended( \$id ) ) {\n                \$t['upcoming']++;", "            if ( false ) {\n                \$t['upcoming']++;" ),
@@ -62,7 +65,7 @@ $plants = array(
         array( $RP, "        if ( \$t['unknown'] ) {\n            \$out[]", "        if ( false ) {\n            \$out[]" ),
     ) ),
     'an excluded event counted' => array( $T, 'PLANT F.1', array(
-        array( $RP, "            if ( SFAF_Attendance::is_excluded( \$id ) || ! SFAF_Portal::user_can_edit_event( (int) \$user_id, \$id ) ) {", "            if ( ! SFAF_Portal::user_can_edit_event( (int) \$user_id, \$id ) ) {" ),
+        array( $AN, "|| SFAF_Attendance::is_excluded( \$id ) || ! self::in_scope(", "|| ! self::in_scope(" ),
     ) ),
 
     /* Y. The fiscal year. */
@@ -75,32 +78,10 @@ $plants = array(
 
     /* A. Access. */
     'every series offered to everybody' => array( $T, 'PLANT A.1', array(
-        array( $RP, "        if ( 'admin' === SFAF_Portal::get_role( \$user_id ) ) {\n            foreach ( SFAF_Series::all()", "        if ( true ) {\n            foreach ( SFAF_Series::all()" ),
+        array( $AN, "        if ( 'all' === \$scope['how'] ) {\n            foreach ( SFAF_Organizers::all()", "        if ( true ) {\n            foreach ( SFAF_Organizers::all()" ),
     ) ),
     'somebody else\'s events in the report' => array( $T, 'PLANT A.2', array(
-        array( $RP, "            if ( SFAF_Attendance::is_excluded( \$id ) || ! SFAF_Portal::user_can_edit_event( (int) \$user_id, \$id ) ) {", "            if ( SFAF_Attendance::is_excluded( \$id ) ) {" ),
-    ) ),
-    'the gate left out of event_ids, in the source' => array( $A, 'PLANT R.3', array(
-        array( $RP, "            if ( SFAF_Attendance::is_excluded( \$id ) || ! SFAF_Portal::user_can_edit_event( (int) \$user_id, \$id ) ) {", "            if ( SFAF_Attendance::is_excluded( \$id ) ) {" ),
-    ) ),
-    'the export open to anybody signed in' => array( $A, 'PLANT R.2', array(
-        array( $PT, "        \$user = wp_get_current_user();\n        if ( ! self::get_role( \$user->ID ) ) {\n            wp_die( 'Denied' );\n        }\n        \$for ", "        \$user = wp_get_current_user();\n        \$for " ),
-        array( $PT, "        if ( ! \$this->is_admin_role( \$user ) && ! isset( \$choices[ \$kind ][ \$term_id ] ) ) {", "        if ( false && ! isset( \$choices[ \$kind ][ \$term_id ] ) ) {" ),
-    ) ),
-
-    /* O. The output. */
-    'a name in the CSV' => array( $T, 'PLANT O.1', array(
-        array( $RP, "                'walkins'    => \$walk,\n            );", "                'walkins'    => \$walk,\n                'who'        => implode( ' ', array_map( function ( \$x ) { return \$x->first_name . ' ' . \$x->email; }, \$regs ) ),\n            );" ),
-        array( $RP, "                \$r['walkins'],\n            ) );", "                \$r['walkins'],\n                \$r['who'],\n            ) );" ),
-    ) ),
-    'a registrant field in the rows' => array( $T, 'PLANT O.2', array(
-        array( $RP, "                'walkins'    => \$walk,\n            );", "                'walkins'    => \$walk,\n                'email'      => '',\n            );" ),
-    ) ),
-    'a long title not cut to its column' => array( $T, 'PLANT O.3', array(
-        array( $RP, "\$pdf->fit( 'r', 9.5, \$r['title'], \$cols['title'][1] - 8 )", "\$r['title']" ),
-    ) ),
-    'a figure drawn over its label' => array( $T, 'PLANT O.4', array(
-        array( $RP, "            \$pdf->text( \$tx + 10, \$ty + 42, ", "            \$pdf->text( \$tx + 10, \$ty + 19, " ),
+        array( $AN, "        return SFAF_Portal::user_can_edit_event( (int) \$user_id, (int) \$event_id );\n    }", "        return true;\n    }" ),
     ) ),
 
     /* N. The reminder. */
@@ -235,27 +216,6 @@ $plants = array(
         array( $PT, "<label class=\"uc-check uc-exclude-reports\">", "<label class=\"uc-check uc-exclude-reports\" style=\"position:absolute;left:-900px\">" ),
     ) ),
 
-    /* P. The Reports page. */
-    'no Reports in the sidebar' => array( $E, 'PLANT P.1', array(
-        array( $PT, "        \$nav['reports'] = array( 'Reports', 'reports', 'book' );\n", '' ),
-    ) ),
-    'Last FY missing' => array( $E, 'PLANT P.4', array(
-        array( $PT, "name=\"range\" value=\"last_fy\"", "name=\"range_\" value=\"last_fy\"" ),
-    ) ),
-    'typing a date leaves the FY ticked, in Chrome' => array( $L, 'PLANT R:', array(
-        array( $PJ, "if (custom && box.value) { custom.checked = true; }", "" ),
-    ) ),
-    'From and To on top of each other, in Chrome' => array( $L, 'PLANT R:', array(
-        array( $PC, ".uc-report-dates .uc-field { flex: 1 1 140px; min-width: 0; margin-bottom: 0; }", ".uc-report-dates .uc-field { flex: 1 1 140px; min-width: 0; margin-bottom: 0; margin-right: -400px; }" ),
-    ) ),
-    'the form wider than the screen, in Chrome' => array( $L, 'PLANT R:', array(
-        array( $PC, ".uc-reports-form { max-width: 560px; }", ".uc-reports-form { max-width: 560px; min-width: 700px; }" ),
-    ) ),
-
-    /* The embed. */
-    'a public file changes' => array( $I, 'differs from 3.151.1', array(
-        array( $EJ, " *        data-category=\"support-groups\"\n", " *        data-category=\"support-groups\" \n" ),
-    ) ),
 );
 $missed = 0;
 $only = isset( $argv[1] ) ? $argv[1] : '';

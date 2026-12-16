@@ -458,11 +458,11 @@ $names = array( 'Quorra', 'quorra@example.org', 'Deviq', '555-0101', '4155550101
 $hit = function ( $s ) use ( $names ) { $o = array(); foreach ( $names as $n ) { if ( false !== stripos( $s, $n ) ) { $o[] = $n; } } return $o; };
 t( 'PLANT O.1: no name, email or phone anywhere in what the page is drawn from', $hit( serialize( $v ) ), array() );
 $csv = SFAF_Analytics::csv( $v );
-t( 'PLANT O.2: none in the CSV', $hit( $csv ), array() );
+$withlist = SFAF_Analytics::csv( an( $admin, wide( array( 'organizer' => $O1, 'events' => '1', 'list' => 'held' ) ) ) );
+t( 'PLANT O.2: none in the CSV, with a list and the event list in it', $hit( $csv . $withlist ), array() );
 t( 'O: the CSV opens with who, when and the filters', array_slice( explode( "\n", $csv ), 0, 4 ), array( 'Analytics,"All of SFAF"', 'From,' . d( -30 ), 'To,' . d( 30 ), 'Organizer,Prevention' ) );
 t( 'O: then the figures', array( false !== strpos( $csv, "\"Events held\",2,\n" ), false !== strpos( $csv, "\"Total attendance\",12,\n" ) ), array( true, true ) );
 t( 'PLANT O.3: the event list only when ticked', array( substr_count( $csv, 'Date,Event,Registered,Attended,Walk-ins' ), substr_count( SFAF_Analytics::csv( an( $admin, wide( array( 'organizer' => $O1, 'events' => '1' ) ) ) ), 'Date,Event,Registered,Attended,Walk-ins' ) ), array( 0, 1 ) );
-$withlist = SFAF_Analytics::csv( an( $admin, wide( array( 'organizer' => $O1, 'events' => '1', 'list' => 'held' ) ) ) );
 t( 'PLANT O.4: a title is never a formula', array( false !== strpos( $withlist, ",=HYPERLINK" ), false !== strpos( $withlist, "'=HYPERLINK" ) ), array( false, true ) );
 $pdf = SFAF_Analytics::pdf( $v );
 t( 'O: a PDF', array( substr( $pdf, 0, 5 ), rtrim( substr( $pdf, -6 ) ) ), array( '%PDF-', '%%EOF' ) );

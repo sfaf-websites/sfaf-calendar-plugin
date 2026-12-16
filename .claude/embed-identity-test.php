@@ -19,7 +19,8 @@
  *      except embed.js's EMBED_JS_VERSION line, and the caladmin files in
  *      CALADMIN_ONLY, which no public calendar page loads.
  *
- * BASE is the release compared against: 3.151.1's released commit, 4db64e22, for 3.152.0
+ * BASE is the release compared against: 3.152.0's released commit, ca73d747, for 3.153.0
+ * (3.151.1's, 4db64e22, for 3.152.0)
  * (3.151.0's, b4f779a4, for 3.151.1)
  * (3.150.0's, a1a82ef3, for 3.151.0; 3.149.0's, 4f47a7b3, for 3.150.0)
  * (3.148.0's, d9d771cc, for 3.149.0; 3.147.0's, 5d4b4b9c, for 3.148.0; 3.146.0's, 701e08ea, for 3.147.0; 3.145.0's, 7806179b, for 3.146.0)
@@ -69,13 +70,14 @@
  * name, in ALLOWED or ALLOWED_FILES.
  */
 
-const BASE      = '4db64e22';
-const BASE_NAME = '3.151.1';
+const BASE      = 'ca73d747';
+const BASE_NAME = '3.152.0';
 
 /* Files under public/ and templates/ a release means to change, as path =>
    why. Probe A still compares every embed answer, so none of these can reach
    the embed unseen. */
 const ALLOWED_FILES = array(
+    // None in 3.153.0: Analytics and a team's organizers are portal.css, portal.js and caladmin, CALADMIN_ONLY.
     // None in 3.152.0: Reports, How many attended? and Exclude from reports are portal.css, portal.js and caladmin, CALADMIN_ONLY.
     // 3.151.1 named public/css/calendar.css, a closed day pale pink, faintly striped, and its event times and out-of-month number in Dark Gray.
     // None in 3.151.0: keeping the place, New replies and Mark as read are portal.css, portal.js and caladmin, CALADMIN_ONLY.
@@ -130,6 +132,7 @@ $root    = str_replace( '\\', '/', dirname( __DIR__ ) );
    this tree's text (3.113.8). Applied to the base's answers before they are
    compared, so the embed may differ by exactly these and by nothing else. */
 const EXPECTED_EDITS = array(
+    // None in 3.153.0: caladmin only; the message log adds a table and a row per email, no embed answer.
     // None in 3.152.0: caladmin only.
     // None in 3.151.1: a closed day's look is calendar.css alone; every embed answer is 3.151.0's.
     // None in 3.151.0: caladmin only.
