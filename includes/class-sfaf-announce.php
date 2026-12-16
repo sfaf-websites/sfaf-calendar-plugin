@@ -171,6 +171,7 @@ class SFAF_Announce {
             if ( ! $built ) {
                 continue;
             }
+            SFAF_Email::about( $their_events[0], 'waitlist_cancelled' );
             if ( SFAF_Email::send( $email, $built['subject'], $built['html'], $built['text'], SFAF_Reminders::reply_to_for( $their_events[0] ) ) ) {
                 $result['waitlist']++;
             } else {
@@ -198,6 +199,7 @@ class SFAF_Announce {
              * there are several: a recurrence's occurrences share an organizer,
              * so in practice every candidate resolves to the same address.
              */
+            SFAF_Email::about( $their_events[0], 'announce' );
             $sent = SFAF_Email::send(
                 $email,
                 $built['subject'],

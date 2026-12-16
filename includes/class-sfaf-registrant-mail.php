@@ -221,7 +221,11 @@ class SFAF_Registrant_Mail {
         $reply    = SFAF_Reminders::reply_to_for( $event_id );
         $go = function ( $person ) use ( $event_id, $subject, $body, $reply ) {
             $built = self::build( $event_id, $person, $subject, $body );
-            return $built && SFAF_Email::send( (string) $person->email, $built['subject'], $built['html'], $built['text'], $reply );
+            if ( ! $built ) {
+                return false;
+            }
+            SFAF_Email::about( $event_id, 'registrant_mail' );
+            return SFAF_Email::send( (string) $person->email, $built['subject'], $built['html'], $built['text'], $reply );
         };
         $sent = 0; $team = 0; $org = ''; $ids = array();
         foreach ( $plan['participants'] as $p ) {

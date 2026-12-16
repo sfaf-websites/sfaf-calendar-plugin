@@ -1,17 +1,14 @@
 <?php
 /**
- * 3.152.0 IN A BROWSER: THE REPORTS PAGE, HOW MANY ATTENDED?, EXCLUDE FROM REPORTS.
+ * 3.152.0 IN A BROWSER: HOW MANY ATTENDED?, EXCLUDE FROM REPORTS, A SERIES KEPT.
  *
  *     php .claude/release-31520-live.php --run
  *     php .claude/release-31520-live.php --run --verbose   and print what was measured
  *
- * REAL: render_reports() and render_event_form() through wp-kit.php, with the
- * real portal.css and portal.js, in Chrome at 1280, 430 and 390px.
+ * REAL: render_event_form() and render_series_edit() through wp-kit.php, with
+ * the real portal.css and portal.js, in Chrome at 1280, 430 and 390px. The
+ * Reports page (R) became Analytics in 3.153.0: release-31530-live.php.
  *
- *   R  the Reports page: Report on, the three dates, From and To, the two
- *      formats and Download report all on screen inside the card, From and
- *      To side by side or stacked, never overlapping; typing a date ticks
- *      Custom
  *   B  How many attended?: its number and Save attendance on screen inside
  *      the RSVP card
  *   X  Exclude from reports: the tick and its words on screen inside the
@@ -43,13 +40,6 @@ function rl_outer( $html, $xpath ) {
 $GLOBALS['kit_query'] = function ( $a ) { $o = array(); foreach ( $GLOBALS['kit_posts'] as $id => $p ) { if ( ( isset( $a['post_type'] ) ? $a['post_type'] : 'uc_event' ) === $p->post_type ) { $o[] = ( isset( $a['fields'] ) && 'ids' === $a['fields'] ) ? (int) $id : $p; } } return $o; };
 $me = new WP_User();
 $mk = function () { return ( new ReflectionClass( 'SFAF_Portal' ) )->newInstanceWithoutConstructor(); };
-$_GET = array();
-$rep  = rl_cap( function () use ( $mk, $me ) { kit_call( 'SFAF_Portal', 'render_reports', $mk(), array( $me ) ); } );
-$side = preg_match( '#<aside class="uc-portal-sidebar".*?</aside>#s', $rep, $sm ) ? $sm[0] : '';
-$head = rl_outer( $rep, '//div[@class="uc-page-head"]' );
-$sec  = rl_outer( $rep, '//section[@id="uc-report-make"]' );
-rl( '' !== $sec && '' !== $side, 'the Reports page did not render: ' . substr( $rep, 0, 300 ) );
-
 $ev = kit_write_post( array( 'post_type' => 'uc_event', 'post_status' => 'publish', 'post_title' => 'Street fair', 'post_author' => 1 ) );
 foreach ( array( '_uc_event_date' => date( 'Y-m-d', strtotime( '-2 days' ) ), '_uc_start_time' => '10:00', '_uc_end_time' => '14:00', '_uc_rsvp_enabled' => '0', '_uc_location' => '1035 Market St', SFAF_Attendance::BOX_META => 140 ) as $k => $v ) { update_post_meta( $ev, $k, $v ); }
 $_GET = array( 'edit_scope' => 'this' );
@@ -84,7 +74,6 @@ function rl_page( $body ) {
         . '<link rel="stylesheet" href="../public/css/portal.css"></head><body class="uc-portal" style="margin:0">'
         . $body . '<script src="../public/js/portal.js"></script>';
 }
-$reports = '<div class="uc-portal-layout">' . $side . '<main class="uc-portal-main"><div class="uc-portal-content">' . $head . $sec . '</div></main></div>';
 $seriesp = '<div class="uc-portal-layout"><main class="uc-portal-main"><div class="uc-portal-content">' . $bar . '</div></main></div>';
 $editor  = '<div class="uc-portal-layout"><main class="uc-portal-main"><div class="uc-portal-content"><div class="uc-bento"><div class="uc-bento-main">'
     . $reg . $cls . '</div></div></div></main></div>';
@@ -112,22 +101,6 @@ window.addEventListener('load', function () { setTimeout(function () {
     out.noteColor = note ? getComputedStyle(note).color : '';
     return finish();
   }
-  if (window.RL_PAGE.indexOf('reports') === 0) {
-    var card = q('#uc-report-make .uc-card');
-    out.controls = {};
-    [['for', 'select[name="report_for"]'], ['this', 'input[value="this_fy"]'], ['last', 'input[value="last_fy"]'], ['custom', 'input[value="custom"]'],
-     ['from', 'input[name="from"]'], ['to', 'input[name="to"]'], ['pdf', 'input[value="pdf"]'], ['csv', 'input[value="csv"]'],
-     ['button', 'form[data-uc-report-form] button[type="submit"]']].forEach(function (p) { out.controls[p[0]] = placed(q(p[1]), card); });
-    qa('.uc-report-range .uc-radio-row span, .uc-report-format .uc-radio-row span').forEach(function (s, i) { out.controls['words' + i] = placed(s, card); });
-    var f = q('input[name="from"]'), t = q('input[name="to"]');
-    if (f && t) { var a = box(f), b = box(t); out.overlap = !(a.r <= b.l + 0.5 || b.r <= a.l + 0.5 || a.b <= b.t + 0.5 || b.b <= a.t + 0.5); }
-    out.button = text(q('form[data-uc-report-form] button[type="submit"]'));
-    out.customBefore = q('input[value="custom"]').checked;
-    f.value = '2026-01-05';
-    f.dispatchEvent(new Event('input', { bubbles: true }));
-    out.customAfter = q('input[value="custom"]').checked;
-    return finish();
-  }
   var reg = q('section[data-uc-card="registration"]'), cls = q('section[data-uc-card="classification"]');
   out.box = placed(q('#uc-attendance input[name="attended"]'), reg);
   out.save = placed(q('#uc-attendance button[type="submit"]'), reg);
@@ -144,7 +117,6 @@ JS;
 
 $pages = array();
 foreach ( array( 1280, 430, 390 ) as $w ) {
-    $pages[ "reports-$w" ] = array( $w, rl_page( $reports ), 1600 );
     $pages[ "editor-$w" ]  = array( $w, rl_page( $editor ), 1800 );
     $pages[ "series-$w" ]  = array( $w, rl_page( $seriesp ), 400 );
 }
@@ -171,16 +143,6 @@ foreach ( $files as $name => $file ) {
     rl( empty( $r['errors'] ), "$name threw: " . implode( '; ', (array) $r['errors'] ) );
     rl( (int) $r['pageWidth'] <= $w, "$name: the page scrolls sideways, " . $r['pageWidth'] . "px in $w" );
 
-    if ( 0 === strpos( $name, 'reports' ) ) {
-        foreach ( (array) $r['controls'] as $k => $c ) {
-            rl( rl_ok( $c ), "PLANT R: $name: $k is not on screen inside the card: " . json_encode( $c ) );
-        }
-        rl( count( (array) $r['controls'] ) >= 14, "$name: the page's controls were not all found: " . json_encode( array_keys( (array) $r['controls'] ) ) );
-        rl( false === $r['overlap'], "PLANT R: $name: From and To overlap" );
-        rl( 'Download report' === $r['button'], "$name: the button reads " . json_encode( $r['button'] ) );
-        rl( false === $r['customBefore'] && true === $r['customAfter'], "PLANT R: $name: typing a date did not tick Custom: " . json_encode( array( $r['customBefore'], $r['customAfter'] ) ) );
-        continue;
-    }
     if ( 0 === strpos( $name, 'series' ) ) {
         rl( rl_ok( $r['note'] ) && false === $r['overSave'] && ! $r['remove'], "PLANT S: $name: the series' reason is not on screen in its bar, clear of Save changes: " . json_encode( $r ) );
         rl( 'This series has past events, so it cannot be removed.' === $r['noteText'] && 'rgb(107, 103, 100)' === $r['noteColor'], "$name: the reason reads " . json_encode( array( $r['noteText'], $r['noteColor'] ) ) );
@@ -192,7 +154,7 @@ foreach ( $files as $name => $file ) {
     rl( $r['tick'] && $r['tick']['w'] >= 16 && $r['tick']['w'] <= 22, "$name: the tick is " . json_encode( $r['tick'] ) );
 }
 
-echo "\n3.152.0 in a browser: the Reports page, How many attended?, Exclude from reports\n" . str_repeat( '=', 72 ) . "\n";
+echo "\n3.152.0 in a browser: How many attended?, Exclude from reports, a series kept\n" . str_repeat( '=', 72 ) . "\n";
 if ( $fails ) { echo count( $fails ) . " FAILURE(S):\n  - " . implode( "\n  - ", $fails ) . "\n"; exit( 1 ); }
-echo count( $files ) . " pages: the Reports page, Edit event's two cards and the series bar at 1280, 430 and 390px.\n";
+echo count( $files ) . " pages: Edit event's two cards and the series bar at 1280, 430 and 390px.\n";
 exit( 0 );

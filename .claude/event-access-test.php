@@ -769,21 +769,26 @@ if ( ! preg_match( '#function export_report\s*\(\s*\)\s*\{#', $portal, $fm, PREG
 }
 
 /*
- * THE REPORTS PAGE'S REPORT (3.152.0), GET:reports/export: an admin's is every
- * event; anybody else's is a series or organizer they were offered, and only
- * the events the event gate gives them, asked of each in SFAF_Reports.
+ * THE ANALYTICS VIEW AS A FILE (3.153.0, the Reports page's report until
+ * then), GET:analytics/export: calendar access first; then what the person
+ * sees is SFAF_Analytics::scope(): every event to an admin, their team's
+ * organizers' events, or the events the event gate gives them, asked of each.
  */
-if ( ! preg_match( '#function export_reports\s*\(\s*\)\s*\{#', $portal, $fm, PREG_OFFSET_CAPTURE ) ) {
-    $fails[] = 'GET:reports/export: export_reports() not found';
+if ( ! preg_match( '#function export_analytics\s*\(\s*\)\s*\{#', $portal, $fm, PREG_OFFSET_CAPTURE ) ) {
+    $fails[] = 'GET:analytics/export: export_analytics() not found';
 } else {
-    $gates = gate_keys( substr( $portal, $fm[0][1], 2500 ) );
-    if ( ! in_array( 'caladmin', $gates, true ) || ! in_array( 'access', $gates, true ) ) {
-        $fails[] = 'PLANT R.2: GET:reports/export does not ask for calendar access and keep every event to admins.';
+    $gates = gate_keys( substr( $portal, $fm[0][1], 1500 ) );
+    if ( ! in_array( 'access', $gates, true ) ) {
+        $fails[] = 'PLANT R.2: GET:analytics/export does not ask for calendar access.';
     }
-    $rep = file_get_contents( dirname( __DIR__ ) . '/includes/class-sfaf-reports.php' );
-    $ev  = strpos( $rep, 'public static function event_ids(' );
-    if ( false === $ev || ! in_array( 'event', gate_keys( substr( $rep, $ev, 2000 ) ), true ) ) {
-        $fails[] = 'PLANT R.3: SFAF_Reports::event_ids() does not ask the event gate of each event, so a report could count events its reader cannot see.';
+    $an = file_get_contents( dirname( __DIR__ ) . '/includes/class-sfaf-analytics.php' );
+    $in = strpos( $an, 'public static function in_scope(' );
+    if ( false === $in || ! in_array( 'event', gate_keys( substr( $an, $in, 900 ) ), true ) ) {
+        $fails[] = 'PLANT R.3: SFAF_Analytics::in_scope() does not ask the event gate of each event for somebody whose teams have no organizers, so Analytics could count events they cannot see.';
+    }
+    $sc = strpos( $an, 'public static function scope(' );
+    if ( false === $sc || ! preg_match( "#if \\( 'admin' === SFAF_Portal::get_role\\( \\\$user_id \\) \\) \\{\\s*return array\\( 'how' => 'all'#", substr( $an, $sc, 600 ) ) ) {
+        $fails[] = 'PLANT R.4: SFAF_Analytics::scope() gives all of SFAF to somebody other than a calendar admin.';
     }
 }
 

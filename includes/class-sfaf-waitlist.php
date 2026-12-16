@@ -265,6 +265,7 @@ class SFAF_Waitlist {
             );
             $built = SFAF_Notifications::build( 'waitlist', $event_id, $person, array( 'position' => $position ) );
             if ( $built ) {
+                SFAF_Email::about( $event_id, 'waitlist' );
                 SFAF_Email::send( (string) $data['email'], $built['subject'], $built['html'], $built['text'], SFAF_Reminders::reply_to_for( $event_id ) );
             }
         }
@@ -367,6 +368,7 @@ class SFAF_Waitlist {
         $text  = implode( "\n\n", $lines ) . "\n\nRegistrations: " . $list . "\n\n" . SFAF_Email::POSTAL;
 
         foreach ( SFAF_Notifications::staff( $event_id ) as $to => $label ) {
+            SFAF_Email::about( $event_id, 'waitlist_staff' );
             SFAF_Email::send( $to, $subject, SFAF_Email::shell( $subject, $html ), $text );
         }
     }

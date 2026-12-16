@@ -278,6 +278,7 @@ class SFAF_Text_Inbox {
         foreach ( $groups as $key => $group ) {
             $to    = substr( $key, 0, strrpos( $key, '|' ) );
             $built = self::build_alert( $group, $more );
+            SFAF_Email::about( (int) substr( $key, strrpos( $key, '|' ) + 1 ), 'reply_alert' );
             if ( SFAF_Email::send( $to, $built['subject'], $built['html'], $built['text'] ) ) {
                 $went++;
             }

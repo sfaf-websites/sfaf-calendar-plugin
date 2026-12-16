@@ -6,8 +6,11 @@
  *     php .claude/release-31520-test.php
  *
  * The real SFAF_Attendance, SFAF_Reports, SFAF_Checkin, SFAF_Reminders'
- * ledger, SFAF_Team_Alerts' recipients, SFAF_PDF and SFAF_Email on
- * mail-kit.php's table model.
+ * ledger, SFAF_Team_Alerts' recipients and SFAF_Email on mail-kit.php's table
+ * model. The figures and access are read through SFAF_Analytics since 3.153.0,
+ * which replaced the Reports page and kept its calculations: the same
+ * expectations, unchanged, are what shows they were kept. The CSV and PDF (O)
+ * are Analytics' own now, in release-31530-test.php.
  *
  *   F  a series report's figures: held, canceled, upcoming left out, hours
  *      (no end time adds none), registrations, total attendance from check-in,
@@ -16,7 +19,6 @@
  *      name, English and Spanish, attendance unknown; excluded events left out
  *   Y  This FY and Last FY, July 1 to June 30
  *   A  access: somebody else's report is their own events; an admin's is all
- *   O  the CSV and the PDF: no name, email or phone in either; the PDF whole
  *   N  the reminder: 9 am the morning after, the notification list or the
  *      creator when it is empty, plus Change notifications people; one email
  *      per person; each event's link to where attendance is entered; none for
@@ -27,7 +29,7 @@
  *   S  a series with a past event, published or private, is never removed:
  *      SFAF_Series::remove() and pre_delete_term both refuse
  *
- * PLANT F, Y, A, O, N, D and S in plant-31520.php.
+ * PLANT F, Y, A, N, D and S in plant-31520.php.
  */
 
 require __DIR__ . '/mail-kit.php';
@@ -44,6 +46,8 @@ $root = dirname( __DIR__ );
 if ( ! function_exists( 'wp_specialchars_decode' ) ) { function wp_specialchars_decode( $s, $q = ENT_NOQUOTES ) { return htmlspecialchars_decode( (string) $s, ENT_QUOTES ); } }
 if ( ! function_exists( 'number_format_i18n' ) ) { function number_format_i18n( $n, $d = 0 ) { return number_format( (float) $n, (int) $d ); } }
 if ( ! function_exists( 'sanitize_file_name' ) ) { function sanitize_file_name( $s ) { return $s; } }
+// Pictures are not this check's: Analytics' gaps ask, and nothing here has one.
+if ( ! function_exists( 'sfaf_event_image_url' ) ) { function sfaf_event_image_url( $id ) { return ''; } }
 if ( ! function_exists( 'wp_die' ) ) { function wp_die( $m = '' ) { throw new RuntimeException( 'wp_die: ' . ( is_string( $m ) ? $m : '' ) ); } }
 // Deleting a term, as WordPress does: the term and every event's tie to it go.
 if ( ! function_exists( 'wp_delete_term' ) ) {
@@ -65,7 +69,16 @@ require_once $root . '/includes/class-sfaf-pdf.php';
 require_once $root . '/includes/class-sfaf-event-report.php';
 require_once $root . '/includes/class-sfaf-attendance.php';
 require_once $root . '/includes/class-sfaf-reports.php';
+require_once $root . '/includes/class-sfaf-categories.php';
+require_once $root . '/includes/class-sfaf-no-picture.php';
+require_once $root . '/includes/class-sfaf-text-inbox.php';
+require_once $root . '/includes/class-sfaf-analytics.php';
 
+/* A view of Analytics from d(-30) to d(30), with the filters given. */
+function an( $uid, $f = array() ) {
+    SFAF_Analytics::forget();
+    return SFAF_Analytics::data( $uid, SFAF_Analytics::args( array_merge( array( 'range' => 'custom', 'from' => d( -30 ), 'to' => d( 30 ) ), $f ) ) );
+}
 function d( $days ) { return date( 'Y-m-d', strtotime( ( $days >= 0 ? '+' : '' ) . $days . ' days' ) ); }
 function ev( $title, $days, $meta = array(), $args = array() ) {
     $id = mk_post( array_merge( array( 'post_title' => $title, 'post_author' => 0 ), $args ) );
@@ -118,8 +131,9 @@ wp_set_object_terms( $E10, array( $S2 ), 'uc_series' );
 wp_set_object_terms( $E10, array( $O1 ), 'uc_organizer' );
 $E12 = $in1( ev( 'Coffee draft', -1, array(), array( 'post_status' => 'draft' ) ) );
 
-$d = SFAF_Reports::data( 'series', $S1, d( -30 ), d( 30 ), $admin );
+$d = an( $admin, array( 'series' => $S1 ) );
 $T = $d['totals'];
+$rows = $d['tally']['rows'];
 t( 'PLANT F.1: events held (ended, published, not canceled, not excluded)', $T['held'], 5 );
 t( 'PLANT F.2: events canceled', $T['canceled'], 1 );
 t( 'F: an upcoming event is left out and counted apart', $T['upcoming'], 1 );
@@ -133,10 +147,10 @@ t( 'PLANT F.7: the rate, only events checked in by name: 4 of 5', $T['rate'], 80
 t( 'F: one event with attendance unknown', $T['unknown'], 1 );
 t( 'F: two entered counts', $T['entered'], 2 );
 t( 'PLANT F.8: English and Spanish', $T['lang'], array( 'en' => array( 'events' => 4, 'attended' => 35 ), 'es' => array( 'events' => 1, 'attended' => 15 ) ) );
-t( 'F: the table is the held events, by date', array_column( $d['rows'], 'title' ), array( 'Coffee four', 'Coffee three', 'Café dos', 'Coffee eleven', 'Coffee one' ) );
-t( 'F: attendance unknown says so', SFAF_Reports::attended_cell( $d['rows'][0] ), 'Unknown' );
-t( 'F: an entered count says so', SFAF_Reports::attended_cell( $d['rows'][1] ), '30 entered' );
-t( 'F: a checked-in figure is the number', SFAF_Reports::attended_cell( $d['rows'][4] ), '2' );
+t( 'F: the table is the held events, by date', array_column( $rows, 'title' ), array( 'Coffee four', 'Coffee three', 'Café dos', 'Coffee eleven', 'Coffee one' ) );
+t( 'F: attendance unknown says so', SFAF_Reports::attended_cell( $rows[0] ), 'Unknown' );
+t( 'F: an entered count says so', SFAF_Reports::attended_cell( $rows[1] ), '30 entered' );
+t( 'F: a checked-in figure is the number', SFAF_Reports::attended_cell( $rows[4] ), '2' );
 t( 'PLANT F.9: the notes state counts and unknown attendance', array(
     false !== strpos( implode( ' ', $d['notes'] ), '2 events recorded attendance as a number: counted in total attendance, not in unique people.' ),
     false !== strpos( implode( ' ', $d['notes'] ), '1 event had no attendance recorded: counted as held, attendance unknown.' ),
@@ -144,9 +158,10 @@ t( 'PLANT F.9: the notes state counts and unknown attendance', array(
     false !== strpos( implode( ' ', $d['notes'] ), '1 event in this range had not happened yet and is not counted.' ),
 ), array( true, true, true, true ) );
 t( 'F: where each figure came from', array( SFAF_Attendance::figure( $E1 )['how'], SFAF_Attendance::figure( $E2 )['how'], SFAF_Attendance::figure( $E3 )['how'], SFAF_Attendance::figure( $E4 )['how'] ), array( 'name', 'box', 'count', '' ) );
-$org = SFAF_Reports::data( 'organizer', $O1, d( -30 ), d( 30 ), $admin );
+$org = an( $admin, array( 'organizer' => $O1 ) );
 t( 'F: an organizer report reads the organizer, an admin\'s every event', $org['totals']['held'], 6 );
-t( 'F: a series or organizer that is gone is no report', SFAF_Reports::data( 'series', 99999, d( -30 ), d( 30 ), $admin ), null );
+$gone = an( $admin, array( 'series' => 99999 ) );
+t( 'F: a series that is gone filters nothing and shows no chip', array( $gone['args']['series'], $gone['filters'] ), array( 0, array() ) );
 
 /* ======================================================================== Y */
 t( 'PLANT Y.1: This FY in December', SFAF_Reports::fiscal_year( 'this', '2026-12-15' ), array( '2026-07-01', '2027-06-30' ) );
@@ -155,69 +170,15 @@ t( 'PLANT Y.3: June 30 is the last day of the year before', SFAF_Reports::fiscal
 t( 'Y: July 1 starts a year', SFAF_Reports::fiscal_year( 'this', '2026-07-01' ), array( '2026-07-01', '2027-06-30' ) );
 
 /* ======================================================================== A */
-$ch = SFAF_Reports::choices( $ed );
+$ch = SFAF_Analytics::choices( $ed );
 t( 'PLANT A.1: somebody else is offered the series and organizers of their own events', array( array_keys( $ch['series'] ), array_keys( $ch['organizer'] ) ), array( array( $S2 ), array( $O1 ) ) );
-$all = SFAF_Reports::choices( $admin );
+$all = SFAF_Analytics::choices( $admin );
 t( 'A: an admin is offered every one', array( count( $all['series'] ), count( $all['organizer'] ) ), array( 2, 1 ) );
-$mine = SFAF_Reports::data( 'organizer', $O1, d( -30 ), d( 30 ), $ed );
-t( 'PLANT A.2: their report on a shared organizer counts their own events only', array( $mine['totals']['held'], array_column( $mine['rows'], 'title' ) ), array( 1, array( 'Ed\'s own' ) ) );
-t( 'A: and a series with none of theirs counts nothing', SFAF_Reports::data( 'series', $S1, d( -30 ), d( 30 ), $ed )['totals']['held'], 0 );
+$mine = an( $ed, array( 'organizer' => $O1 ) );
+t( 'PLANT A.2: their report on a shared organizer counts their own events only', array( $mine['totals']['held'], array_column( $mine['tally']['rows'], 'title' ) ), array( 1, array( 'Ed\'s own' ) ) );
+$not = an( $ed, array( 'series' => $S1 ) );
+t( 'A: a series with none of theirs is not applied: their own events, no more', array( $not['args']['series'], $not['totals']['held'] ), array( 0, 1 ) );
 
-/* ======================================================================== O */
-$csv = SFAF_Reports::csv( $d );
-$names = array( 'Ana', 'Lopez', 'ana@example.org', 'Okafor', 'Walker', 'Dee', '555-0101', '4155550101', 'Eli', 'Fay', 'Kay', 'kay@example.org' );
-$hit = array();
-foreach ( $names as $n ) { if ( false !== stripos( $csv, $n ) ) { $hit[] = $n; } }
-t( 'PLANT O.1: no name, email or phone in the CSV', $hit, array() );
-t( 'O: the CSV says the figures', array( false !== strpos( $csv, "\"Events held\",5\n" ), false !== strpos( $csv, "\"Total attendance\",50\n" ), false !== strpos( $csv, "\"Attendance rate\",80%\n" ) ), array( true, true, true ) );
-t( 'O: and one row per held event', substr_count( $csv, d( -1 ) . ',' ) + substr_count( $csv, d( -2 ) . ',' ) + substr_count( $csv, d( -3 ) . ',' ) + substr_count( $csv, d( -5 ) . ',' ) + substr_count( $csv, d( -6 ) . ',' ), 5 );
-$keys = array();
-foreach ( $d['rows'] as $r ) { $keys = array_merge( $keys, array_keys( $r ) ); }
-t( 'PLANT O.2: what the PDF draws from holds no registrant field', array_values( array_intersect( array_unique( $keys ), array( 'first', 'last', 'email', 'phone', 'name', 'first_name', 'last_name' ) ) ), array() );
-$pdf = SFAF_Reports::pdf( $d );
-t( 'O: a PDF', array( substr( $pdf, 0, 5 ), rtrim( substr( $pdf, -6 ) ) ), array( '%PDF-', '%%EOF' ) );
-preg_match( '/startxref\s+(\d+)/', $pdf, $sx );
-t( 'O: its cross-reference table is where startxref says', isset( $sx[1] ) && 'xref' === substr( $pdf, (int) $sx[1], 4 ), true );
-$empty = SFAF_Reports::data( 'series', $S1, '2001-07-01', '2002-06-30', $admin );
-t( 'O: a range with nothing in it still makes a PDF', '%PDF-' === substr( SFAF_Reports::pdf( $empty ), 0, 5 ), true );
-
-/* The PDF's layout, through a writer that records where each line is drawn:
- * inside the margins, on the page, and no two lines on top of each other, with
- * a title and a name long enough that they must be cut to fit. */
-class W_PDF_Spy extends SFAF_PDF {
-    public $said = array();
-    public function text( $x, $y, $s, $font, $size, $color = '#373433' ) {
-        $this->said[] = array( 'p' => $this->page_count(), 's' => (string) $s, 'l' => $x, 'r' => $x + $this->width( $font, $size, $s ), 't' => $y - $this->cap( $font, $size ), 'b' => $y );
-        parent::text( $x, $y, $s, $font, $size, $color );
-    }
-    public function to_page( $i ) { $this->spy_page = (int) $i + 1; parent::to_page( $i ); }
-    public function page_count() { return isset( $this->spy_page ) ? $this->spy_page : parent::page_count(); }
-    public function add_page() { unset( $this->spy_page ); parent::add_page(); }
-    public $spy_page;
-}
-$wsrc = preg_replace( '#^<\?php#', '', file_get_contents( $root . '/includes/class-sfaf-reports.php' ) );
-$wsrc = preg_replace( "#if \( ! defined\( 'ABSPATH' \) \) exit;#", '', $wsrc );
-$wsrc = str_replace( array( 'class SFAF_Reports', 'new SFAF_PDF()', "__DIR__ . '/report/'", 'return $pdf->output(' ), array( 'class W_Reports', 'new W_PDF_Spy()', var_export( $root . '/includes/report/', true ), '$GLOBALS[\'w_spy\'] = $pdf; return $pdf->output(' ), $wsrc );
-eval( $wsrc );
-$long = $d;
-$long['name'] = str_repeat( 'Coffee and Conversation for Long-Term Survivors ', 4 );
-for ( $i = 0; $i < 70; $i++ ) { $long['rows'][] = array_merge( $d['rows'][4], array( 'title' => 'A very long event title that goes on well past the width of its column in the table, number ' . $i ) ); }
-$lay = array();
-foreach ( array( 'short' => $d, 'long' => $long ) as $k => $dd ) {
-    W_Reports::pdf( $dd );
-    $said = $GLOBALS['w_spy']->said;
-    $lay[ $k ] = array( 'n' => count( $said ), 'pages' => $GLOBALS['w_spy']->page_count() );
-    foreach ( $said as $i => $a ) {
-        if ( $a['l'] < SFAF_Event_Report::M - 0.5 || $a['r'] > 612 - SFAF_Event_Report::M + 0.5 || $a['t'] < 20 || $a['b'] > 772 ) { $lay[ $k ]['out'][] = $a; }
-        foreach ( array_slice( $said, $i + 1 ) as $b ) {
-            if ( $a['p'] === $b['p'] && $a['l'] < $b['r'] - 0.5 && $b['l'] < $a['r'] - 0.5 && $a['t'] < $b['b'] - 0.5 && $b['t'] < $a['b'] - 0.5 ) { $lay[ $k ]['over'][] = array( $a['s'], $b['s'] ); }
-        }
-    }
-}
-t( 'PLANT O.3: every line inside the margins', array( isset( $lay['short']['out'] ) ? $lay['short']['out'] : array(), isset( $lay['long']['out'] ) ? array_slice( $lay['long']['out'], 0, 3 ) : array() ), array( array(), array() ) );
-t( 'PLANT O.4: no line drawn over another', array( isset( $lay['short']['over'] ) ? $lay['short']['over'] : array(), isset( $lay['long']['over'] ) ? array_slice( $lay['long']['over'], 0, 3 ) : array() ), array( array(), array() ) );
-t( 'O: a long table runs onto more pages', $lay['long']['pages'] >= 2, true );
-t( 'O: one page for five events', $lay['short']['pages'], 1 );
 /* ======================================================================== D */
 $E13 = ev( 'Past, nobody', -2, array( '_uc_rsvp_enabled' => '0' ) );
 row( $E5, 'Ivy', 'Ott', 'ivy@example.org', false, array( 'status' => 'cancelled' ) );
@@ -318,4 +279,4 @@ if ( $fails ) {
     echo 'FAIL: ' . count( $fails ) . " of $count\n  " . implode( "\n  ", $fails ) . "\n";
     exit( 1 );
 }
-echo "OK: $count checks (the figures, the fiscal years, access, the CSV and PDF, the reminder, what is kept, a series with past events)\n";
+echo "OK: $count checks (the figures, the fiscal years, access, the reminder, what is kept, a series with past events)\n";

@@ -403,6 +403,7 @@ class SFAF_Attendance {
         foreach ( $per as $email => $events ) {
             $counts['people']++;
             $mail = self::message( $events );
+            SFAF_Email::about( (int) key( $events ), 'attendance' );
             $sent = SFAF_Email::send( $email, $mail['subject'], $mail['html'], $mail['text'] );
             foreach ( $per_claims[ $email ] as $row ) {
                 SFAF_Reminders::finish_row( $row, $sent ? 'sent' : 'failed' );

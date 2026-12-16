@@ -926,9 +926,15 @@ class SFAF_Portal {
                 return;
             }
         }
-        // The Reports page's report, a PDF or a CSV (3.152.0).
-        if ( isset( $segments[0], $segments[1] ) && $segments[0] === 'reports' && $segments[1] === 'export' ) {
-            if ( $this->export_reports() ) {
+        /* THE REPORTS PAGE IS ANALYTICS (3.153.0). Its address, and its
+           export's, go to Analytics, signed in or not; Analytics then asks. */
+        if ( isset( $segments[0] ) && 'reports' === $segments[0] ) {
+            wp_safe_redirect( $this->url( 'analytics' ), 301 );
+            exit;
+        }
+        // The Analytics view as a PDF or a CSV (3.153.0).
+        if ( isset( $segments[0], $segments[1] ) && $segments[0] === 'analytics' && $segments[1] === 'export' ) {
+            if ( $this->export_analytics() ) {
                 return;
             }
         }
@@ -1006,7 +1012,7 @@ class SFAF_Portal {
             case 'venues':     $this->render_venues( $user ); break;
             case 'organizers': $this->render_organizers( $user ); break;
             case 'faq-sets':   $this->render_faq_sets( $user ); break;
-            case 'reports':    $this->render_reports( $user ); break;
+            case 'analytics':  $this->render_analytics( $user ); break;
             case 'preferences': $this->render_preferences( $user ); break;
             default:           $this->render_dashboard( $user );
         }
@@ -2738,6 +2744,21 @@ class SFAF_Portal {
                 if ( is_wp_error( $saved ) ) {
                     set_transient( 'sfaf_team_error_' . $user->ID, $saved->get_error_message(), 60 );
                     $this->redirect( 'users', array( 'msg' => 'team_failed' ) );
+                }
+                /*
+                 * THE TEAM'S ORGANIZERS (3.153.0), from their own form in the
+                 * panel, which posts no members, so save() above kept the
+                 * membership whole. Only the organizers the form showed are
+                 * spoken for. They decide what the members see on Analytics
+                 * and nothing else.
+                 */
+                if ( isset( $_POST['team_organizers_present'] ) ) {
+                    SFAF_Teams::set_organizers(
+                        $saved,
+                        isset( $_POST['team_organizers'] ) ? array_map( 'intval', (array) wp_unslash( $_POST['team_organizers'] ) ) : array(),
+                        isset( $_POST['team_organizers_offered'] ) ? array_map( 'intval', (array) wp_unslash( $_POST['team_organizers_offered'] ) ) : array()
+                    );
+                    $this->redirect( 'users', array( 'msg' => 'team_organizers_saved' ) );
                 }
                 $this->redirect( 'users', array( 'msg' => 'team_saved' ) );
                 break;
@@ -4931,145 +4952,262 @@ class SFAF_Portal {
     }
 
     /**
-     * THE REPORTS PAGE (3.152.0): a series or an organizer, a range, PDF or
-     * CSV. The choices are the series and organizers of the person's own
-     * events, every one for an admin (SFAF_Reports::choices()); the report
-     * counts only the events the event gate gives them.
+     * THE ANALYTICS PAGE (3.153.0), which replaced the 3.152.0 Reports page.
+     * Everything on it is SFAF_Analytics::data() for the person and the view
+     * in the address. Every control is a link or a GET form, so a view is an
+     * address, and Save view as PDF and Download CSV carry the same view to
+     * export_analytics(). Who sees what is SFAF_Analytics::scope().
      */
-    private function render_reports( $user ) {
-        $this->chrome_open( $user, 'reports' );
-        $choices = SFAF_Reports::choices( $user->ID );
-        $this_fy = SFAF_Reports::fiscal_year( 'this' );
-        $last_fy = SFAF_Reports::fiscal_year( 'last' );
-        $nonce   = wp_create_nonce( 'uc_portal_reports' );
+    private function render_analytics( $user ) {
+        $this->chrome_open( $user, 'analytics' );
+        $d    = SFAF_Analytics::data( $user->ID, SFAF_Analytics::args( wp_unslash( $_GET ) ) );
+        $a    = $d['args'];
+        $base = $this->url( 'analytics' );
+        $q    = function ( $change = array(), $anchor = '' ) use ( $a, $base ) {
+            return add_query_arg( SFAF_Analytics::query( $a, $change ), $base ) . $anchor;
+        };
+        $count = function ( $n, $unit ) {
+            return number_format_i18n( (int) $n ) . ' ' . ( 'series' === $unit ? 'series' : ( 1 === (int) $n ? 'event' : 'events' ) );
+        };
         ?>
-        <div class="uc-page-head"><h1>Reports</h1></div>
+        <div class="uc-page-head">
+            <h1>Analytics</h1>
+            <form method="get" action="<?php echo esc_url( $this->url( 'analytics/export' ) ); ?>" class="uc-page-head-actions uc-an-save" data-uc-an-save>
+                <input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( 'uc_portal_analytics' ) ); ?>" />
+                <?php foreach ( SFAF_Analytics::query( $a ) as $k => $v ) : ?>
+                    <input type="hidden" name="<?php echo esc_attr( $k ); ?>" value="<?php echo esc_attr( $v ); ?>" />
+                <?php endforeach; ?>
+                <label class="uc-check uc-an-include">
+                    <input type="checkbox" name="events" value="1" />
+                    <span>Include event list</span>
+                </label>
+                <button type="submit" name="format" value="csv" class="uc-btn">Download CSV</button>
+                <button type="submit" name="format" value="pdf" class="uc-btn uc-btn-primary">Save view as PDF</button>
+            </form>
+        </div>
 
-        <section class="uc-section" id="uc-report-make">
-            <div class="uc-section-head">
-                <div>
-                    <h2>Make a report</h2>
-                    <p class="uc-section-sub">Numbers only: no names or contact details.</p>
-                </div>
-            </div>
-            <div class="uc-card">
-                <?php if ( ! $choices['series'] && ! $choices['organizer'] ) : ?>
-                    <p class="uc-empty">None of your events is in a series or has an organizer yet.</p>
-                <?php else : ?>
-                    <form method="get" action="<?php echo esc_url( $this->url( 'reports/export' ) ); ?>" class="uc-reports-form" data-uc-report-form>
-                        <input type="hidden" name="_wpnonce" value="<?php echo esc_attr( $nonce ); ?>" />
-                        <label class="uc-field">
-                            <span class="uc-field-label">Report on</span>
-                            <select name="report_for" required>
-                                <?php foreach ( array( 'series' => 'Series', 'organizer' => 'Organizers' ) as $kind => $group ) : ?>
-                                    <?php if ( $choices[ $kind ] ) : ?>
-                                        <optgroup label="<?php echo esc_attr( $group ); ?>">
-                                            <?php foreach ( $choices[ $kind ] as $tid => $name ) : ?>
-                                                <option value="<?php echo esc_attr( $kind . ':' . (int) $tid ); ?>"><?php echo esc_html( $name ); ?></option>
-                                            <?php endforeach; ?>
-                                        </optgroup>
-                                    <?php endif; ?>
-                                <?php endforeach; ?>
-                            </select>
-                        </label>
+        <p class="uc-an-scope" data-uc-an-scope><strong><?php echo esc_html( $d['scope']['label'] ); ?></strong>
+            <span class="uc-muted">&middot; <?php echo esc_html( SFAF_Analytics::RANGES[ $a['range'] ] . ', ' . $d['range'] ); ?></span></p>
 
-                        <fieldset class="uc-field uc-report-range">
-                            <legend class="uc-field-label">Dates</legend>
-                            <label class="uc-radio-row">
-                                <input type="radio" name="range" value="this_fy" checked />
-                                <span>This FY, <?php echo esc_html( SFAF_Reports::range_label( $this_fy[0], $this_fy[1] ) ); ?></span>
-                            </label>
-                            <label class="uc-radio-row">
-                                <input type="radio" name="range" value="last_fy" />
-                                <span>Last FY, <?php echo esc_html( SFAF_Reports::range_label( $last_fy[0], $last_fy[1] ) ); ?></span>
-                            </label>
-                            <label class="uc-radio-row">
-                                <input type="radio" name="range" value="custom" data-uc-report-custom />
-                                <span>Custom</span>
-                            </label>
-                            <div class="uc-field-row uc-report-dates">
-                                <label class="uc-field">
-                                    <span class="uc-field-label">From</span>
-                                    <input type="date" name="from" data-uc-report-date />
-                                </label>
-                                <label class="uc-field">
-                                    <span class="uc-field-label">To</span>
-                                    <input type="date" name="to" data-uc-report-date />
-                                </label>
-                            </div>
-                        </fieldset>
+        <?php if ( $a['bad_dates'] ) : ?>
+            <div class="uc-flash uc-flash-error">Choose a From date on or before the To date. This FY is shown.</div>
+        <?php endif; ?>
 
-                        <fieldset class="uc-field uc-report-format">
-                            <legend class="uc-field-label">Format</legend>
-                            <label class="uc-radio-row">
-                                <input type="radio" name="format" value="pdf" checked />
-                                <span>PDF</span>
-                            </label>
-                            <label class="uc-radio-row">
-                                <input type="radio" name="format" value="csv" />
-                                <span>CSV, for a spreadsheet</span>
-                            </label>
-                        </fieldset>
-
-                        <div class="uc-form-actions">
-                            <button type="submit" class="uc-btn uc-btn-primary">Download report</button>
-                        </div>
-                    </form>
+        <form method="get" action="<?php echo esc_url( $base ); ?>" class="uc-filters-bar uc-an-controls" data-uc-an-controls>
+            <label class="uc-field">
+                <span class="uc-field-label">Dates</span>
+                <select name="range" data-uc-an-range>
+                    <?php foreach ( SFAF_Analytics::RANGES as $k => $label ) : ?>
+                        <option value="<?php echo esc_attr( $k ); ?>" <?php selected( $a['range'], $k ); ?>><?php echo esc_html( $label ); ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+            <label class="uc-field uc-an-date">
+                <span class="uc-field-label">From</span>
+                <input type="date" name="from" value="<?php echo esc_attr( $a['from'] ); ?>" data-uc-an-date />
+            </label>
+            <label class="uc-field uc-an-date">
+                <span class="uc-field-label">To</span>
+                <input type="date" name="to" value="<?php echo esc_attr( $a['to'] ); ?>" data-uc-an-date />
+            </label>
+            <?php foreach ( array( 'organizer' => array( 'Organizer', 'All organizers' ), 'series' => array( 'Series', 'All series' ), 'category' => array( 'Category', 'All categories' ) ) as $k => $words ) : ?>
+                <?php if ( $d['choices'][ $k ] ) : ?>
+                    <label class="uc-field">
+                        <span class="uc-field-label"><?php echo esc_html( $words[0] ); ?></span>
+                        <select name="<?php echo esc_attr( $k ); ?>" data-uc-an-filter>
+                            <option value="0"><?php echo esc_html( $words[1] ); ?></option>
+                            <?php foreach ( $d['choices'][ $k ] as $tid => $name ) : ?>
+                                <option value="<?php echo (int) $tid; ?>" <?php selected( (int) $a[ $k ], (int) $tid ); ?>><?php echo esc_html( $name ); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </label>
                 <?php endif; ?>
+            <?php endforeach; ?>
+            <div class="uc-an-apply"><button class="uc-btn" type="submit">Apply</button></div>
+        </form>
+
+        <?php if ( $d['filters'] ) : ?>
+            <div class="uc-chips uc-an-chips" data-uc-an-chips>
+                <?php foreach ( $d['filters'] as $f ) : ?>
+                    <span class="uc-chip"><?php echo esc_html( $f['label'] . ': ' . $f['name'] ); ?>
+                        <a class="uc-chip-remove" href="<?php echo esc_url( add_query_arg( $f['without'], $base ) ); ?>" aria-label="<?php echo esc_attr( 'Remove ' . strtolower( $f['label'] ) . ' ' . $f['name'] ); ?>">&times;</a></span>
+                <?php endforeach; ?>
+                <a class="uc-an-clear" href="<?php echo esc_url( $q( array( 'organizer' => 0, 'series' => 0, 'category' => 0, 'list' => '' ) ) ); ?>">Clear filters</a>
+            </div>
+        <?php endif; ?>
+
+        <div class="uc-stats uc-an-tiles" data-uc-an-tiles>
+            <?php foreach ( $d['tiles'] as $key => $tile ) : ?>
+                <a class="uc-stat<?php echo $key === $a['list'] ? ' uc-an-tile-on' : ''; ?>" href="<?php echo esc_url( $q( array( 'list' => $tile['list'] ), '#uc-an-list' ) ); ?>" data-uc-an-tile="<?php echo esc_attr( $key ); ?>">
+                    <span class="uc-stat-num"><?php echo esc_html( $tile['value'] ); ?></span>
+                    <span class="uc-stat-label"><?php echo esc_html( $tile['label'] ); ?></span>
+                    <?php if ( $tile['delta'] ) : ?>
+                        <span class="uc-stat-delta"><?php echo esc_html( $tile['delta']['text'] ); ?></span>
+                    <?php endif; ?>
+                </a>
+            <?php endforeach; ?>
+        </div>
+        <?php if ( $d['notes'] ) : ?>
+            <ul class="uc-an-notes">
+                <?php foreach ( $d['notes'] as $note ) : ?>
+                    <li><?php echo esc_html( $note ); ?></li>
+                <?php endforeach; ?>
+            </ul>
+        <?php endif; ?>
+
+        <?php if ( $d['list'] ) : ?>
+            <section class="uc-section" id="uc-an-list" data-uc-an-list="<?php echo esc_attr( $d['list']['key'] ); ?>">
+                <div class="uc-section-head">
+                    <div>
+                        <h2><?php echo esc_html( $d['list']['title'] ); ?></h2>
+                        <p class="uc-section-sub"><?php echo esc_html( $count( count( $d['list']['rows'] ), 'event' ) ); ?></p>
+                    </div>
+                    <a class="uc-btn uc-btn-sm" href="<?php echo esc_url( $q( array( 'list' => '' ) ) ); ?>">Close list</a>
+                </div>
+                <div class="uc-card uc-an-scroll">
+                    <?php $this->render_analytics_list( $d['list'] ); ?>
+                </div>
+            </section>
+        <?php endif; ?>
+
+        <section class="uc-section" id="uc-an-charts">
+            <div class="uc-section-head"><h2>Attendance</h2></div>
+            <div class="uc-an-grid">
+                <?php foreach ( $d['charts'] as $key => $c ) : ?>
+                    <?php
+                    $max = 0;
+                    foreach ( $c['bars'] as $b ) {
+                        $max = max( $max, (int) $b['value'] );
+                    }
+                    ?>
+                    <div class="uc-card uc-an-chart" data-uc-an-chart="<?php echo esc_attr( $key ); ?>">
+                        <h3><?php echo esc_html( $c['title'] ); ?></h3>
+                        <?php if ( ! $max ) : ?>
+                            <p class="uc-empty">Nothing recorded in this range.</p>
+                        <?php else : ?>
+                            <ol class="uc-an-bars">
+                                <?php foreach ( $c['bars'] as $b ) : ?>
+                                    <?php
+                                    $href = ! empty( $b['href'] ) ? add_query_arg( $b['href'], $base )
+                                        : ( ! empty( $b['list'] ) ? $q( array( 'list' => $b['list'] ), '#uc-an-list' ) : '' );
+                                    $tag  = '' !== $href ? 'a' : 'span';
+                                    $pct  = round( 100 * (int) $b['value'] / $max, 1 );
+                                    ?>
+                                    <li>
+                                        <<?php echo $tag; ?> class="uc-an-bar-row"<?php echo '' !== $href ? ' href="' . esc_url( $href ) . '"' : ''; ?>>
+                                            <span class="uc-an-bar-label"><?php echo esc_html( $b['label'] ); ?></span>
+                                            <span class="uc-an-bar-track" aria-hidden="true"><?php if ( $pct > 0 ) : ?><span class="uc-an-bar" style="width: <?php echo esc_attr( $pct ); ?>%"></span><?php endif; ?></span>
+                                            <span class="uc-an-bar-value"><?php echo esc_html( $b['shown'] ); ?></span>
+                                        </<?php echo $tag; ?>>
+                                    </li>
+                                <?php endforeach; ?>
+                            </ol>
+                        <?php endif; ?>
+                        <?php if ( '' !== $c['note'] ) : ?>
+                            <p class="uc-hint"><?php echo esc_html( $c['note'] ); ?></p>
+                        <?php endif; ?>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </section>
+
+        <?php $by = 'series' === $d['table']['kind'] ? 'Series' : 'Organizer'; ?>
+        <section class="uc-section" id="uc-an-table">
+            <div class="uc-section-head"><h2><?php echo esc_html( 'By ' . strtolower( $by ) ); ?></h2></div>
+            <div class="uc-card uc-an-scroll">
+                <?php if ( ! $d['table']['rows'] ) : ?>
+                    <p class="uc-empty">No events were held in this range.</p>
+                <?php else : ?>
+                    <table class="uc-table uc-an-table">
+                        <thead><tr><th><?php echo esc_html( $by ); ?></th><th>Events</th><th>Attended</th><th>Unique people</th><th>Attendance rate</th></tr></thead>
+                        <tbody>
+                            <?php foreach ( $d['table']['rows'] as $r ) : ?>
+                                <tr>
+                                    <td><?php if ( $r['href'] ) : ?><a href="<?php echo esc_url( add_query_arg( $r['href'], $base ) ); ?>"><?php echo esc_html( $r['name'] ); ?></a><?php else : echo esc_html( $r['name'] ); endif; ?></td>
+                                    <td><a href="<?php echo esc_url( $q( array( 'list' => $r['list'] ), '#uc-an-list' ) ); ?>"><?php echo esc_html( number_format_i18n( $r['events'] ) ); ?></a></td>
+                                    <td><?php echo esc_html( number_format_i18n( $r['attended'] ) ); ?></td>
+                                    <td><?php echo esc_html( number_format_i18n( $r['unique'] ) ); ?></td>
+                                    <td><?php echo esc_html( null === $r['rate'] ? "\xE2\x80\x93" : $r['rate'] . '%' ); ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                <?php endif; ?>
+            </div>
+        </section>
+
+        <section class="uc-section" id="uc-an-gaps">
+            <div class="uc-section-head"><h2>Gaps to follow up on</h2></div>
+            <div class="uc-card">
+                <table class="uc-table uc-an-gaps">
+                    <tbody>
+                        <?php foreach ( $d['gaps'] as $key => $g ) : ?>
+                            <tr data-uc-an-gap="<?php echo esc_attr( $key ); ?>">
+                                <th scope="row"><?php echo esc_html( $g['label'] ); ?></th>
+                                <td>
+                                    <?php if ( $g['count'] ) : ?>
+                                        <a href="<?php echo esc_url( $q( array( 'list' => $g['list'] ), '#uc-an-list' ) ); ?>"><?php echo esc_html( $count( $g['count'], $g['unit'] ) ); ?></a>
+                                    <?php else : ?>
+                                        <span class="uc-muted">None</span>
+                                    <?php endif; ?>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
             </div>
         </section>
         <?php
         $this->chrome_close();
     }
 
+    /** One drill-down list: date, the event linked where it can be, its columns. */
+    private function render_analytics_list( $list ) {
+        if ( ! $list['rows'] ) {
+            echo '<p class="uc-empty">None in this range.</p>';
+            return;
+        }
+        ?>
+        <table class="uc-table uc-an-table">
+            <thead><tr><th>Date</th><th>Event</th><?php foreach ( $list['cols'] as $c ) : ?><th><?php echo esc_html( $c ); ?></th><?php endforeach; ?></tr></thead>
+            <tbody>
+                <?php foreach ( $list['rows'] as $r ) : ?>
+                    <tr>
+                        <td><?php echo esc_html( sfaf_ap_date( $r['date'], 'short_year' ) ); ?></td>
+                        <td><?php if ( '' !== $r['link'] ) : ?><a href="<?php echo esc_url( $r['link'] ); ?>"><?php echo esc_html( $r['title'] ); ?></a><?php else : echo esc_html( $r['title'] ); endif; ?></td>
+                        <?php foreach ( $r['cells'] as $cell ) : ?><td><?php echo esc_html( $cell ); ?></td><?php endforeach; ?>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+        <?php
+    }
+
     /**
-     * THE REPORT ITSELF (3.152.0): a PDF or a CSV. A series or organizer
-     * the person was not offered is refused; the events counted are the ones
-     * the event gate gives them (SFAF_Reports::event_ids(), which asks
-     * user_can_edit_event() of each), so is_admin_role() is every event.
+     * THE VIEW AS A FILE (3.153.0): a PDF or a CSV of exactly the view the
+     * page shows. The person needs calendar access, asked here; what they
+     * see is SFAF_Analytics::scope(), which keeps every event to admins and
+     * asks the event gate of each event for anybody without team organizers.
      */
-    private function export_reports() {
+    private function export_analytics() {
         $nonce = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '';
-        if ( ! is_user_logged_in() || ! wp_verify_nonce( $nonce, 'uc_portal_reports' ) ) {
+        if ( ! is_user_logged_in() || ! wp_verify_nonce( $nonce, 'uc_portal_analytics' ) ) {
             return $this->session_ended( 'download' );
         }
         $user = wp_get_current_user();
         if ( ! self::get_role( $user->ID ) ) {
             wp_die( 'Denied' );
         }
-        $for     = isset( $_GET['report_for'] ) ? sanitize_text_field( wp_unslash( $_GET['report_for'] ) ) : '';
-        $parts   = explode( ':', $for, 2 );
-        $kind    = 'organizer' === $parts[0] ? 'organizer' : 'series';
-        $term_id = isset( $parts[1] ) ? (int) $parts[1] : 0;
-        $choices = SFAF_Reports::choices( $user->ID );
-        if ( ! $this->is_admin_role( $user ) && ! isset( $choices[ $kind ][ $term_id ] ) ) {
-            wp_die( 'Denied' );
-        }
-
-        $range = isset( $_GET['range'] ) ? sanitize_key( wp_unslash( $_GET['range'] ) ) : 'this_fy';
-        if ( 'custom' === $range ) {
-            $from = isset( $_GET['from'] ) ? sanitize_text_field( wp_unslash( $_GET['from'] ) ) : '';
-            $to   = isset( $_GET['to'] ) ? sanitize_text_field( wp_unslash( $_GET['to'] ) ) : '';
-            if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $from ) || ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $to ) || $from > $to ) {
-                $this->redirect( 'reports', array( 'msg' => 'report_dates' ) );
-            }
-        } else {
-            list( $from, $to ) = SFAF_Reports::fiscal_year( 'last_fy' === $range ? 'last' : 'this' );
-        }
-
-        $d = SFAF_Reports::data( $kind, $term_id, $from, $to, $user->ID );
-        if ( ! $d ) {
-            wp_die( 'That series or organizer no longer exists.' );
-        }
-        $name = SFAF_Reports::filename( $d );
+        $d    = SFAF_Analytics::data( $user->ID, SFAF_Analytics::args( wp_unslash( $_GET ) ) );
+        $name = SFAF_Analytics::filename( $d );
         if ( isset( $_GET['format'] ) && 'csv' === $_GET['format'] ) {
-            $bytes = SFAF_Reports::csv( $d );
+            $bytes = SFAF_Analytics::csv( $d );
             header( 'Content-Type: text/csv; charset=utf-8' );
             header( 'Content-Disposition: attachment; filename="' . $name . '.csv"' );
         } else {
-            $bytes = SFAF_Reports::pdf( $d );
+            $bytes = SFAF_Analytics::pdf( $d );
             if ( '' === $bytes ) {
-                wp_die( 'The report could not be made: its fonts are missing from the plugin.' );
+                wp_die( 'The PDF could not be made: its fonts are missing from the plugin.' );
             }
             header( 'Content-Type: application/pdf' );
             header( 'Content-Disposition: inline; filename="' . $name . '.pdf"' );
@@ -5368,8 +5506,8 @@ class SFAF_Portal {
         if ( ! $is_admin && $review_ids ) {
             $nav['pending'] = array( 'Pending', 'pending', 'clock' );
         }
-        // Reports (3.152.0): everybody, each on the series and organizers of their own events.
-        $nav['reports'] = array( 'Reports', 'reports', 'book' );
+        // Analytics (3.153.0, the Reports page until then): everybody, each on what SFAF_Analytics::scope() gives them.
+        $nav['analytics'] = array( 'Analytics', 'analytics', 'book' );
         // Everybody's own, last (3.102.0).
         $nav['preferences'] = array( 'Preferences', 'preferences', 'bell' );
 
@@ -5624,6 +5762,7 @@ class SFAF_Portal {
             'reassign_first' => 'That person organizes events. Choose who should take them on before removing them, so nothing is left with nobody responsible for it.',
             'reassign_invalid' => 'That is not somebody who can take those events on. Pick a person who has calendar access.',
             'team_saved'     => 'Team saved. Everybody in it can edit the events this team has access to, from now, including events set up before they joined.',
+            'team_organizers_saved' => 'Organizers saved. Everybody in the team sees these organizers on Analytics.',
             'team_deleted'   => 'Team deleted. No event named it, so nobody lost access and no notification changed.',
             'series_saved'   => 'Series saved. Nothing about the events in it changed: a series groups them, it does not overwrite them.',
             'series_slug_refused' => 'Series saved, and its slug was not changed: it was empty or another series has it.',
@@ -24343,6 +24482,15 @@ class SFAF_Portal {
          */
         $renaming = isset( $_GET['team_rename'] ) ? sanitize_key( wp_unslash( $_GET['team_rename'] ) ) : '';
         $creating = ! empty( $_GET['team_new'] );
+        // Each team's organizers (3.153.0): a suggestion only where none were ever saved.
+        $organizers = SFAF_Organizers::all();
+        $suggested  = array();
+        foreach ( $teams as $tm ) {
+            if ( ! $tm['organizers_saved'] ) {
+                $suggested = SFAF_Teams::suggested_organizers();
+                break;
+            }
+        }
         ?>
         <section class="uc-section" id="uc-teams">
             <div class="uc-section-head">
@@ -24376,7 +24524,7 @@ class SFAF_Portal {
                 <?php else : ?>
                     <ul class="uc-team-list">
                         <?php foreach ( $teams as $team ) : ?>
-                            <?php $this->render_team_row( $team, $members, $renaming ); ?>
+                            <?php $this->render_team_row( $team, $members, $renaming, $organizers, isset( $suggested[ $team['id'] ] ) ? $suggested[ $team['id'] ] : array() ); ?>
                         <?php endforeach; ?>
                     </ul>
                 <?php endif; ?>
@@ -24460,7 +24608,7 @@ class SFAF_Portal {
      * @param WP_User[] $members  The calendar's users, for the Add member picker.
      * @param string    $renaming Team id currently being renamed, or ''.
      */
-    private function render_team_row( $team, $members, $renaming = '' ) {
+    private function render_team_row( $team, $members, $renaming = '', $organizers = array(), $suggested = array() ) {
         $id        = (string) $team['id'];
         $name      = (string) $team['name'];
         $in_team   = $team['users'];
@@ -24659,6 +24807,47 @@ class SFAF_Portal {
                                 <a class="uc-btn uc-btn-sm" href="<?php echo esc_url( $base . '#uc-teams' ); ?>">Cancel</a>
                             </div>
                         </form>
+
+                        <?php
+                        /*
+                         * THE TEAM'S ORGANIZERS (3.153.0): what its members see on
+                         * Analytics, and nothing else. A form of its own, so Save
+                         * members never saves a suggestion nobody looked at. A team
+                         * never saved has the suggestion ticked
+                         * (SFAF_Teams::suggested_organizers()); it applies only
+                         * when Save organizers is pressed. Every box is offered, so
+                         * a stored organizer the form did not show is kept.
+                         */
+                        $org_saved  = ! empty( $team['organizers_saved'] );
+                        $org_ticked = $org_saved ? $team['organizers'] : array_map( 'intval', (array) $suggested );
+                        ?>
+                        <?php if ( $organizers ) : ?>
+                            <form method="post" action="<?php echo esc_url( $base ); ?>" class="uc-team-organizers-form" data-uc-team-organizers="<?php echo esc_attr( $id ); ?>">
+                                <input type="hidden" name="uc_action" value="save_team" />
+                                <input type="hidden" name="team_id" value="<?php echo esc_attr( $id ); ?>" />
+                                <input type="hidden" name="team_name" value="<?php echo esc_attr( $name ); ?>" />
+                                <input type="hidden" name="team_organizers_present" value="1" />
+                                <?php wp_nonce_field( 'uc_portal_save_team', 'uc_nonce' ); ?>
+                                <h4 class="uc-picker-heading">Organizers its members see on Analytics</h4>
+                                <?php if ( ! $org_saved && $org_ticked ) : ?>
+                                    <p class="uc-hint" data-uc-organizers-suggested>Suggested from this team's events. Nothing applies until you save.</p>
+                                <?php elseif ( ! $org_saved ) : ?>
+                                    <p class="uc-hint">Until organizers are saved, its members see the events they can edit.</p>
+                                <?php endif; ?>
+                                <div class="uc-check-grid">
+                                    <?php foreach ( $organizers as $o ) : ?>
+                                        <label class="uc-check">
+                                            <input type="checkbox" name="team_organizers[]" value="<?php echo (int) $o->term_id; ?>"<?php echo in_array( (int) $o->term_id, $org_ticked, true ) ? ' checked' : ''; ?> />
+                                            <span><?php echo esc_html( $o->name ); ?></span>
+                                        </label>
+                                        <input type="hidden" name="team_organizers_offered[]" value="<?php echo (int) $o->term_id; ?>" />
+                                    <?php endforeach; ?>
+                                </div>
+                                <div class="uc-team-actions">
+                                    <button class="uc-btn uc-btn-sm uc-btn-primary" type="submit">Save organizers</button>
+                                </div>
+                            </form>
+                        <?php endif; ?>
 
                         <?php
                         /*

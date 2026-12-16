@@ -24,7 +24,7 @@ define( 'SFAF_VERSION', '3.152.0' );
  * hook — still gets its new tables, instead of throwing "table doesn't exist"
  * the first time the runner looks for one.
  */
-define( 'SFAF_DB_VERSION', '21' );
+define( 'SFAF_DB_VERSION', '22' );
 define( 'SFAF_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SFAF_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
@@ -197,6 +197,8 @@ $sfaf_includes = array(
     // Recorded attendance, Exclude from reports, the attendance reminder, and the Reports page's report (3.152.0).
     'includes/class-sfaf-attendance.php',
     'includes/class-sfaf-reports.php',
+    // The Analytics page, from the Reports page's figures (3.153.0).
+    'includes/class-sfaf-analytics.php',
     'includes/sfaf-sample-data.php',
     // Updates from GitHub releases. Last, because it depends on SFAF_VERSION
     // and on nothing else in the plugin.
@@ -1309,6 +1311,23 @@ function sfaf_install_tables() {
         KEY alerted (alerted)
     ) $charset;";
 
+    // EVERY EMAIL THE CALENDAR SENDS (schema 22, 3.153.0): one row per message
+    // wp_mail() took, with the event it is about (0 for none) and its kind.
+    // No address and no words: Analytics counts these, and nothing else reads
+    // them. Texts and WhatsApp messages are uc_text_messages' own. See
+    // SFAF_Email::send().
+    $mlog = $wpdb->prefix . 'uc_message_log';
+    $sql[] = "CREATE TABLE $mlog (
+        id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+        channel varchar(10) NOT NULL DEFAULT '',
+        kind varchar(20) NOT NULL DEFAULT '',
+        event_id bigint(20) unsigned NOT NULL DEFAULT 0,
+        sent_at datetime NULL,
+        PRIMARY KEY (id),
+        KEY event_id (event_id),
+        KEY sent_at (sent_at)
+    ) $charset;";
+
     require_once ABSPATH . 'wp-admin/includes/upgrade.php';
     foreach ( $sql as $statement ) {
         dbDelta( $statement );
@@ -1324,6 +1343,10 @@ function sfaf_install_tables() {
     sfaf_migrate_location_name_repeat();
     // Schema 19 (3.141.0): who created each event, once; Replies go to where it said the creator or the person looking.
     sfaf_migrate_creators();
+    // Schema 22 (3.153.0): the day emails began to be counted, once.
+    if ( ! get_option( 'sfaf_message_log_since' ) ) {
+        update_option( 'sfaf_message_log_since', current_time( 'Y-m-d' ), false );
+    }
 
     update_option( 'sfaf_db_version', SFAF_DB_VERSION );
 }

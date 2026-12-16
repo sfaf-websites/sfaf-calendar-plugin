@@ -277,6 +277,7 @@ class SFAF_Team_Alerts {
                 continue;
             }
             $mail = self::message( $events, isset( $why[ $uid ] ) ? array_values( $why[ $uid ] ) : array() );
+            SFAF_Email::about( (int) key( $events ), 'team_alert' );
             if ( SFAF_Email::send( $u->user_email, $mail['subject'], $mail['html'], $mail['text'] ) ) {
                 $sent[] = array(
                     'to'      => (string) $u->user_email,

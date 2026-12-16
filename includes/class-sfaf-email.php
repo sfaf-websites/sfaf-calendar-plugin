@@ -82,6 +82,19 @@ class SFAF_Email {
     /** The text alternative for the send currently in flight. */
     private static $alt_body = '';
 
+    /**
+     * WHAT THE NEXT SEND IS ABOUT (3.153.0): the event and the kind of
+     * message, set by about() just before send() and cleared by it, so a send
+     * nobody named is recorded with no event and is never counted against one.
+     * An email about several events names the first.
+     */
+    private static $about = array( 'event' => 0, 'kind' => '' );
+
+    /** Recorded sends: uc_message_log. */
+    const LOG_TABLE = 'uc_message_log';
+    /** The day emails began to be recorded: Y-m-d. */
+    const LOG_SINCE = 'sfaf_message_log_since';
+
     /* =====================================================================
      * Identity
      * ================================================================== */
@@ -155,6 +168,7 @@ class SFAF_Email {
      */
     public static function send( $to, $subject, $html, $text, $reply_to = '', $files = array() ) {
         if ( ! is_email( $to ) ) {
+            self::$about = array( 'event' => 0, 'kind' => '' );
             return false;
         }
 
@@ -172,7 +186,44 @@ class SFAF_Email {
         remove_action( 'phpmailer_init', array( __CLASS__, 'attach_alt_body' ) );
         self::$alt_body = '';
 
+        $about       = self::$about;
+        self::$about = array( 'event' => 0, 'kind' => '' );
+        if ( $ok ) {
+            self::log_sent( $about['event'], $about['kind'] );
+        }
+
         return (bool) $ok;
+    }
+
+    /**
+     * Name the event and kind of the next send() (3.153.0). Call it right
+     * before send(); send() clears it whether or not the message went.
+     *
+     * @param int    $event_id 0 for a message about no single event.
+     * @param string $kind     confirmation, reminder, alert and the like.
+     */
+    public static function about( $event_id, $kind = '' ) {
+        self::$about = array( 'event' => max( 0, (int) $event_id ), 'kind' => substr( sanitize_key( (string) $kind ), 0, 20 ) );
+    }
+
+    /** One row in uc_message_log: no address, no words. */
+    private static function log_sent( $event_id, $kind ) {
+        global $wpdb;
+        if ( ! isset( $wpdb ) || ! is_object( $wpdb ) ) {
+            return;
+        }
+        $wpdb->insert( $wpdb->prefix . self::LOG_TABLE, array(
+            'channel'  => 'email',
+            'kind'     => (string) $kind,
+            'event_id' => (int) $event_id,
+            'sent_at'  => current_time( 'mysql' ),
+        ), array( '%s', '%s', '%d', '%s' ) );
+    }
+
+    /** The day emails began to be recorded, Y-m-d, or '' before any install did it. */
+    public static function log_since() {
+        $d = (string) get_option( self::LOG_SINCE, '' );
+        return preg_match( '/^\d{4}-\d{2}-\d{2}$/', $d ) ? $d : '';
     }
 
     /** Attach the text alternative. See the note at the top of this file. */

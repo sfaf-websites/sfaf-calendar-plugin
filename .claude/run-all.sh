@@ -60,7 +60,7 @@ screen_patterns() { # name -> extended regex over the check's source
     sign-in)     echo "render_login|render_forgot|render_reset|render_preferences" ;;
     templates)   echo "render_email_templates" ;;
     media)       echo "render_media|media-" ;;
-    caladmin)    echo "render_dashboard|'render_events'|render_users|render_venues|render_organizers|render_faq_sets|render_optins|render_reports" ;;
+    caladmin)    echo "render_dashboard|'render_events'|render_users|render_venues|render_organizers|render_faq_sets|render_optins|render_analytics" ;;
     all)         echo "." ;;
     *)           echo "" ;;
   esac

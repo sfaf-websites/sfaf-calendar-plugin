@@ -36,7 +36,9 @@ function mk_reset() {
     $GLOBALS['mk_posts'] = array(); $GLOBALS['mk_meta'] = array(); $GLOBALS['mk_next'] = 100;
     $GLOBALS['mk_terms'] = array(); $GLOBALS['mk_obj_terms'] = array(); $GLOBALS['mk_next_term'] = 900; $GLOBALS['mk_tmeta'] = array();
     $GLOBALS['mk_users'] = array(); $GLOBALS['mk_umeta'] = array(); $GLOBALS['mk_opts'] = array();
-    $GLOBALS['mk_mail'] = array(); $GLOBALS['mk_db'] = array( 'wp_uc_rsvps' => array(), 'wp_uc_reminder_log' => array(), 'wp_uc_rsvp_answers' => array() );
+    $GLOBALS['mk_mail'] = array(); $GLOBALS['mk_db'] = array( 'wp_uc_rsvps' => array(), 'wp_uc_reminder_log' => array(), 'wp_uc_rsvp_answers' => array(),
+        // What is sent, for Analytics (3.153.0): emails, and texts with their replies.
+        'wp_uc_message_log' => array(), 'wp_uc_text_messages' => array() );
     $GLOBALS['mk_db_next'] = 1;
     // The count caches are request-local statics in the plugin; a new world is a new request.
     if ( function_exists( 'sfaf_rsvp_count_store' ) ) { $s =& sfaf_rsvp_count_store(); $s = array(); $t =& sfaf_rsvp_format_count_store(); $t = array(); }
@@ -108,6 +110,8 @@ class MK_PHPMailer { public $AltBody = ''; }
 function wp_mail( $to, $subject, $body, $headers = '', $att = array() ) {
     $pm = new MK_PHPMailer();
     do_action( 'phpmailer_init', $pm );
+    // A mailer that refuses (3.153.0): a check sets this to see what a failed send leaves.
+    if ( ! empty( $GLOBALS['mk_mail_fails'] ) ) { return false; }
     $GLOBALS['mk_mail'][] = array( 'to' => $to, 'subject' => $subject, 'html' => $body, 'headers' => $headers, 'text' => $pm->AltBody );
     return true;
 }

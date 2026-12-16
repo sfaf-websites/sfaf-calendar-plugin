@@ -5,7 +5,8 @@
  *     php .claude/release-31520-editor-test.php
  *
  * The real render_event_form(), save_event_from_post(), dispatch_post(),
- * events_table() and render_reports() on wp-kit.php.
+ * and events_table() on wp-kit.php. The Reports page (P) became Analytics in
+ * 3.153.0: release-31530-editor-test.php.
  *
  *   X  Exclude from reports: on Add event and Edit event, in the
  *      Classification card, ticked when stored; Add event saves it, Edit
@@ -21,11 +22,8 @@
  *   S  a series with a past event: no Remove series on its screen, the
  *      reason in its place; series/remove says it and offers nothing;
  *      remove_series refuses; a series with none keeps Remove series
- *   P  the Reports page: Reports in the sidebar; series and organizers in
- *      one list; This FY, Last FY, Custom with From and To; PDF or CSV; a GET
- *      to reports/export carrying its nonce
  *
- * PLANT X, B, K, S and P in plant-31520.php.
+ * PLANT X, B, K and S in plant-31520.php.
  */
 
 require __DIR__ . '/wp-kit.php';
@@ -234,36 +232,9 @@ t( 'S: series/remove still offers it on a series with none', dom( cap( function 
 $said = post( 'remove_series', array( 'series_id' => 11, 'remove_mode' => 'keep_events' ) );
 t( 'PLANT S.7: remove_series refuses, back on the series, saying why', array( false !== strpos( $said, 'series/edit/11' ) && false !== strpos( $said, 'msg=series_has_past' ) ), array( true ) );
 
-/* ======================================================================== P */
-world();
-$GLOBALS['kit_terms_fake'] = true;
-$_GET = array();
-$page = cap( function () use ( $portal, $user ) { kit_call( 'SFAF_Portal', 'render_reports', $portal, array( $user ) ); } );
-$x = dom( $page );
-t( 'P: the page renders', 0 === strpos( $page, 'THREW' ) ? $page : 'ok', 'ok' );
-t( 'PLANT P.1: Reports in the sidebar', $x->query( '//aside[contains(@class,"uc-portal-sidebar")]//a[contains(@href,"reports")]' )->length, 1 );
-$form = $x->query( '//form[@data-uc-report-form]' );
-t( 'PLANT P.2: a GET to reports/export', $form->length ? array( strtolower( $form->item( 0 )->getAttribute( 'method' ) ), (bool) preg_match( '#/reports/export$#', $form->item( 0 )->getAttribute( 'action' ) ) ) : array(), array( 'get', true ) );
-t( 'P: carrying its nonce', $x->query( '//form[@data-uc-report-form]//input[@name="_wpnonce"]' )->length, 1 );
-$opts = array();
-foreach ( $x->query( '//select[@name="report_for"]//option' ) as $o ) { $opts[] = explode( ':', $o->getAttribute( 'value' ) )[0]; }
-t( 'PLANT P.3: series and organizers in one list', array_values( array_unique( $opts ) ), array( 'series', 'organizer' ) );
-$ranges = array();
-foreach ( $x->query( '//input[@name="range"]' ) as $r ) { $ranges[] = $r->getAttribute( 'value' ); }
-t( 'PLANT P.4: This FY, Last FY, Custom', $ranges, array( 'this_fy', 'last_fy', 'custom' ) );
-t( 'P: This FY checked', $x->query( '//input[@name="range"][@value="this_fy"][@checked]' )->length, 1 );
-t( 'P: From and To', array( $x->query( '//input[@type="date"][@name="from"]' )->length, $x->query( '//input[@type="date"][@name="to"]' )->length ), array( 1, 1 ) );
-$fy = SFAF_Reports::fiscal_year( 'this' );
-t( 'P: This FY names its dates', false !== strpos( $page, esc_html( SFAF_Reports::range_label( $fy[0], $fy[1] ) ) ), true );
-$fmts = array();
-foreach ( $x->query( '//input[@name="format"]' ) as $r ) { $fmts[] = $r->getAttribute( 'value' ); }
-t( 'PLANT P.5: PDF or CSV', $fmts, array( 'pdf', 'csv' ) );
-t( 'P: the section and card it is built from', array( $x->query( '//section[@class="uc-section"]/div[@class="uc-section-head"]' )->length, $x->query( '//section[@class="uc-section"]/div[@class="uc-card"]//form' )->length ), array( 1, 1 ) );
-t( 'P: its button in an action row', $x->query( '//form[@data-uc-report-form]/div[@class="uc-form-actions"]/button[@type="submit"]' )->length, 1 );
-
 /* ======================================================================== */
 if ( $fails ) {
     echo 'FAIL: ' . count( $fails ) . " of $count\n  " . implode( "\n  ", $fails ) . "\n";
     exit( 1 );
 }
-echo "OK: $count checks (Exclude from reports, How many attended?, what cannot be deleted, a series with past events, the Reports page)\n";
+echo "OK: $count checks (Exclude from reports, How many attended?, what cannot be deleted, a series with past events)\n";

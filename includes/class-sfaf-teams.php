@@ -119,6 +119,9 @@ class SFAF_Teams {
                 ) ),
                 'created' => isset( $team['created'] ) ? (int) $team['created'] : 0,
                 'updated' => isset( $team['updated'] ) ? (int) $team['updated'] : 0,
+                // The team's organizers (3.153.0), as stored: see organizers().
+                'organizers'       => self::clean_ids( isset( $team['organizers'] ) ? $team['organizers'] : array() ),
+                'organizers_saved' => isset( $team['organizers'] ) && is_array( $team['organizers'] ),
             );
         }
 
@@ -269,6 +272,135 @@ class SFAF_Teams {
 
         update_option( self::OPTION, $raw, false );
         return $id;
+    }
+
+    /* ---------------------------------------------------------------------
+     * A team's organizers (3.153.0)
+     *
+     * WHAT THEY DO, AND ALL THEY DO: which organizers a team's members see on
+     * Analytics. They grant nothing else. Who may edit an event is still the
+     * team on the event and the person's level, in user_can_edit_event(), and
+     * nothing here is read by it.
+     *
+     * STORED ON THE TEAM, RESOLVED LIVE. The option holds term ids; a deleted
+     * organizer is skipped when read, so it drops off every team at once, and
+     * nothing is copied anywhere else.
+     *
+     * NEVER SAVED IS NOT EMPTY. A team nobody has chosen organizers for has no
+     * 'organizers' key; Users & Teams then suggests some, ticked, and nothing
+     * applies until an admin saves them. A team saved with none ticked has an
+     * empty list, and its members see the events they can edit, as somebody on
+     * no team does.
+     * ------------------------------------------------------------------- */
+
+    /**
+     * The team's organizers that still exist, as saved; empty when none are
+     * saved or never were.
+     *
+     * @param string $id
+     * @return int[]
+     */
+    public static function organizers( $id ) {
+        $team = self::get( $id );
+        if ( ! $team ) {
+            return array();
+        }
+        $out = array();
+        foreach ( $team['organizers'] as $tid ) {
+            if ( SFAF_Organizers::exists( $tid ) ) {
+                $out[] = (int) $tid;
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * Set a team's organizers. Only the ids the form showed are spoken for:
+     * a stored id outside $offered is kept (the $offered guarantee, as save()).
+     *
+     * @param string $id
+     * @param int[]  $term_ids The organizers ticked.
+     * @param int[]  $offered  The organizers the form showed.
+     * @return true|WP_Error
+     */
+    public static function set_organizers( $id, $term_ids, $offered ) {
+        $id  = (string) $id;
+        $raw = get_option( self::OPTION, array() );
+        if ( ! is_array( $raw ) || ! isset( $raw[ $id ] ) || ! is_array( $raw[ $id ] ) ) {
+            return new WP_Error( 'sfaf_team_missing', 'That team no longer exists.' );
+        }
+        $offered = self::clean_ids( $offered );
+        $kept    = array();
+        foreach ( self::clean_ids( isset( $raw[ $id ]['organizers'] ) ? $raw[ $id ]['organizers'] : array() ) as $tid ) {
+            if ( ! in_array( $tid, $offered, true ) ) {
+                $kept[] = $tid;
+            }
+        }
+        $ticked = array_values( array_intersect( self::clean_ids( $term_ids ), $offered ) );
+        $raw[ $id ]['organizers'] = self::clean_ids( array_merge( $kept, $ticked ) );
+        $raw[ $id ]['updated']    = time();
+        update_option( self::OPTION, $raw, false );
+        return true;
+    }
+
+    /**
+     * A suggestion for every team: the organizers of the events each team
+     * can edit through Team and access, the event's own or its series'
+     * default. One pass over the events, whatever the number of teams.
+     *
+     * @return array<string,int[]> team id => organizer term ids, name-ordered
+     */
+    public static function suggested_organizers() {
+        $teams = self::all();
+        $out   = array_fill_keys( array_keys( $teams ), array() );
+        if ( ! $teams || ! class_exists( 'SFAF_Access' ) ) {
+            return $out;
+        }
+        $q = new WP_Query( array(
+            'post_type'      => 'uc_event',
+            'post_status'    => array( 'publish', 'pending', 'draft', 'future', 'private' ),
+            'posts_per_page' => -1,
+            'fields'         => 'ids',
+            'no_found_rows'  => true,
+        ) );
+        $names = array();
+        foreach ( (array) $q->posts as $p ) {
+            $eid  = (int) ( is_object( $p ) ? $p->ID : $p );
+            $with = array_intersect( array_map( 'strval', SFAF_Access::teams( $eid ) ), array_keys( $out ) );
+            if ( ! $with ) {
+                continue;
+            }
+            foreach ( SFAF_Organizers::for_event( $eid ) as $t ) {
+                $names[ (int) $t->term_id ] = (string) $t->name;
+                foreach ( $with as $tid ) {
+                    $out[ $tid ][ (int) $t->term_id ] = true;
+                }
+            }
+        }
+        foreach ( $out as $tid => $set ) {
+            $ids = array_keys( $set );
+            usort( $ids, function ( $a, $b ) use ( $names ) { return strcasecmp( $names[ $a ], $names[ $b ] ); } );
+            $out[ $tid ] = $ids;
+        }
+        return $out;
+    }
+
+    /**
+     * The organizers this person sees on Analytics: every saved organizer of
+     * every team they are on, combined. Empty when none of their teams has
+     * any, and then Analytics shows the events they can edit.
+     *
+     * @param int $user_id
+     * @return int[]
+     */
+    public static function organizers_for_user( $user_id ) {
+        $out = array();
+        foreach ( self::for_user( (int) $user_id ) as $team ) {
+            foreach ( self::organizers( $team['id'] ) as $tid ) {
+                $out[ $tid ] = $tid;
+            }
+        }
+        return array_values( $out );
     }
 
     /*

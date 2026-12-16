@@ -771,6 +771,7 @@ class SFAF_Reminders {
         // addressed. Reply-To is still per event, falling back to the creator
         // and then to the site default: replies to a reminder reach the person
         // running the event, not a mailbox nobody reads.
+        SFAF_Email::about( $event_id, 'reminder' );
         return SFAF_Email::send(
             $email,
             $built['subject'],

@@ -1312,6 +1312,7 @@ class SFAF_Notifications {
         if ( ! $built ) {
             return false;
         }
+        SFAF_Email::about( $event_id, 'confirmation' );
         return SFAF_Email::send(
             $person->email,
             $built['subject'],
@@ -1368,6 +1369,7 @@ class SFAF_Notifications {
                 continue;
             }
 
+            SFAF_Email::about( $event_id, 'alert' );
             if ( SFAF_Email::send( $email, $built['subject'], $built['html'], $built['text'], $reply ) ) {
                 $sent++;
             }
@@ -1453,6 +1455,7 @@ class SFAF_Notifications {
 
         $sent = 0;
         foreach ( self::staff( $event_id ) as $to => $label ) {
+            SFAF_Email::about( $event_id, 'cancel_alert' );
             if ( SFAF_Email::send( $to, $built['subject'], $built['html'], $built['text'], $reply ) ) {
                 $sent++;
             }
@@ -1601,6 +1604,7 @@ class SFAF_Notifications {
             }
 
             $out['recipients']++;
+            SFAF_Email::about( $event_id, 'summary' );
             if ( SFAF_Email::send( $email, $built['subject'], $built['html'], $built['text'], $reply ) ) {
                 $out['sent']++;
             }
@@ -1740,6 +1744,7 @@ class SFAF_Notifications {
                 $out['already']++;
                 continue;
             }
+            SFAF_Email::about( $event_id, 'day_before' );
             $sent = SFAF_Email::send( $email, $built['subject'], $built['html'], $built['text'], $reply );
             SFAF_Reminders::finish_row( $claim['id'], $sent ? 'sent' : 'failed' );
             if ( $sent ) {
