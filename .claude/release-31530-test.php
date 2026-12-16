@@ -303,7 +303,7 @@ $delta = array();
 foreach ( $v['tiles'] as $k => $tile ) { $delta[ $k ] = $tile['delta']['text']; }
 t( 'PLANT C.2: each tile\'s change', $delta, array(
     'held' => '+1 on last FY to date', 'attended' => '+18 on last FY to date', 'unique' => 'Same as last FY to date',
-    'average' => '+3.0 on last FY to date', 'rate' => 'Nothing to compare with last FY', 'walkins' => 'Same as last FY to date',
+    'average' => '+3.0 on last FY to date', 'rate' => 'No figure for last FY', 'walkins' => 'Same as last FY to date',
     'hours' => '+1.0 on last FY to date', 'canceled' => 'Same as last FY to date', 'here' => "\xE2\x88\x92" . '100 points on last FY to date',
     'email' => 'Not recorded last FY', 'sms' => '+1 on last FY to date', 'whatsapp' => 'Same as last FY to date',
 ) );
@@ -498,7 +498,9 @@ for ( $i = 0; $i < 70; $i++ ) {
     $long['table']['rows'][]  = array_merge( $long['table']['rows'][0], array( 'name' => 'An organizer with a name far longer than its column ' . $i ) );
 }
 $lay = array();
-foreach ( array( 'short' => $v, 'long' => $long ) as $k => $dd ) {
+// This FY too: the default view, and the only one whose tiles carry a change on last FY.
+$fy = an( $admin, array( 'organizer' => $O1 ) );
+foreach ( array( 'short' => $v, 'long' => $long, 'fy' => $fy ) as $k => $dd ) {
     W_Analytics::pdf( $dd );
     $said = $GLOBALS['w_spy']->said;
     $lay[ $k ] = array( 'pages' => $GLOBALS['w_spy']->page_count(), 'text' => implode( "\n", array_column( $said, 's' ) ) );
@@ -509,8 +511,10 @@ foreach ( array( 'short' => $v, 'long' => $long ) as $k => $dd ) {
         }
     }
 }
-t( 'PLANT O.5: every line inside the margins', array( isset( $lay['short']['out'] ) ? $lay['short']['out'] : array(), isset( $lay['long']['out'] ) ? array_slice( $lay['long']['out'], 0, 3 ) : array() ), array( array(), array() ) );
-t( 'PLANT O.6: no line drawn over another', array( isset( $lay['short']['over'] ) ? $lay['short']['over'] : array(), isset( $lay['long']['over'] ) ? array_slice( $lay['long']['over'], 0, 3 ) : array() ), array( array(), array() ) );
+t( 'PLANT O.5: every line inside the margins', array( isset( $lay['short']['out'] ) ? $lay['short']['out'] : array(), isset( $lay['long']['out'] ) ? array_slice( $lay['long']['out'], 0, 3 ) : array(), isset( $lay['fy']['out'] ) ? array_slice( $lay['fy']['out'], 0, 3 ) : array() ), array( array(), array(), array() ) );
+t( 'PLANT O.6: no line drawn over another', array( isset( $lay['short']['over'] ) ? $lay['short']['over'] : array(), isset( $lay['long']['over'] ) ? array_slice( $lay['long']['over'], 0, 3 ) : array(), isset( $lay['fy']['over'] ) ? array_slice( $lay['fy']['over'], 0, 3 ) : array() ), array( array(), array(), array() ) );
+t( 'O: This FY draws each tile\'s change', substr_count( $lay['fy']['text'], 'last FY' ) >= 12, true );
+t( 'O: no tile label or change cut short', preg_match_all( '/\x{2026}/u', implode( "\n", array_slice( explode( "\n", $lay['fy']['text'] ), 0, 41 ) ) ), 0 );
 t( 'PLANT O.7: the range and the filters at the top', array( false !== strpos( $lay['short']['text'], 'Custom, ' . SFAF_Reports::range_label( d( -30 ), d( 30 ) ) ), false !== strpos( $lay['short']['text'], 'Organizer: Prevention' ) ), array( true, true ) );
 t( 'O: a long one runs onto more pages', $lay['long']['pages'] >= 3, true );
 t( 'O: no event list in the PDF unless ticked', array( substr_count( $lay['short']['text'], 'Events held' ) <= 1, substr_count( $lay['long']['text'], 'A very long event title' ) >= 70 ), array( true, true ) );

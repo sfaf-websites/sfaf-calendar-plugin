@@ -515,7 +515,7 @@ class SFAF_Analytics {
             }
             $was = $before[ $k ];
             if ( null === $tile['raw'] || null === $was ) {
-                $out[ $k ]['delta'] = array( 'text' => 'Nothing to compare with last FY', 'raw' => null );
+                $out[ $k ]['delta'] = array( 'text' => 'No figure for last FY', 'raw' => null );
                 continue;
             }
             $diff = round( (float) $tile['raw'] - (float) $was, 1 );
@@ -1203,10 +1203,11 @@ class SFAF_Analytics {
             $tx = $L + ( $i % 4 ) * ( $tw + $gap );
             $ty = $y + intdiv( $i, 4 ) * ( $th + $gap );
             $pdf->rect( $tx, $ty, $tw, $th, SFAF_Event_Report::TINT );
-            $pdf->text( $tx + 10, $ty + 16, $pdf->fit( 'r', 8, $tile['label'], $tw - 20 ), 'r', 8, $MUT );
-            $pdf->text( $tx + 10, $ty + 39, $pdf->fit( 'b', 17, $tile['value'], $tw - 20 ), 'b', 17, $INK );
+            $ls = $pdf->width( 'r', 8, $tile['label'] ) > $tw - 16 ? 7 : 8;
+            $pdf->text( $tx + 8, $ty + 16, $pdf->fit( 'r', $ls, $tile['label'], $tw - 16 ), 'r', $ls, $MUT );
+            $pdf->text( $tx + 8, $ty + 39, $pdf->fit( 'b', 17, $tile['value'], $tw - 16 ), 'b', 17, $INK );
             if ( $tile['delta'] ) {
-                $pdf->text( $tx + 10, $ty + 56, $pdf->fit( 'r', 7, $tile['delta']['text'], $tw - 20 ), 'r', 7, $MUT );
+                $pdf->text( $tx + 8, $ty + 56, $pdf->fit( 'r', 7, $tile['delta']['text'], $tw - 16 ), 'r', 7, $MUT );
             }
             $i++;
         }
