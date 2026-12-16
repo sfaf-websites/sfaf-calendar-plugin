@@ -9438,17 +9438,34 @@ Decisions settled in conversation that have no code yet. They live here because
 a chat ends and this file does not. Move an entry into the body of this document
 when it ships, and delete it here.
 
-### Analytics dashboard, 3.153.0 (agreed 2026-12-16, held at step 0)
+### Analytics dashboard, 3.153.0 (agreed 2026-12-16)
 
 caladmin only; the embed must not change (embed-identity-test.php against
 3.152.0). Nothing else goes in that release.
 
-**Held: teams are not linked to organizers.** Non-admins are to see analytics
-at their team's organizer level, and nothing in the calendar says which
-organizers a team has. The only link is an organizer's single Review team
-(`_sfaf_review_team`, 3.111.0), which decides who approves that organizer's
-submissions; it is not an ownership link and is not to be reused as one on a
-guess. The access part waits until Mark chooses how teams get organizers.
+**Teams were not linked to organizers.** The only link was an organizer's
+single Review team (`_sfaf_review_team`, 3.111.0), which decides who approves
+that organizer's submissions. It is not an ownership link, and it is not reused
+as one. **Mark's decisions, 2026-12-16:**
+
+- **Admins choose each team's organizers on Users & Teams**, as ticks in each
+  team's panel. A team can have several organizers; an organizer can be on
+  several teams.
+- **Resolved live**, like the rest of a team: a team is a name, its people and
+  its organizers, and nothing is copied. A deleted organizer drops off every
+  team. A team's organizers do not stop the team being deleted.
+- **Analytics only.** Who may edit an event is unchanged: team and level
+  alone, in `SFAF_Portal::user_can_edit_event()`.
+- **Someone on several teams** sees the organizers of all of them combined.
+- **Someone whose teams have no organizers** sees the events they can edit,
+  as the 3.152.0 Reports page did.
+- **A suggestion is pre-filled** for each team that has never had organizers
+  saved: the organizers of the events that team can edit (Team and access, the
+  event's own or its series' default). Nothing applies until an admin saves it.
+- **Thresholds:** few or no registrations is fewer than 5 within 3 days of
+  the event; a high no-show rate is a series with 40% or more no-shows,
+  counting only series with at least 10 registrations in the range and only
+  events with check-ins recorded.
 
 1. **Analytics page** replaces the 3.152.0 Reports page, keeps its
    calculations, and its old address redirects to Analytics. Range: This
@@ -9483,7 +9500,7 @@ guess. The access part waits until Mark chooses how teams get organizers.
    dashboard says from which date the counts run. Never estimate.
 4. **Who sees what**: admins open on all of SFAF and filter to anything;
    everyone else opens on their team's organizers and those organizers' series
-   and events, and filters only within that (depends on the held decision).
+   and events, and filters only within that.
 5. **Save view as PDF** (green, top right): SFAF-branded, exactly what is on
    screen, range and filters listed at the top; "Include event list" tick, off
    by default, adds date, title, registered, attended, walk-ins. No attendee
