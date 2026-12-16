@@ -51,9 +51,13 @@ $GLOBALS['kit_query'] = function ( $a ) {
 };
 update_term_meta( 11, SFAF_Series::META_IMAGE_URL, $SERIES );
 
+// The events' day, from today (3.153.0): a fixed 2026-12-03 left the month
+// grid when its month passed, since the grid never opens on a past month.
+define( 'TI_DAY', date( 'Y-m-d', strtotime( '+2 days' ) ) );
+
 function ti_event( $title ) {
     $id = kit_write_post( array( 'post_type' => 'uc_event', 'post_status' => 'publish', 'post_title' => $title, 'post_content' => '<p>Coffee.</p>' ) );
-    foreach ( array( '_uc_event_date' => '2026-12-03', '_uc_start_time' => '10:00', '_uc_end_time' => '11:30', '_uc_location' => '1035 Market St' ) as $k => $v ) {
+    foreach ( array( '_uc_event_date' => TI_DAY, '_uc_start_time' => '10:00', '_uc_end_time' => '11:30', '_uc_location' => '1035 Market St' ) as $k => $v ) {
         update_post_meta( $id, $k, $v );
     }
     wp_set_object_terms( $id, array( 11 ), 'uc_series' );
@@ -110,7 +114,7 @@ ti_has( sfaf_list_card_media( $imported ), $SERIES, 'the list card draws the ser
 $sc = ( new ReflectionClass( 'SFAF_Shortcodes' ) )->newInstanceWithoutConstructor();
 ob_start();
 try {
-    $month = $sc->render_month_grid( '2026-12', array() );
+    $month = $sc->render_month_grid( substr( TI_DAY, 0, 7 ), array() );
 } catch ( Throwable $e ) {
     $month = 'THREW: ' . $e->getMessage();
 }

@@ -160,7 +160,9 @@ function ri_fresh( $wa = true ) {
     );
     kit_write_post( array( 'ID' => 900, 'post_title' => 'Coffee &amp; Conversation', 'post_type' => 'uc_event', 'post_status' => 'publish', 'post_author' => 1 ) );
     update_post_meta( 900, '_uc_start_time', '10:00' );
-    update_post_meta( 900, '_uc_event_date', '2026-12-01' );
+    // Ten days on, from today (3.153.0): a fixed 2026-12-01 passed out of the
+    // 14-day window in which a reply still counts (3.151.0), and every badge went.
+    update_post_meta( 900, '_uc_event_date', date( 'Y-m-d', strtotime( '+10 days' ) ) );
     update_post_meta( 900, '_uc_email_replyto', 'events@sfaf.org' );
     update_post_meta( 900, '_uc_location', '1035 Market St.' );
     kit_write_post( array( 'ID' => 901, 'post_title' => 'Grupo de apoyo', 'post_type' => 'uc_event', 'post_status' => 'publish', 'post_author' => 1 ) );

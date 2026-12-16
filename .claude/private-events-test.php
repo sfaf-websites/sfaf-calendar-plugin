@@ -518,6 +518,7 @@ $WHITELIST = array(
     'class-sfaf-reminders.php'       => 'the morning-of reminder, which section 3 says still sends',
     'class-sfaf-attendance.php'      => 'the attendance reminder, to the people running the event; private events are still held and still need their attendance (3.152.0)',
     'class-sfaf-reports.php'         => 'a staff report of the events the event gate gives the person; a private event is still programming, and the report names no visitor (3.152.0)',
+    'class-sfaf-analytics.php'       => 'Analytics, a staff page of the events in the person\'s scope; a private event is still programming, its address is never listed (Edit event for somebody who may edit it, else no link), and nothing names a visitor (3.153.0)',
     'class-sfaf-notifications.php'   => 'the pre-event summary, which section 3 says still sends',
     'class-sfaf-sources.php'         => 'the import queue and its matching, before anybody sees anything',
     'class-sfaf-source-gfmp.php'     => 'matching an incoming campaign to an event already here',

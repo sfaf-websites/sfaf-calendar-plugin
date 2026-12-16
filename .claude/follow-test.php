@@ -99,6 +99,7 @@ class SFAF_Submissions {
 }
 
 class SFAF_Email {
+    public static function about( $event_id, $kind ) {} // 3.153.0: names the next send for the message log, which this stub does not keep
     const C_TEAL = '#0E7680';
     const C_INK = '#373433'; const FONT = 'Arial'; // read by SFAF_Messages' paragraphs (3.106.0)
     const POSTAL = 'San Francisco AIDS Foundation, 940 Howard Street, San Francisco, CA 94103';

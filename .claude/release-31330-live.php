@@ -18,7 +18,7 @@
  *   B  every Check in and Remove is inside its card and on screen
  *   C  1280px: the table, every column heading on screen and no column under
  *      72px, one Name column,
- *      the short date "Nov 2, 11:48 am"
+ *      the short date "Jan 2, 11:48 am"
  *   D  1024px and under: each person a card, no heading row; Check in on the
  *      name's line and at least 44px tall; Remove at least 44px tall, below
  *      Check in and at the other side of the card
@@ -48,10 +48,15 @@ function rw_event( $title, $meta ) {
 $byname  = rw_event( 'Community dinner and conversation about harm reduction', array( SFAF_Agreement::META_ON => '1', SFAF_Agreement::META_TEXT => '<p>Photos are taken.</p>' ) );
 $counted = rw_event( 'Coffee social', array( SFAF_Checkin::MODE_META => 'count', SFAF_Checkin::ATTEND_META => '14' ) );
 
+// Registered dates from the clock (3.153.0): one this year, which the list shows
+// without its year, and one last year, with it. Fixed 2026 dates would all
+// have shown their year from January 1, 2027.
+define( 'RW_THIS', date( 'Y' ) . '-01-02 11:48:00' );
+define( 'RW_LAST', ( (int) date( 'Y' ) - 1 ) . '-12-30 21:05:00' );
 function rw_row( $id, $event, $first, $last, $email, $phone, $status, $extra = array() ) {
     return array_merge( array( 'id' => $id, 'event_id' => $event, 'name' => trim( "$first $last" ), 'first_name' => $first, 'last_name' => $last, 'email' => $email,
-        'phone' => $phone, 'status' => $status, 'token' => "t$id", 'format' => '', 'created_at' => '2026-11-02 11:48:00', 'cancelled_at' => null,
-        'removed_by' => 0, 'offer_token' => null, 'offered_at' => null, 'offer_expires' => null, 'agreed_at' => '2026-11-02 11:48:00',
+        'phone' => $phone, 'status' => $status, 'token' => "t$id", 'format' => '', 'created_at' => RW_THIS, 'cancelled_at' => null,
+        'removed_by' => 0, 'offer_token' => null, 'offered_at' => null, 'offer_expires' => null, 'agreed_at' => RW_THIS,
         'text_opt_in' => 0, 'text_channel' => '', 'checked_in_at' => null, 'answers' => '', 'optin' => 0, 'lang' => 'en' ), $extra );
 }
 $rows = array(
@@ -60,7 +65,7 @@ $rows = array(
     rw_row( 3, $byname, 'Dee', '', '', '(415) 555-0100', 'confirmed' ),
     rw_row( 4, $byname, 'Bartholomew', 'Wolfeschlegelsteinhausenbergerdorff', 'bart@example.org', '', 'cancelled', array( 'removed_by' => 1, 'cancelled_at' => '2026-11-03 09:10:00' ) ),
     rw_row( 5, $byname, 'Eve', 'Evans', 'eve@example.org', '', 'waitlisted' ),
-    rw_row( 6, $byname, 'Old', 'Year', 'old.year@example.org', '', 'confirmed', array( 'created_at' => '2025-12-30 21:05:00' ) ),
+    rw_row( 6, $byname, 'Old', 'Year', 'old.year@example.org', '', 'confirmed', array( 'created_at' => RW_LAST ) ),
 );
 for ( $i = 7; $i <= 34; $i++ ) {
     $rows[] = rw_row( $i, $byname, 'Person' . $i, 'Registrant-Longername' . $i, 'person' . $i . '.registrant@example-organization.org', ( $i % 3 ) ? '(415) 555-01' . $i : '', 'confirmed' );
@@ -226,7 +231,7 @@ foreach ( $g as $name => $r ) {
     if ( 'byname' === $k ) {
         rw( 33 === $r['rows'] && 32 === $r['checkins'] && 32 === $r['removes'], "$name: rows, Check in and Remove drawn: " . json_encode( array( $r['rows'], $r['checkins'], $r['removes'] ) ) );
         rw( 'Maximiliano Alejandro Fernández-Castellanos de la Torre' === $r['firstName'], "C: $name: the Name column reads " . json_encode( $r['firstName'], JSON_UNESCAPED_UNICODE ) );
-        rw( 'Nov 2, 11:48 am' === $r['dates']['now'] && 'Dec 30, 2025, 9:05 pm' === $r['dates']['old'], "C: $name: Registered reads " . json_encode( $r['dates'] ) );
+        rw( 'Jan 2, 11:48 am' === $r['dates']['now'] && 'Dec 30, ' . ( (int) date( 'Y' ) - 1 ) . ', 9:05 pm' === $r['dates']['old'], "C: $name: Registered reads " . json_encode( $r['dates'] ) );
     } elseif ( 'all' === $k ) {
         rw( 35 === $r['rows'] && 0 === $r['checkins'] && 34 === $r['removes'], "$name: every registration, with Remove and no Check in: " . json_encode( array( $r['rows'], $r['checkins'], $r['removes'] ) ) );
     } else {

@@ -9496,6 +9496,44 @@ IIFE, a new function name is grepped for in the whole file before it is used.
 
 ---
 
+### A fixed date in a check goes stale, so checks work their dates out from today (3.153.0)
+
+**Nine checks failed a release's suite run between 3.146.0 and 3.153.0 for a
+reason that had nothing to do with the release**: their fixtures held a fixed
+calendar date ("2026-12-01") that the code compares with today, and the day
+came. An upcoming event became a past one, a month left the grid, a reply
+fell out of the 14-day window. Each was found by a full suite run and fixed
+one at a time, and each cost a release a second run.
+
+**The rule: a check works every date that the code compares with today out
+from today** (`date( 'Y-m-d', strtotime( '+10 days' ) )`), never a fixed one,
+and a fixed date that goes stale is fixed by working it out from today, never
+by moving it further on. A fixed date is right only where nothing compares it
+with the clock: a formatter's input, a range given in full, a date long past
+that stays past.
+
+**`.claude/clock-shift-check.php` finds the ones that will go stale before the
+day comes.** It copies the plugin and its checks to the scratch folder and
+runs every PHP check the suite runs with PHP's clock moved 30, 400 and 1500
+days ahead: a stream wrapper rewrites each clock read (`time`, `date`,
+`strtotime`, `mktime`, `new DateTime` and the rest) as PHP includes a file,
+and as the kits `eval()` functions lifted from the source, so a check that
+reads a source file as text sees the file. A check that passes today and
+fails ahead is listed. `run-all.sh` runs it and its self-test every time
+(about two minutes). **`--browser` does the same for the Chrome checks**,
+one at a time behind the guard, 1500 days ahead, and runs a failure again
+today to tell it from a check that fails anyway. It takes about as long as
+the suite's browser half, so it is run by hand, after a release adds a
+browser check. The page's own scripts keep the real clock, which is safe
+because `public/js` reads it only to time things.
+
+Its first run found two more before their day: `typed-image-test`, a month
+grid fixed on December 2026, and `release-31330-live`, whose registrations in
+2026 the RSVP list would have shown with their year from January 1, 2027 (it
+shows the year only for another year). The ninth, the reply kit's event, is
+shared by every 3.144.x and 3.151.0 check, so all of them now read it from
+today.
+
 ### A WP admin notice below the first heading is moved above the window (3.142.1)
 
 WordPress's `common.js` moves every `div.notice` that is not `.inline` to under

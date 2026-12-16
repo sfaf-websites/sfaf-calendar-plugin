@@ -161,6 +161,7 @@ echo "=== PHP harnesses ==="
 for f in .claude/*.php; do
   case "$(basename "$f")" in
     audit-callables.php) continue ;;   # run separately, with its self-test
+    clock-shift-check.php) continue ;; # run below, after the glob, with its self-test
     plant-one.php) continue ;;         # a fault planter, not a check
     plant-follow.php) continue ;;      # likewise, for follow-test.php
     plant-filter-submit.php) continue ;; # likewise, and it drives Chrome a dozen times
@@ -658,6 +659,14 @@ run "embed-isolation-live --run" php .claude/embed-isolation-live.php --run
 echo
 # No real name or login in a tracked file (3.106.2). Last, because the browser
 # checks above rewrite the captures it reads.
+echo "=== dates that will go stale ==="
+# Every PHP check run again with PHP's clock 30, 400 and 1500 days ahead (2026-12-16).
+# A check that passes today and fails ahead holds a fixed date that will go
+# stale; nine did between 3.146.0 and 3.153.0. --browser does the same for
+# the Chrome checks, one at a time, and is run by hand: see PROJECT.md 7.
+run "clock-shift-check --self-test" php .claude/clock-shift-check.php --self-test
+run "clock-shift-check" php .claude/clock-shift-check.php
+
 echo "=== the login check ==="
 run "login-check" php .claude/login-check.php
 

@@ -76,6 +76,7 @@ function _n( $s, $p, $n, $d = null ) { return 1 === (int) $n ? $s : $p; }
 
 /** Every send is captured instead of leaving. */
 class SFAF_Email {
+    public static function about( $event_id, $kind ) {} // 3.153.0: names the next send for the message log, which this stub does not keep
     const FONT = 'Montserrat, Arial, sans-serif';
     const C_YELLOW = '#FFD900';
     const C_INK    = '#373433';
