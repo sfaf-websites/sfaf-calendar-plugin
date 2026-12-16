@@ -7444,8 +7444,8 @@ card on Add event and Edit event, off by default, saved behind the
 `uc_exclude_present` marker): an invitation or promotion rather than
 programming. No report counts it and no attendance reminder goes out for it.
 
-**The Reports page** (`reports`, in the sidebar before Preferences, every
-calendar user) picks a series or an organizer, This FY or Last FY (July 1 to
+**The Reports page**, replaced by Analytics in 3.153.0 (below), which keeps
+its figures. As built, it (`reports`, every calendar user) picked a series or an organizer, This FY or Last FY (July 1 to
 June 30, `SFAF_Reports::fiscal_year()`) or Custom From and To, and PDF or CSV.
 `reports/export` is a GET behind the `uc_portal_reports` nonce:
 
@@ -7494,6 +7494,83 @@ June 30, `SFAF_Reports::fiscal_year()`) or Custom From and To, and PDF or CSV.
   Each person and event is claimed in the reminder ledger first
   (`attendance1|email`, `attendance2|email`), so a second run sends nothing
   twice. Through `SFAF_Email::send()`, so `wp_mail()` and Postmark.
+
+### Analytics, a team's organizers and the message log (3.153.0)
+
+Caladmin only: `embed-identity-test.php` against 3.152.0 found every public
+file and embed answer the same.
+
+**The Analytics page** (`analytics`, in the sidebar where Reports was, every
+calendar user) replaced the 3.152.0 Reports page; `reports` and anything under
+it redirect there (301). `SFAF_Analytics` (`includes/class-sfaf-analytics.php`)
+decides which events and draws nothing; every event's figures still come from
+`SFAF_Reports::tally()`, so the Reports rules above hold: Exclude from reports,
+an entered count adding to attendance but not to unique people, and a held
+event with nothing recorded counted with attendance unknown and said so in
+the notes under the tiles.
+
+- **Range**: This month, This FY, Last FY (July 1 to June 30) or Custom.
+  Typing a date makes it Custom. A From after To is refused with a flash.
+- **Filters**: organizer, series, category, combined, shown as chips under
+  the controls with Clear filters. A filter outside the person's choices is
+  dropped, so the scope can only narrow.
+- **Twelve tiles**, each a link that lists its events under the tiles
+  (`?list=`). **On This FY only**, each carries its change on the same period
+  of last FY: July 1 a year back to the same day a year ago, same filters.
+  Rates move in points. A message count compared with a period before its log
+  began says "Not recorded last FY" and is never compared.
+- **Five charts** (month, by organizer or by series once an organizer is
+  chosen, language, updates chosen, how people came) and **a table** by the
+  same grouping. A bar or row filters the page; a count lists events. An event
+  with several organizers counts in each of their bars and rows, and the chart
+  says so.
+- **Eight gaps** (`gaps()`), each a count that lists its events. Mark's
+  thresholds, 2026-12-16: fewer than 5 registrations here with 3 days or less
+  to go; a series with 40% or more no-shows, counting only series with 10 or
+  more registrations in the range and only events checked in by name. Late is
+  the post date (what a publish sets) less than 7 days before the start.
+  Unanswered replies are inbound texts and WhatsApp messages unread after 3
+  days and not answered since.
+- **A listed event links to Edit event** when the person can edit it, else to
+  its public page, and to nothing for a private event they cannot edit.
+
+**Who sees what** (`scope()`): a calendar admin sees all of SFAF. Anybody else
+whose teams have organizers sees those organizers' events, and only those
+organizers, their series and their categories to filter by. Anybody else sees
+the events `user_can_edit_event()` gives them, as Reports did. **Team organizers
+grant nothing but this view**: who may edit an event is still the gate alone.
+Asserted in `event-access-test.php` (R.2 to R.4).
+
+**A team's organizers** are `organizers` in the team's record
+(`SFAF_Teams::set_organizers()`), ticked in each team's panel on Users &
+Teams, an admin's control, resolved live: a deleted organizer drops off. The
+form names the organizers it showed (`team_organizers_offered[]`), so one
+created since is kept. **A team never saved has a suggestion ticked**: the
+organizers of the events Team and access gives it, the event's own or its
+series' default (`suggested_organizers()`). Nothing is stored until an admin
+presses Save organizers, and `organizers_saved` tells a team saved empty from
+one never saved.
+
+**Message counts**: emails from `uc_message_log` (schema 22: channel, kind,
+event, sent time; never an address). `SFAF_Email::about( $event_id, $kind )`
+before a send names it, `send()` logs only what `wp_mail()` accepted and
+clears it either way. It began with 3.153.0, `sfaf_message_log_since`, and the
+page says so. Texts and WhatsApp messages are the outbound rows of
+`uc_text_messages` (since 3.144.0), counted from its first row. A message
+counts by the day it was sent, about an event in scope and matching the
+filters, whatever that event's own date. Nothing before a log began is
+estimated.
+
+**Save view as PDF and Download CSV** (`analytics/export`, a GET behind the
+`uc_portal_analytics` nonce and a calendar role) carry the same view: range,
+filters (`filters_line()`), tiles, notes, charts, table, gaps, any list open,
+and with Include event list (off by default) a row per held event: date,
+title, registered, attended, walk-ins. **Numbers only**: `tally()` keeps
+people as hashes, and the release test fails on any name, address or phone in
+either file. The PDF is drawn through `SFAF_PDF` in the event report's look;
+the release test records every line and fails on one outside the margins,
+over another, or cut short in a tile.
+
 ### Cancellation tokens
 
 A registration gets a **128-bit token** (`SFAF_Reminders::new_token()`). The
@@ -9437,78 +9514,6 @@ and asserts the message is in the window.
 Decisions settled in conversation that have no code yet. They live here because
 a chat ends and this file does not. Move an entry into the body of this document
 when it ships, and delete it here.
-
-### Analytics dashboard, 3.153.0 (agreed 2026-12-16)
-
-caladmin only; the embed must not change (embed-identity-test.php against
-3.152.0). Nothing else goes in that release.
-
-**Teams were not linked to organizers.** The only link was an organizer's
-single Review team (`_sfaf_review_team`, 3.111.0), which decides who approves
-that organizer's submissions. It is not an ownership link, and it is not reused
-as one. **Mark's decisions, 2026-12-16:**
-
-- **Admins choose each team's organizers on Users & Teams**, as ticks in each
-  team's panel. A team can have several organizers; an organizer can be on
-  several teams.
-- **Resolved live**, like the rest of a team: a team is a name, its people and
-  its organizers, and nothing is copied. A deleted organizer drops off every
-  team. A team's organizers do not stop the team being deleted.
-- **Analytics only.** Who may edit an event is unchanged: team and level
-  alone, in `SFAF_Portal::user_can_edit_event()`.
-- **Someone on several teams** sees the organizers of all of them combined.
-- **Someone whose teams have no organizers** sees the events they can edit,
-  as the 3.152.0 Reports page did.
-- **A suggestion is pre-filled** for each team that has never had organizers
-  saved: the organizers of the events that team can edit (Team and access, the
-  event's own or its series' default). Nothing applies until an admin saves it.
-- **Thresholds:** few or no registrations is fewer than 5 within 3 days of
-  the event; a high no-show rate is a series with 40% or more no-shows,
-  counting only series with at least 10 registrations in the range and only
-  events with check-ins recorded.
-
-1. **Analytics page** replaces the 3.152.0 Reports page, keeps its
-   calculations, and its old address redirects to Analytics. Range: This
-   month, This FY, Last FY (FY is July 1 to June 30), or custom. Filters:
-   organizer, series, category; they combine, show as chips with "Clear
-   filters", and the whole page updates together.
-   - Tiles: events held, total attendance, unique people, average attendance
-     per event; attendance rate (registered and came), walk-ins, hours of
-     programming, canceled; % of events taking RSVPs here; emails, texts and
-     WhatsApp messages sent. On This FY each tile shows the change against the
-     same period of the previous FY.
-   - Charts: attendance by month; attendance by organizer, or by series once
-     an organizer is chosen; language split (English, Spanish); updates chosen
-     (email only, text, WhatsApp); how people came (registered, walk-in).
-   - Table by organizer, or by series once one is chosen: events, attended,
-     unique people, attendance rate.
-   - Clicking a bar or table row filters the page to it. Clicking a tile, or
-     any number standing for a set of events, lists those events, each linked.
-   - 3.152.0 rules hold: "Exclude from reports" events are left out; "Enter a
-     count" and "How many attended?" add to attendance, not to unique people;
-     events with nothing recorded count as held, attendance unknown, and the
-     page says so briefly.
-2. **Gaps**, each a count for the current filters and dates, clicking lists
-   the events: no attendance recorded (past, no check-ins, no count); RSVPs but
-   no check-in; published late (live less than 7 days before start); few or no
-   registrations (published, RSVPs here, within 3 days of the event, threshold
-   to be agreed); no picture (none of its own and none on the series); high
-   no-show rate (series level, threshold to be agreed); unanswered text or
-   WhatsApp replies unread after 3 days; full or waitlisted.
-3. **Message counts**: no send log exists today. Start recording emails,
-   texts and WhatsApp messages sent by the calendar at release, and the
-   dashboard says from which date the counts run. Never estimate.
-4. **Who sees what**: admins open on all of SFAF and filter to anything;
-   everyone else opens on their team's organizers and those organizers' series
-   and events, and filters only within that.
-5. **Save view as PDF** (green, top right): SFAF-branded, exactly what is on
-   screen, range and filters listed at the top; "Include event list" tick, off
-   by default, adds date, title, registered, attended, walk-ins. No attendee
-   names. **CSV** of the current view.
-
-Release gate: every standard check, browser checks at 1280, 430 and 390px, the
-login and name check, the shrink check. Any failure, even one that passes on a
-rerun, stops the release for Mark.
 
 ### Series followers count events shown in the series (agreed 2026-11-19)
 

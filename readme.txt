@@ -4,7 +4,7 @@ Tags: calendar, events, rsvp, nonprofit, embed
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 3.152.0
+Stable tag: 3.153.0
 License: GPLv2 or later
 
 The San Francisco AIDS Foundation event calendar: manage events, RSVPs, reminders, and recurring series in one place, display them on this site, and embed them on any other site with a small block of HTML.
@@ -531,6 +531,17 @@ restriction is what makes a key that is visible by design safe to have visible.
 
 == Changelog ==
 
+= 3.153.0 =
+
+**Analytics.** caladmin only: against 3.152.0, embed-identity-test.php finds every public file and every embed answer unchanged.
+
+* **Analytics replaces Reports** in the sidebar, with the same figures; the old address opens Analytics. Dates: This month, This FY, Last FY or your own. Filters: organizer, series and category, shown as chips with Clear filters.
+* **Twelve tiles**: events held, total attendance, unique people, average attendance, attendance rate, walk-ins, hours, canceled, taking RSVPs here, and emails, texts and WhatsApp messages sent. On This FY each says its change on the same period of last FY.
+* **Five charts and a table**: attendance by month and by organizer (by series once an organizer is chosen), language, updates chosen, how people came. A bar or row narrows the page; a tile or count lists its events, each linked.
+* **Gaps to follow up on**: no attendance recorded, RSVPs but no check-in, published less than 7 days ahead, under 5 registrations 3 days out, no picture, series with 40% or more no-shows, replies unread for 3 days, full or waitlisted.
+* **Save view as PDF** and **Download CSV** of what is on screen, with the dates and filters at the top. Include event list adds a row per event. Numbers only, never names.
+* **A team's organizers**, ticked on Users & Teams by an admin, decide what its members see on Analytics, and nothing else. A team never saved shows a suggestion from its events. Somebody on no such team sees the events they can edit.
+* **Every email the calendar sends is counted** from this version (database version 22); texts and WhatsApp messages from the first one sent. The page says from when.
 = 3.152.0 =
 
 **Reports, and recorded attendance.** caladmin only: against 3.151.1, embed-identity-test.php finds every public file and every embed answer unchanged; the one difference is the new scheduled task.

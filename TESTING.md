@@ -9,7 +9,7 @@ reading the repository. Each item says what to do and why it needs a person.
 backlog, not a record of what has been checked. What a test proved, if it is
 worth keeping, belongs in `PROJECT.md`.
 
-**Outstanding: 475 items.** Quick 381, needs real conditions 89, blocked on other
+**Outstanding: 478 items.** Quick 383, needs real conditions 90, blocked on other
 people 5.
 
 ---
@@ -5018,17 +5018,18 @@ enough, or too faint to notice.
 judgment, and whether the embed has the new stylesheet depends on the site's
 cache.
 
-### 1.382 A report from the Reports page, PDF and CSV (3.152.0)
+### 1.382 A report's figures, PDF and CSV (3.152.0; from Analytics since 3.153.0)
 
-After installing 3.152.0, open Reports in caladmin's sidebar. Pick a series
-you know well, Last FY, PDF, and Download report. Check the figures against
+Reports became Analytics in 3.153.0, with the same figures. After installing,
+open Analytics in caladmin's sidebar. Choose Last FY and a series you know
+well, and press Save view as PDF. Check the figures against
 what you know of that year: events held, canceled, hours, registrations, total
 attendance, walk-ins, unique people, attendance rate, and English and Spanish.
 Check the PDF has no name, email or phone anywhere, its table lists the year's
 held events, and "Unknown" or "N entered" sits where you would expect. Then
 the same as CSV, opened in Excel. Then sign in as an editor who is not an
-admin: Reports should offer only the series and organizers of their own
-events, and their report count only those.
+admin and on no team with organizers: Analytics should offer only the series
+and organizers of their own events, and count only those.
 
 **Why it needs a person:** whether the figures match the real year is
 something only somebody who ran the events can say, and the look of the PDF
@@ -5051,6 +5052,38 @@ only upcoming dates still offers Remove series.
 
 **Why it needs a person:** the real editor, with the real theme's styles and
 a real event's data.
+
+### 1.384 The Analytics page, as an admin and as somebody else (3.153.0)
+
+As an admin, open Analytics: it opens on This FY, all of SFAF, and each tile
+says its change on last FY to date. Pick an organizer: a chip appears, the
+organizer chart becomes "by series", and the table too. Press a bar, then a
+table row: each narrows the page. Press a tile and the Gaps' counts: each
+lists events, and each title opens Edit event. Press Clear filters. Choose
+Last FY, then type a From date: the range turns to Custom. Tick Include event
+list and press Save view as PDF: the PDF has the SFAF look, the range and
+filters at the top, the event table at the end, and no person's name, email or
+phone anywhere. Download CSV and open it in Excel. Then do it on a phone. Then
+sign in as somebody on a team with organizers (1.385): only those organizers,
+their series and categories are offered, and the page opens on them.
+
+**Why it needs a person:** real events in real numbers, the PDF in Acrobat or
+on paper, and the Gaps' counts are only meaningful against what staff know.
+
+### 1.385 A team's organizers, suggested and saved (3.153.0)
+
+As an admin, open Users & Teams and unfold a team. Under its members,
+"Organizers its members see on Analytics" has ticks already, from the events
+the team can edit, with "Suggested from this team's events. Nothing applies
+until you save." Change the ticks and press Save organizers: "Organizers
+saved." and the hint is gone. Sign in as a member: Analytics opens on those
+organizers. Untick every one and save: the member sees the events they can
+edit, and the team does not go back to a suggestion. Check the members and
+team admins did not change.
+
+**Why it needs a person:** real teams and real events decide whether the
+suggestion is right, and only Mark can say which organizers each team should
+see.
 ### 1.374 Add attendee, on a phone at the door (3.148.0)
 
 On a phone, open a real event's RSVP page in caladmin and press Add attendee.
@@ -6381,6 +6414,19 @@ Scheduled tasks for "Attendance reminders" each morning.
 
 **Why it needs a person:** a real overnight wait, real inboxes through
 Postmark, and the site's real cron.
+
+### 2.92 Message counts start on install (3.153.0)
+
+After installing 3.153.0, open Analytics on This month: "Emails are counted
+from" names the install day, and Emails sent is 0 or close to it. The next
+morning, after the reminders have gone, Emails sent has grown by what went
+out and the event lists under it name the events. Texts and WhatsApp messages
+are counted from the first one ever sent (3.144.0), so This month's Texts sent
+should match what was sent this month. Read Scheduled tasks and the database
+version (22).
+
+**Why it needs a person:** real mail through Postmark and real texts through
+Twilio, over a real day.
 
 ## 3. Blocked on other people
 
