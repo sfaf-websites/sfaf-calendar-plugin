@@ -5910,6 +5910,7 @@ body.uc-modal-open { overflow: hidden; }
 .uc-an-notes li + li { margin-top: 2px; }
 .uc-an-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; }
 .uc-an-grid .uc-card { margin-bottom: 0; }
+.uc-an-grid > .uc-section-head { grid-column: 1 / -1; margin-bottom: 0; }
 .uc-an-bars { list-style: none; margin: 0; padding: 0; }
 .uc-an-bars li + li { margin-top: 6px; }
 .uc-an-bar-row { display: grid; grid-template-columns: minmax(0, 38%) minmax(40px, 1fr) auto; align-items: center;

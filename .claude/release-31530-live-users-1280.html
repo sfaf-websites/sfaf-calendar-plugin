@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html >
+<head>
+    <meta charset="" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Users - SFAF Calendar</title>
+    <link rel="icon" type="image/svg+xml" href="../public/images/favicon-caladmin.svg?ver=3.152.0" />
+<link rel="icon" type="image/png" sizes="32x32" href="../public/images/favicon-caladmin.png?ver=3.152.0" />
+<link rel="apple-touch-icon" href="../public/images/favicon-caladmin-180.png?ver=3.152.0" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;display=swap" />
+    <link rel="stylesheet" href="../public/css/portal.css?ver=3.152.0" />
+    <style>:root{--uc-primary:#FFD900;--uc-accent:#16BECF;}</style>
+        <script>
+    (function (d) {
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        d.setAttribute('data-uc-motion', reduced ? 'reduced' : 'on');
+        if (reduced) { return; }
+        d.className += ' uc-anim';
+        // The nav stagger is once per session, not once per navigation: every
+        // screen here is a full page load. A storage failure means it simply
+        // runs again, which is the harmless outcome.
+        try {
+            if (window.sessionStorage.getItem('ucNavIntro') !== '1') {
+                window.sessionStorage.setItem('ucNavIntro', '1');
+                d.className += ' uc-anim-nav';
+            }
+        } catch (e) {
+            d.className += ' uc-anim-nav';
+        }
+    })(document.documentElement);
+    </script>
+    </head>
+<body class="uc-portal">        <div class="uc-portal-layout">
+            <aside class="uc-portal-sidebar" id="uc-sidebar">
+                                <div class="uc-portal-brand">
+                    <span class="uc-portal-logo-wrap" data-uc-sidebar-logo>
+                        <img src="https://resources.sfaf.org/wp-content/uploads/SFAF-heritage-logo_stacked-Yellow-15Gray-preview.webp" alt="San Francisco AIDS Foundation"
+                             class="uc-portal-logo" width="1470" height="901" />
+                    </span>
+                    <span class="uc-portal-brandtext">Calendar Admin</span>
+                </div>
+                <nav class="uc-portal-nav" aria-label="Calendar admin">
+                                                                                                                    <a href="https://resources.sfaf.org/caladmin"
+                           class="uc-nav-item"
+                           style="--uc-nav-i: 1"
+                           >
+                            <span class="uc-nav-icon"><svg class="sfaf-icon sfaf-icon-home" width="20px" height="20px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 11 12 4l8 7"/><path d="M6.5 9.5V20h11V9.5"/></svg></span>
+                            <span class="uc-nav-label">Dashboard</span>
+                                                    </a>
+                                                                                                                                            <a href="https://resources.sfaf.org/caladmin/events"
+                           class="uc-nav-item"
+                           style="--uc-nav-i: 2"
+                           >
+                            <span class="uc-nav-icon"><svg class="sfaf-icon sfaf-icon-calendar" width="20px" height="20px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5.5" width="18" height="15.5" rx="2.5"/><path d="M3 10.5h18M8 3v5M16 3v5"/></svg></span>
+                            <span class="uc-nav-label">Events</span>
+                                                    </a>
+                                                                                                                                            <a href="https://resources.sfaf.org/caladmin/series"
+                           class="uc-nav-item"
+                           style="--uc-nav-i: 3"
+                           >
+                            <span class="uc-nav-icon"><svg class="sfaf-icon sfaf-icon-repeat" width="20px" height="20px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M17 2.5 21 6.5l-4 4"/><path d="M3 12.5v-2a4 4 0 0 1 4-4h14"/><path d="M7 21.5 3 17.5l4-4"/><path d="M21 11.5v2a4 4 0 0 1-4 4H3"/></svg></span>
+                            <span class="uc-nav-label">Series &amp; Categories</span>
+                                                    </a>
+                                                                                                                                            <a href="https://resources.sfaf.org/caladmin/faq-sets"
+                           class="uc-nav-item"
+                           style="--uc-nav-i: 4"
+                           >
+                            <span class="uc-nav-icon"><svg class="sfaf-icon sfaf-icon-help" width="20px" height="20px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.3 2.4c-.6.2-.9.8-.9 1.4v.6"/><path d="M12 17h.01"/></svg></span>
+                            <span class="uc-nav-label">FAQ Sets</span>
+                                                    </a>
+                                                                                                                                            <a href="https://resources.sfaf.org/caladmin/media"
+                           class="uc-nav-item"
+                           style="--uc-nav-i: 5"
+                           >
+                            <span class="uc-nav-icon"><svg class="sfaf-icon sfaf-icon-image" width="20px" height="20px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.5"/><path d="m3.5 16.5 4.5-4 3.5 3 3-2.5 6 5"/></svg></span>
+                            <span class="uc-nav-label">Images</span>
+                                                    </a>
+                                                                                                                                            <a href="https://resources.sfaf.org/caladmin/venues"
+                           class="uc-nav-item"
+                           style="--uc-nav-i: 6"
+                           >
+                            <span class="uc-nav-icon"><svg class="sfaf-icon sfaf-icon-venue" width="20px" height="20px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 21h18"/><path d="M12 3.5 4 8.5h16z"/><path d="M6.5 21v-9M10.2 21v-9M13.8 21v-9M17.5 21v-9"/></svg></span>
+                            <span class="uc-nav-label">Venues</span>
+                                                    </a>
+                                                                                                                                            <a href="https://resources.sfaf.org/caladmin/organizers"
+                           class="uc-nav-item"
+                           style="--uc-nav-i: 7"
+                           >
+                            <span class="uc-nav-icon"><svg class="sfaf-icon sfaf-icon-users" width="20px" height="20px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 5.5a3 3 0 0 1 0 5"/><path d="M17 13.2a5.5 5.5 0 0 1 3.5 5.8"/></svg></span>
+                            <span class="uc-nav-label">Organizers</span>
+                                                    </a>
+                                                                                                                                            <a href="https://resources.sfaf.org/caladmin/optins"
+                           class="uc-nav-item"
+                           style="--uc-nav-i: 8"
+                           >
+                            <span class="uc-nav-icon"><svg class="sfaf-icon sfaf-icon-mail" width="20px" height="20px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m3.8 7 8.2 5.8L20.2 7"/></svg></span>
+                            <span class="uc-nav-label">Email Opt-ins</span>
+                                                    </a>
+                                                                                                                                            <a href="https://resources.sfaf.org/caladmin/pending"
+                           class="uc-nav-item"
+                           style="--uc-nav-i: 9"
+                           >
+                            <span class="uc-nav-icon"><svg class="sfaf-icon sfaf-icon-clock" width="20px" height="20px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>
+                            <span class="uc-nav-label">Pending</span>
+                                                    </a>
+                                                                                                                                            <a href="https://resources.sfaf.org/caladmin/users"
+                           class="uc-nav-item active"
+                           style="--uc-nav-i: 10"
+                            aria-current="page">
+                            <span class="uc-nav-icon"><svg class="sfaf-icon sfaf-icon-users" width="20px" height="20px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 5.5a3 3 0 0 1 0 5"/><path d="M17 13.2a5.5 5.5 0 0 1 3.5 5.8"/></svg></span>
+                            <span class="uc-nav-label">Users &amp; Teams</span>
+                                                    </a>
+                                                                                                                                            <a href="https://resources.sfaf.org/caladmin/email-templates"
+                           class="uc-nav-item"
+                           style="--uc-nav-i: 11"
+                           >
+                            <span class="uc-nav-icon"><svg class="sfaf-icon sfaf-icon-mail" width="20px" height="20px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m3.8 7 8.2 5.8L20.2 7"/></svg></span>
+                            <span class="uc-nav-label">Email Templates</span>
+                                                    </a>
+                                                                                                                                            <a href="https://resources.sfaf.org/caladmin/analytics"
+                           class="uc-nav-item"
+                           style="--uc-nav-i: 12"
+                           >
+                            <span class="uc-nav-icon"><svg class="sfaf-icon sfaf-icon-book" width="20px" height="20px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4.5h6a3 3 0 0 1 3 3V20a2.5 2.5 0 0 0-2.5-2.5H4z"/><path d="M20 4.5h-6a3 3 0 0 0-3 3V20a2.5 2.5 0 0 1 2.5-2.5H20z"/></svg></span>
+                            <span class="uc-nav-label">Analytics</span>
+                                                    </a>
+                                                                                                                                            <a href="https://resources.sfaf.org/caladmin/preferences"
+                           class="uc-nav-item"
+                           style="--uc-nav-i: 13"
+                           >
+                            <span class="uc-nav-icon"><svg class="sfaf-icon sfaf-icon-bell" width="20px" height="20px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 10.5a6 6 0 0 0-12 0c0 4.5-2 6-2 6h16s-2-1.5-2-6z"/><path d="M13.7 19.5a2 2 0 0 1-3.4 0"/></svg></span>
+                            <span class="uc-nav-label">Preferences</span>
+                                                    </a>
+                                                            </nav>
+
+                                <div class="uc-portal-foot">
+                    <div class="uc-portal-me">
+                        <span class="uc-portal-me-name">Admin</span>
+                        <span class="uc-portal-me-role">Admin</span>
+                        <a class="uc-portal-signout" href="">Sign out</a>
+                    </div>
+                </div>
+            </aside>
+
+            <div class="uc-portal-main">
+                <header class="uc-portal-topbar">
+                                        <button type="button" class="uc-portal-menu-btn" id="uc-menu-btn" aria-label="Menu"><svg class="sfaf-icon sfaf-icon-menu" width="22px" height="22px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+                                    </header>
+                <main class="uc-portal-content">
+                <div class="uc-page-head"><h1>Users &amp; Permissions</h1></div>
+
+                        <section class="uc-section" id="uc-users">
+        <details class="uc-section-fold" data-uc-disclosure data-uc-users-fold>
+            <summary class="uc-section-head uc-section-fold-head" aria-expanded="false">
+                <span class="uc-disclosure-chevron" aria-hidden="true"><svg class="sfaf-icon sfaf-icon-chevron" width="18px" height="18px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></span>
+                <span class="uc-section-fold-title">
+                    <h2>Calendar users</h2>
+                    <p class="uc-section-sub">Who can sign in to the calendar, what they may do, and whether their events need approving.</p>
+                </span>
+            </summary>
+
+        <div class="uc-card">
+            <div class="uc-card-head"><h2>Add a user to the calendar</h2></div>
+            <p class="uc-hint">
+                Adding somebody here gives them a calendar record, which is what puts them in the team picker and
+                the notification picker. It is not how anybody gets their WordPress role, and it cannot take access
+                away: a WordPress administrator has full calendar access whether or not they are listed here, and
+                adding one lists them at Admin.
+            </p>
+
+                        <details class="uc-role-help" data-uc-disclosure>
+                <summary class="uc-role-help-toggle" aria-expanded="false">
+                    <span class="uc-disclosure-chevron" aria-hidden="true"><svg class="sfaf-icon sfaf-icon-chevron" width="18px" height="18px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></span>
+                    <span><strong>What each access level can do</strong></span>
+                </summary>
+                <div class="uc-role-help-body">
+                    <dl class="uc-role-help-list">
+                        <dt>Admin</dt>
+                        <dd>
+                            Sees and manages everything: every event, every registration, the teams, the
+                            categories and venues, and who else may use the calendar. Approves events waiting
+                            for review. Told when an event loses its organizer.
+                        </dd>
+                        <dt>Editor</dt>
+                        <dd>
+                            Edits the events they created and the ones Team and access gives them, with their
+                            registration lists, and manages series, categories, venues, organizers and FAQ sets.
+                            Cannot add or remove calendar users and cannot approve events.
+                        </dd>
+                        <dt>Contributor</dt>
+                        <dd>
+                            Creates events and edits their own and the ones Team and access gives them, with
+                            their registration lists. Every other event is read-only, showing what the public
+                            calendar already shows.
+                        </dd>
+                    </dl>
+                    <p class="uc-hint">
+                        A WordPress administrator always has Admin here, whatever this screen says, and that
+                        is changed on the WordPress Users screen rather than this one.
+                    </p>
+                </div>
+            </details>
+
+            <form method="post" action="https://resources.sfaf.org/caladmin/users" class="uc-inline-form">
+                <input type="hidden" name="uc_action" value="add_user" />
+                <input type="hidden" name="uc_nonce" value="nonce" />                <select name="user_id" required>
+                    <option value="">Select a WordPress user</option>
+                                            <option value="1">Admin (admin@sfaf.org), administrator</option>
+                                    </select>
+                <select name="role">
+                                            <option value="contributor">Contributor</option>
+                                            <option value="editor">Editor</option>
+                                            <option value="admin">Admin</option>
+                                    </select>
+                <button class="uc-btn uc-btn-primary" type="submit">Add</button>
+            </form>
+        </div>
+
+                <div class="uc-card uc-users-card">
+            <div class="uc-card-head"><h2>Calendar Users (2)</h2></div>
+                            <label class="uc-users-search">
+                    <span class="uc-visually-hidden">Search name or email</span>
+                    <input type="search" id="uc-user-q" placeholder="Search name or email…" autocomplete="off" data-uc-user-filter data-uc-keep-search />
+                </label>
+                <table class="uc-table uc-users-table" data-uc-users-table>
+                    <thead><tr><th>Person</th><th>Role</th><th>Approval</th><th>Teams</th><th><span class="uc-visually-hidden">Actions</span></th></tr></thead>
+                    <tbody>
+                                            <tr class="uc-user-row" data-uc-user-row="11" data-uc-user-form="uc-user-form-11"
+                            data-uc-user-name="ana"
+                            data-uc-user-email="ana@sfaf.org">
+                            <td class="uc-user-id">
+                                <strong>Ana</strong>
+                                <span class="uc-muted">ana@sfaf.org</span>
+                                                                <button type="button" class="uc-action-link uc-user-cats-toggle" data-uc-user-cats-toggle
+                                        aria-expanded="false" aria-controls="uc-user-cats-11">Contributor categories</button>
+                            </td>
+                            <td class="uc-user-role">
+                                                                    <label>
+                                        <span class="uc-visually-hidden">Role for Ana</span>
+                                        <select name="role" form="uc-user-form-11" data-uc-user-role>
+                                                                                            <option value="contributor"  selected="selected">Contributor</option>
+                                                                                            <option value="editor" >Editor</option>
+                                                                                            <option value="admin" >Admin</option>
+                                                                                    </select>
+                                    </label>
+                                                            </td>
+                            <td class="uc-user-approval">
+                                <label data-uc-user-approval>
+                                    <span class="uc-visually-hidden">Approval for Ana</span>
+                                    <select name="approval" form="uc-user-form-11">
+                                        <option value="review"  selected="selected">Requires approval</option>
+                                        <option value="auto" >Auto-publish</option>
+                                    </select>
+                                </label>
+                            </td>
+                            <td class="uc-user-teams">
+                                                                        <span class="uc-pill uc-team-pill">Ops</span>
+                                                                </td>
+                            <td class="uc-user-actions">
+                                <button class="uc-btn uc-btn-sm" type="submit" form="uc-user-form-11" data-uc-user-save>Save</button>
+                                                                    <button type="submit" class="uc-link-danger uc-btn-sm"
+                                            form="uc-remove-user-11"
+                                            data-uc-confirm="Remove calendar access for Ana? They come off every team. Their WordPress account and role are not changed, and you can add them back at any time.">Remove</button>
+                                                            </td>
+                        </tr>
+                        <tr class="uc-user-cats-row" id="uc-user-cats-11" data-uc-user-cats="11" hidden>
+                            <td colspan="5">
+                                <input type="hidden" name="categories_present" value="1" form="uc-user-form-11" />
+                                <p class="uc-hint">Leave all unchecked to allow all categories.</p>
+                                <div class="uc-check-grid">
+                                                                            <label class="uc-check"><input type="checkbox" name="categories[]" form="uc-user-form-11" value="11"  /> Alpha</label>
+                                                                            <label class="uc-check"><input type="checkbox" name="categories[]" form="uc-user-form-11" value="12"  /> Beta</label>
+                                                                            <label class="uc-check"><input type="checkbox" name="categories[]" form="uc-user-form-11" value="13"  /> Community Health and Prevention Programs</label>
+                                                                            <label class="uc-check"><input type="checkbox" name="categories[]" form="uc-user-form-11" value="14"  /> Housing</label>
+                                                                    </div>
+                            </td>
+                        </tr>
+                                                                    <tr class="uc-user-row" data-uc-user-row="12" data-uc-user-form="uc-user-form-12"
+                            data-uc-user-name="ben"
+                            data-uc-user-email="ben@sfaf.org">
+                            <td class="uc-user-id">
+                                <strong>Ben</strong>
+                                <span class="uc-muted">ben@sfaf.org</span>
+                                                                <button type="button" class="uc-action-link uc-user-cats-toggle" data-uc-user-cats-toggle
+                                        aria-expanded="false" aria-controls="uc-user-cats-12">Contributor categories</button>
+                            </td>
+                            <td class="uc-user-role">
+                                                                    <label>
+                                        <span class="uc-visually-hidden">Role for Ben</span>
+                                        <select name="role" form="uc-user-form-12" data-uc-user-role>
+                                                                                            <option value="contributor"  selected="selected">Contributor</option>
+                                                                                            <option value="editor" >Editor</option>
+                                                                                            <option value="admin" >Admin</option>
+                                                                                    </select>
+                                    </label>
+                                                            </td>
+                            <td class="uc-user-approval">
+                                <label data-uc-user-approval>
+                                    <span class="uc-visually-hidden">Approval for Ben</span>
+                                    <select name="approval" form="uc-user-form-12">
+                                        <option value="review"  selected="selected">Requires approval</option>
+                                        <option value="auto" >Auto-publish</option>
+                                    </select>
+                                </label>
+                            </td>
+                            <td class="uc-user-teams">
+                                                                        <span class="uc-pill uc-team-pill">Ops</span>
+                                                                </td>
+                            <td class="uc-user-actions">
+                                <button class="uc-btn uc-btn-sm" type="submit" form="uc-user-form-12" data-uc-user-save>Save</button>
+                                                                    <button type="submit" class="uc-link-danger uc-btn-sm"
+                                            form="uc-remove-user-12"
+                                            data-uc-confirm="Remove calendar access for Ben? They come off every team. Their WordPress account and role are not changed, and you can add them back at any time.">Remove</button>
+                                                            </td>
+                        </tr>
+                        <tr class="uc-user-cats-row" id="uc-user-cats-12" data-uc-user-cats="12" hidden>
+                            <td colspan="5">
+                                <input type="hidden" name="categories_present" value="1" form="uc-user-form-12" />
+                                <p class="uc-hint">Leave all unchecked to allow all categories.</p>
+                                <div class="uc-check-grid">
+                                                                            <label class="uc-check"><input type="checkbox" name="categories[]" form="uc-user-form-12" value="11"  /> Alpha</label>
+                                                                            <label class="uc-check"><input type="checkbox" name="categories[]" form="uc-user-form-12" value="12"  /> Beta</label>
+                                                                            <label class="uc-check"><input type="checkbox" name="categories[]" form="uc-user-form-12" value="13"  /> Community Health and Prevention Programs</label>
+                                                                            <label class="uc-check"><input type="checkbox" name="categories[]" form="uc-user-form-12" value="14"  /> Housing</label>
+                                                                    </div>
+                            </td>
+                        </tr>
+                                                                </tbody>
+                </table>
+                <p class="uc-empty" data-uc-user-filter-empty hidden>Nobody matches.</p>
+                                                                        <form method="post" action="https://resources.sfaf.org/caladmin/users" id="uc-user-form-11" hidden>
+                        <input type="hidden" name="uc_action" value="set_user_role" />
+                        <input type="hidden" name="user_id" value="11" />
+                        <input type="hidden" name="uc_nonce" value="nonce" />                    </form>
+                                            <form method="post" action="https://resources.sfaf.org/caladmin/users" id="uc-remove-user-11" hidden>
+                            <input type="hidden" name="uc_action" value="remove_user" />
+                            <input type="hidden" name="user_id" value="11" />
+                            <input type="hidden" name="uc_nonce" value="nonce" />                        </form>
+                                                                            <form method="post" action="https://resources.sfaf.org/caladmin/users" id="uc-user-form-12" hidden>
+                        <input type="hidden" name="uc_action" value="set_user_role" />
+                        <input type="hidden" name="user_id" value="12" />
+                        <input type="hidden" name="uc_nonce" value="nonce" />                    </form>
+                                            <form method="post" action="https://resources.sfaf.org/caladmin/users" id="uc-remove-user-12" hidden>
+                            <input type="hidden" name="uc_action" value="remove_user" />
+                            <input type="hidden" name="user_id" value="12" />
+                            <input type="hidden" name="uc_nonce" value="nonce" />                        </form>
+                                                        </div>
+        </details>
+        </section>
+
+                <section class="uc-section" id="uc-teams">
+            <div class="uc-section-head">
+                <h2>Teams</h2>
+                <p class="uc-section-sub">Create a team, add people to it, then choose it under Team and access on an event.</p>
+            </div>
+
+            <div class="uc-card">
+                <div class="uc-card-head">
+                    <h2>1 team</h2>
+                </div>
+
+                
+                                    <ul class="uc-team-list">
+                                                            <li class="uc-team-row">
+
+                            <details class="uc-team-manage" data-uc-disclosure>
+                    <summary class="uc-team-summary" aria-expanded="false" aria-controls="uc-team-panel-ops">
+                        <span class="uc-disclosure-chevron" aria-hidden="true"><svg class="sfaf-icon sfaf-icon-chevron" width="18px" height="18px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></span>
+                        <span class="uc-team-id">
+                            <strong class="uc-team-name-text">Ops</strong>
+                            <span class="uc-team-count">
+                                2 people                                                            </span>
+                        </span>
+                    </summary>
+
+                    <div class="uc-team-panel" id="uc-team-panel-ops">
+                        <form method="post" action="https://resources.sfaf.org/caladmin/users" class="uc-team-members-form">
+                            <input type="hidden" name="uc_action" value="save_team" />
+                            <input type="hidden" name="team_id" value="ops" />
+                                                        <input type="hidden" name="team_name" value="Ops" />
+                            <input type="hidden" name="uc_nonce" value="nonce" />
+                            <h4 class="uc-picker-heading">In this team</h4>
+                                                            <ul class="uc-member-list">
+                                                                        <li class="uc-member-head" aria-hidden="true"><span class="uc-member-admin-head">Change notifications</span></li>
+                                                                            <li class="uc-member-row">
+                                                                                        <input type="checkbox" class="uc-member-in" id="uc-member-ops-11" name="team_users[]" value="11" checked />
+                                            <label class="uc-member-chip" for="uc-member-ops-11">
+                                                <span class="uc-member-body">
+                                                    <span class="uc-member-name">Ana</span>
+                                                    <span class="uc-member-email uc-muted">ana@sfaf.org</span>
+                                                </span>
+                                                <span class="uc-visually-hidden">In the team.</span>
+                                            </label>
+                                            <label class="uc-member-admin">
+                                                <input type="checkbox" name="team_admins[]" value="11" checked />
+                                                <span class="uc-visually-hidden">Change notifications: Ana</span>
+                                            </label>
+                                            <label class="uc-member-x" for="uc-member-ops-11" aria-hidden="true"><svg class="sfaf-icon sfaf-icon-x" width="14px" height="14px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 5.5 18.5 18.5M18.5 5.5 5.5 18.5"/></svg></label>
+                                            <input type="hidden" name="team_offered[]" value="11" />
+                                        </li>
+                                                                            <li class="uc-member-row">
+                                                                                        <input type="checkbox" class="uc-member-in" id="uc-member-ops-12" name="team_users[]" value="12" checked />
+                                            <label class="uc-member-chip" for="uc-member-ops-12">
+                                                <span class="uc-member-body">
+                                                    <span class="uc-member-name">Ben</span>
+                                                    <span class="uc-member-email uc-muted">ben@sfaf.org</span>
+                                                </span>
+                                                <span class="uc-visually-hidden">In the team.</span>
+                                            </label>
+                                            <label class="uc-member-admin">
+                                                <input type="checkbox" name="team_admins[]" value="12" />
+                                                <span class="uc-visually-hidden">Change notifications: Ben</span>
+                                            </label>
+                                            <label class="uc-member-x" for="uc-member-ops-12" aria-hidden="true"><svg class="sfaf-icon sfaf-icon-x" width="14px" height="14px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 5.5 18.5 18.5M18.5 5.5 5.5 18.5"/></svg></label>
+                                            <input type="hidden" name="team_offered[]" value="12" />
+                                        </li>
+                                                                    </ul>
+                            
+                                                                                        <p class="uc-hint">Every calendar user is already in this team.</p>
+                            
+                            <div class="uc-team-actions">
+                                <button class="uc-btn uc-btn-sm uc-btn-primary" type="submit">Save members</button>
+                                <a class="uc-btn uc-btn-sm" href="https://resources.sfaf.org/caladmin/users#uc-teams">Cancel</a>
+                            </div>
+                        </form>
+
+                                                                            <form method="post" action="https://resources.sfaf.org/caladmin/users" class="uc-team-organizers-form" data-uc-team-organizers="ops">
+                                <input type="hidden" name="uc_action" value="save_team" />
+                                <input type="hidden" name="team_id" value="ops" />
+                                <input type="hidden" name="team_name" value="Ops" />
+                                <input type="hidden" name="team_organizers_present" value="1" />
+                                <input type="hidden" name="uc_nonce" value="nonce" />                                <h4 class="uc-picker-heading">Organizers its members see on Analytics</h4>
+                                                                    <p class="uc-hint" data-uc-organizers-suggested>Suggested from this team's events. Nothing applies until you save.</p>
+                                                                <div class="uc-check-grid">
+                                                                            <label class="uc-check">
+                                            <input type="checkbox" name="team_organizers[]" value="11" checked />
+                                            <span>Alpha</span>
+                                        </label>
+                                        <input type="hidden" name="team_organizers_offered[]" value="11" />
+                                                                            <label class="uc-check">
+                                            <input type="checkbox" name="team_organizers[]" value="12" checked />
+                                            <span>Beta</span>
+                                        </label>
+                                        <input type="hidden" name="team_organizers_offered[]" value="12" />
+                                                                            <label class="uc-check">
+                                            <input type="checkbox" name="team_organizers[]" value="13" checked />
+                                            <span>Community Health and Prevention Programs</span>
+                                        </label>
+                                        <input type="hidden" name="team_organizers_offered[]" value="13" />
+                                                                            <label class="uc-check">
+                                            <input type="checkbox" name="team_organizers[]" value="14" checked />
+                                            <span>Housing</span>
+                                        </label>
+                                        <input type="hidden" name="team_organizers_offered[]" value="14" />
+                                                                    </div>
+                                <div class="uc-team-actions">
+                                    <button class="uc-btn uc-btn-sm uc-btn-primary" type="submit">Save organizers</button>
+                                </div>
+                            </form>
+                        
+                                                <div class="uc-team-admin-actions">
+                            <a class="uc-btn uc-btn-sm" href="https://resources.sfaf.org/caladmin/users?team_rename=ops#uc-teams">Rename</a>
+                            <form method="post" action="https://resources.sfaf.org/caladmin/users" class="uc-team-delete"
+                                  onsubmit="return confirm('Delete the team &quot;Ops&quot;? This is refused if any event still names it.');">
+                                <input type="hidden" name="uc_action" value="delete_team" />
+                                <input type="hidden" name="team_id" value="ops" />
+                                <input type="hidden" name="uc_nonce" value="nonce" />                                <button class="uc-link-danger uc-btn-sm" type="submit">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                </details>
+                    </li>
+                                                    </ul>
+                
+                                <div class="uc-team-new">
+                                            <a class="uc-btn uc-btn-sm uc-btn-primary" href="https://resources.sfaf.org/caladmin/users?team_new=1#uc-teams">Create a team</a>
+                                    </div>
+            </div>
+        </section>
+                                </main>
+            </div>
+        </div>
+        <script type="application/json" id="uc-session-config-off">{"ajax":"https:\/\/resources.sfaf.org\/wp-admin\/admin-ajax.php","action":"sfaf_caladmin_session","signin":"https:\/\/resources.sfaf.org\/caladmin","screen":"dashboard","signedIn":true}</script>
+<script src="../public/js/caladmin-session.js?ver=3.152.0"></script>
+<script src="../public/js/sfaf-email.js?ver=3.152.0"></script>
+<script src="../public/js/portal.js?ver=3.152.0"></script>
+<script>window.RL_PAGE="users-1280";(function () {
+var out = { page: window.RL_PAGE, errors: [] };
+window.addEventListener('error', function (e) { out.errors.push(String(e.message)); });
+function q(s, r) { return (r || document).querySelector(s); }
+function qa(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function text(el) { return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; }
+function seen(el) { if (!el || el.closest('[hidden]') || !el.getClientRects().length) { return false; } var cs = getComputedStyle(el); return cs.display !== 'none' && cs.visibility !== 'hidden'; }
+function box(el) { var r = el.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height }; }
+function within(a, b) { return a.l >= b.l - 0.5 && a.r <= b.r + 0.5 && a.t >= b.t - 0.5 && a.b <= b.b + 0.5; }
+function onScreen(r) { return r.l >= -0.5 && r.r <= document.documentElement.clientWidth + 0.5; }
+function placed(el, outer) { if (!el) { return null; } var r = box(el); return { seen: seen(el), inBox: outer ? within(r, box(outer)) : true, onScreen: onScreen(r), w: Math.round(r.w), h: Math.round(r.h), l: Math.round(r.l), r: Math.round(r.r), t: Math.round(r.t) }; }
+function overlap(a, b) { return !(a.r <= b.l + 0.5 || b.r <= a.l + 0.5 || a.b <= b.t + 0.5 || b.b <= a.t + 0.5); }
+function finish() { out.pageWidth = document.documentElement.scrollWidth; out.vw = document.documentElement.clientWidth; window.parent.postMessage(JSON.stringify(out), '*'); }
+window.addEventListener('load', function () { setTimeout(function () {
+  if (window.RL_PAGE.indexOf('users') === 0) {
+    qa('details').forEach(function (d) { d.open = true; });
+    var row = q('form[data-uc-team-organizers]') ? q('form[data-uc-team-organizers]').closest('.uc-team-row') : null;
+    out.boxes = qa('form[data-uc-team-organizers] input[type="checkbox"]').map(function (b) { return placed(b, row); });
+    out.words = qa('form[data-uc-team-organizers] .uc-check span').map(function (b) { return placed(b, row); });
+    out.save = placed(q('form[data-uc-team-organizers] button[type="submit"]'), row);
+    out.saveColor = q('form[data-uc-team-organizers] button[type="submit"]') ? getComputedStyle(q('form[data-uc-team-organizers] button[type="submit"]')).backgroundColor : '';
+    return finish();
+  }
+  var main = q('.uc-portal-content') || document.body, head = q('.uc-page-head');
+  var pdf = q('form[data-uc-an-save] button[value="pdf"]');
+  out.pdf = placed(pdf, head);
+  out.pdfText = text(pdf);
+  out.pdfColor = pdf ? getComputedStyle(pdf).backgroundColor : '';
+  out.headRight = head ? Math.round(box(head).r) : 0;
+  out.title = placed(q('.uc-page-head h1'), head);
+  out.save = qa('form[data-uc-an-save] button, form[data-uc-an-save] label').map(function (e) { return placed(e, main); });
+  out.controls = qa('form[data-uc-an-controls] select, form[data-uc-an-controls] input, form[data-uc-an-controls] button').map(function (e) { return placed(e, main); });
+  var f = q('input[name="from"]'), t = q('input[name="to"]');
+  out.fromTo = (f && t) ? overlap(box(f), box(t)) : null;
+  out.chips = qa('[data-uc-an-chips] .uc-chip, [data-uc-an-chips] .uc-an-clear').map(function (e) { return placed(e, main); });
+  var tiles = qa('[data-uc-an-tiles] .uc-stat');
+  out.tiles = tiles.map(function (e) { return placed(e, main); });
+  out.tileInner = tiles.map(function (e) { return qa('span', e).every(function (s) { return within(box(s), box(e)); }); });
+  out.perRow = tiles.filter(function (e) { return Math.abs(box(e).t - box(tiles[0]).t) < 1; }).length;
+  var num = q('[data-uc-an-tiles] .uc-stat-num');
+  out.num = num ? [getComputedStyle(num).fontSize, getComputedStyle(num).fontWeight] : [];
+  out.charts = qa('[data-uc-an-chart]').map(function (c) {
+    var bars = qa('.uc-an-bar', c), max = 0;
+    var rows = qa('.uc-an-bar-row', c).map(function (r) { return placed(r, c); });
+    var fills = bars.map(function (b) { return box(b).w / box(b.parentNode).w; });
+    fills.forEach(function (x) { max = Math.max(max, x); });
+    return { key: c.getAttribute('data-uc-an-chart'), card: placed(c, main), rows: rows, longest: max, n: bars.length, empty: placed(q('.uc-empty', c), c),
+             color: bars.length ? getComputedStyle(bars[0]).backgroundColor : '',
+             labels: qa('.uc-an-bar-label', c).every(function (l) { return within(box(l), box(c)); }) };
+  });
+  out.tables = qa('table.uc-table').map(function (tb) { var card = tb.closest('.uc-card'); return { inCard: card ? card.scrollWidth <= card.clientWidth + 1 || getComputedStyle(card).overflowX === 'auto' : false, cardOnScreen: card ? onScreen(box(card)) : false }; });
+  out.gaps = qa('tr[data-uc-an-gap] th, tr[data-uc-an-gap] td').map(function (e) { return placed(e, e.closest('.uc-card')); });
+  var range = q('select[name="range"]');
+  out.customBefore = range ? range.value : '';
+  if (f) { f.value = '2026-01-05'; f.dispatchEvent(new Event('input', { bubbles: true })); }
+  out.customAfter = range ? range.value : '';
+  finish();
+}, 500); });
+})();</script></body></html>

@@ -5070,9 +5070,8 @@ class SFAF_Portal {
             </section>
         <?php endif; ?>
 
-        <section class="uc-section" id="uc-an-charts">
+        <section class="uc-section uc-an-grid" id="uc-an-charts">
             <div class="uc-section-head"><h2>Attendance</h2></div>
-            <div class="uc-an-grid">
                 <?php foreach ( $d['charts'] as $key => $c ) : ?>
                     <?php
                     $max = 0;
@@ -5108,7 +5107,6 @@ class SFAF_Portal {
                         <?php endif; ?>
                     </div>
                 <?php endforeach; ?>
-            </div>
         </section>
 
         <?php $by = 'series' === $d['table']['kind'] ? 'Series' : 'Organizer'; ?>

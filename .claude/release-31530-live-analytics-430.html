@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html >
+<head>
+    <meta charset="" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Analytics - SFAF Calendar</title>
+    <link rel="icon" type="image/svg+xml" href="../public/images/favicon-caladmin.svg?ver=3.152.0" />
+<link rel="icon" type="image/png" sizes="32x32" href="../public/images/favicon-caladmin.png?ver=3.152.0" />
+<link rel="apple-touch-icon" href="../public/images/favicon-caladmin-180.png?ver=3.152.0" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;display=swap" />
+    <link rel="stylesheet" href="../public/css/portal.css?ver=3.152.0" />
+    <style>:root{--uc-primary:#FFD900;--uc-accent:#16BECF;}</style>
+        <script>
+    (function (d) {
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        d.setAttribute('data-uc-motion', reduced ? 'reduced' : 'on');
+        if (reduced) { return; }
+        d.className += ' uc-anim';
+        // The nav stagger is once per session, not once per navigation: every
+        // screen here is a full page load. A storage failure means it simply
+        // runs again, which is the harmless outcome.
+        try {
+            if (window.sessionStorage.getItem('ucNavIntro') !== '1') {
+                window.sessionStorage.setItem('ucNavIntro', '1');
+                d.className += ' uc-anim-nav';
+            }
+        } catch (e) {
+            d.className += ' uc-anim-nav';
+        }
+    })(document.documentElement);
+    </script>
+    </head>
+<body class="uc-portal">        <div class="uc-portal-layout">
+            <aside class="uc-portal-sidebar" id="uc-sidebar">
+                                <div class="uc-portal-brand">
+                    <span class="uc-portal-logo-wrap" data-uc-sidebar-logo>
+                        <img src="https://resources.sfaf.org/wp-content/uploads/SFAF-heritage-logo_stacked-Yellow-15Gray-preview.webp" alt="San Francisco AIDS Foundation"
+                             class="uc-portal-logo" width="1470" height="901" />
+                    </span>
+                    <span class="uc-portal-brandtext">Calendar Admin</span>
+                </div>
+                <nav class="uc-portal-nav" aria-label="Calendar admin">
+                                                                                                                    <a href="https://resources.sfaf.org/caladmin"
+                           class="uc-nav-item"
+                           style="--uc-nav-i: 1"
+                           >
+                            <span class="uc-nav-icon"><svg class="sfaf-icon sfaf-icon-home" width="20px" height="20px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 11 12 4l8 7"/><path d="M6.5 9.5V20h11V9.5"/></svg></span>
+                            <span class="uc-nav-label">Dashboard</span>
+                                                    </a>
+                                                                                                                                            <a href="https://resources.sfaf.org/caladmin/events"
+                           class="uc-nav-item"
+                           style="--uc-nav-i: 2"
+                           >
+                            <span class="uc-nav-icon"><svg class="sfaf-icon sfaf-icon-calendar" width="20px" height="20px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5.5" width="18" height="15.5" rx="2.5"/><path d="M3 10.5h18M8 3v5M16 3v5"/></svg></span>
+                            <span class="uc-nav-label">Events</span>
+                                                    </a>
+                                                                                                                                            <a href="https://resources.sfaf.org/caladmin/series"
+                           class="uc-nav-item"
+                           style="--uc-nav-i: 3"
+                           >
+                            <span class="uc-nav-icon"><svg class="sfaf-icon sfaf-icon-repeat" width="20px" height="20px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M17 2.5 21 6.5l-4 4"/><path d="M3 12.5v-2a4 4 0 0 1 4-4h14"/><path d="M7 21.5 3 17.5l4-4"/><path d="M21 11.5v2a4 4 0 0 1-4 4H3"/></svg></span>
+                            <span class="uc-nav-label">Series &amp; Categories</span>
+                                                    </a>
+                                                                                                                                            <a href="https://resources.sfaf.org/caladmin/faq-sets"
+                           class="uc-nav-item"
+                           style="--uc-nav-i: 4"
+                           >
+                            <span class="uc-nav-icon"><svg class="sfaf-icon sfaf-icon-help" width="20px" height="20px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.3 2.4c-.6.2-.9.8-.9 1.4v.6"/><path d="M12 17h.01"/></svg></span>
+                            <span class="uc-nav-label">FAQ Sets</span>
+                                                    </a>
+                                                                                                                                            <a href="https://resources.sfaf.org/caladmin/media"
+                           class="uc-nav-item"
+                           style="--uc-nav-i: 5"
+                           >
+                            <span class="uc-nav-icon"><svg class="sfaf-icon sfaf-icon-image" width="20px" height="20px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.5"/><path d="m3.5 16.5 4.5-4 3.5 3 3-2.5 6 5"/></svg></span>
+                            <span class="uc-nav-label">Images</span>
+                                                    </a>
+                                                                                                                                            <a href="https://resources.sfaf.org/caladmin/venues"
+                           class="uc-nav-item"
+                           style="--uc-nav-i: 6"
+                           >
+                            <span class="uc-nav-icon"><svg class="sfaf-icon sfaf-icon-venue" width="20px" height="20px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 21h18"/><path d="M12 3.5 4 8.5h16z"/><path d="M6.5 21v-9M10.2 21v-9M13.8 21v-9M17.5 21v-9"/></svg></span>
+                            <span class="uc-nav-label">Venues</span>
+                                                    </a>
+                                                                                                                                            <a href="https://resources.sfaf.org/caladmin/organizers"
+                           class="uc-nav-item"
+                           style="--uc-nav-i: 7"
+                           >
+                            <span class="uc-nav-icon"><svg class="sfaf-icon sfaf-icon-users" width="20px" height="20px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 5.5a3 3 0 0 1 0 5"/><path d="M17 13.2a5.5 5.5 0 0 1 3.5 5.8"/></svg></span>
+                            <span class="uc-nav-label">Organizers</span>
+                                                    </a>
+                                                                                                                                            <a href="https://resources.sfaf.org/caladmin/optins"
+                           class="uc-nav-item"
+                           style="--uc-nav-i: 8"
+                           >
+                            <span class="uc-nav-icon"><svg class="sfaf-icon sfaf-icon-mail" width="20px" height="20px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m3.8 7 8.2 5.8L20.2 7"/></svg></span>
+                            <span class="uc-nav-label">Email Opt-ins</span>
+                                                    </a>
+                                                                                                                                            <a href="https://resources.sfaf.org/caladmin/pending"
+                           class="uc-nav-item"
+                           style="--uc-nav-i: 9"
+                           >
+                            <span class="uc-nav-icon"><svg class="sfaf-icon sfaf-icon-clock" width="20px" height="20px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>
+                            <span class="uc-nav-label">Pending</span>
+                                                    </a>
+                                                                                                                                            <a href="https://resources.sfaf.org/caladmin/users"
+                           class="uc-nav-item"
+                           style="--uc-nav-i: 10"
+                           >
+                            <span class="uc-nav-icon"><svg class="sfaf-icon sfaf-icon-users" width="20px" height="20px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 5.5a3 3 0 0 1 0 5"/><path d="M17 13.2a5.5 5.5 0 0 1 3.5 5.8"/></svg></span>
+                            <span class="uc-nav-label">Users &amp; Teams</span>
+                                                    </a>
+                                                                                                                                            <a href="https://resources.sfaf.org/caladmin/email-templates"
+                           class="uc-nav-item"
+                           style="--uc-nav-i: 11"
+                           >
+                            <span class="uc-nav-icon"><svg class="sfaf-icon sfaf-icon-mail" width="20px" height="20px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m3.8 7 8.2 5.8L20.2 7"/></svg></span>
+                            <span class="uc-nav-label">Email Templates</span>
+                                                    </a>
+                                                                                                                                            <a href="https://resources.sfaf.org/caladmin/analytics"
+                           class="uc-nav-item active"
+                           style="--uc-nav-i: 12"
+                            aria-current="page">
+                            <span class="uc-nav-icon"><svg class="sfaf-icon sfaf-icon-book" width="20px" height="20px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4.5h6a3 3 0 0 1 3 3V20a2.5 2.5 0 0 0-2.5-2.5H4z"/><path d="M20 4.5h-6a3 3 0 0 0-3 3V20a2.5 2.5 0 0 1 2.5-2.5H20z"/></svg></span>
+                            <span class="uc-nav-label">Analytics</span>
+                                                    </a>
+                                                                                                                                            <a href="https://resources.sfaf.org/caladmin/preferences"
+                           class="uc-nav-item"
+                           style="--uc-nav-i: 13"
+                           >
+                            <span class="uc-nav-icon"><svg class="sfaf-icon sfaf-icon-bell" width="20px" height="20px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 10.5a6 6 0 0 0-12 0c0 4.5-2 6-2 6h16s-2-1.5-2-6z"/><path d="M13.7 19.5a2 2 0 0 1-3.4 0"/></svg></span>
+                            <span class="uc-nav-label">Preferences</span>
+                                                    </a>
+                                                            </nav>
+
+                                <div class="uc-portal-foot">
+                    <div class="uc-portal-me">
+                        <span class="uc-portal-me-name">Admin</span>
+                        <span class="uc-portal-me-role">Admin</span>
+                        <a class="uc-portal-signout" href="">Sign out</a>
+                    </div>
+                </div>
+            </aside>
+
+            <div class="uc-portal-main">
+                <header class="uc-portal-topbar">
+                                        <button type="button" class="uc-portal-menu-btn" id="uc-menu-btn" aria-label="Menu"><svg class="sfaf-icon sfaf-icon-menu" width="22px" height="22px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+                                    </header>
+                <main class="uc-portal-content">
+                <div class="uc-page-head">
+            <h1>Analytics</h1>
+            <form method="get" action="https://resources.sfaf.org/caladmin/analytics/export" class="uc-page-head-actions uc-an-save" data-uc-an-save>
+                <input type="hidden" name="_wpnonce" value="nonce" />
+                                    <input type="hidden" name="range" value="this_fy" />
+                                    <input type="hidden" name="list" value="held" />
+                                <label class="uc-check uc-an-include">
+                    <input type="checkbox" name="events" value="1" />
+                    <span>Include event list</span>
+                </label>
+                <button type="submit" name="format" value="csv" class="uc-btn">Download CSV</button>
+                <button type="submit" name="format" value="pdf" class="uc-btn uc-btn-primary">Save view as PDF</button>
+            </form>
+        </div>
+
+        <p class="uc-an-scope" data-uc-an-scope><strong>All of SFAF</strong>
+            <span class="uc-muted">&middot; This FY, July 1, 2026 – June 30, 2027</span></p>
+
+        
+        <form method="get" action="https://resources.sfaf.org/caladmin/analytics" class="uc-filters-bar uc-an-controls" data-uc-an-controls>
+            <label class="uc-field">
+                <span class="uc-field-label">Dates</span>
+                <select name="range" data-uc-an-range>
+                                            <option value="this_month" >This month</option>
+                                            <option value="this_fy"  selected="selected">This FY</option>
+                                            <option value="last_fy" >Last FY</option>
+                                            <option value="custom" >Custom</option>
+                                    </select>
+            </label>
+            <label class="uc-field uc-an-date">
+                <span class="uc-field-label">From</span>
+                <input type="date" name="from" value="2026-07-01" data-uc-an-date />
+            </label>
+            <label class="uc-field uc-an-date">
+                <span class="uc-field-label">To</span>
+                <input type="date" name="to" value="2027-06-30" data-uc-an-date />
+            </label>
+                                                <label class="uc-field">
+                        <span class="uc-field-label">Organizer</span>
+                        <select name="organizer" data-uc-an-filter>
+                            <option value="0">All organizers</option>
+                                                            <option value="11" >Alpha</option>
+                                                            <option value="12" >Beta</option>
+                                                            <option value="13" >Community Health and Prevention Programs</option>
+                                                            <option value="14" >Housing</option>
+                                                    </select>
+                    </label>
+                                                                <label class="uc-field">
+                        <span class="uc-field-label">Series</span>
+                        <select name="series" data-uc-an-filter>
+                            <option value="0">All series</option>
+                                                            <option value="11" >Alpha</option>
+                                                            <option value="12" >Beta</option>
+                                                            <option value="13" >Community Health and Prevention Programs</option>
+                                                            <option value="14" >Housing</option>
+                                                    </select>
+                    </label>
+                                                                <label class="uc-field">
+                        <span class="uc-field-label">Category</span>
+                        <select name="category" data-uc-an-filter>
+                            <option value="0">All categories</option>
+                                                            <option value="11" >Alpha</option>
+                                                            <option value="12" >Beta</option>
+                                                            <option value="13" >Community Health and Prevention Programs</option>
+                                                            <option value="14" >Housing</option>
+                                                    </select>
+                    </label>
+                                        <div class="uc-an-apply"><button class="uc-btn" type="submit">Apply</button></div>
+        </form>
+
+        
+        <div class="uc-stats uc-an-tiles" data-uc-an-tiles>
+                            <a class="uc-stat uc-an-tile-on" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;list=held#uc-an-list" data-uc-an-tile="held">
+                    <span class="uc-stat-num">5</span>
+                    <span class="uc-stat-label">Events held</span>
+                                            <span class="uc-stat-delta">+5 on last FY to date</span>
+                                    </a>
+                            <a class="uc-stat" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;list=attended#uc-an-list" data-uc-an-tile="attended">
+                    <span class="uc-stat-num">92</span>
+                    <span class="uc-stat-label">Total attendance</span>
+                                            <span class="uc-stat-delta">+92 on last FY to date</span>
+                                    </a>
+                            <a class="uc-stat" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;list=unique#uc-an-list" data-uc-an-tile="unique">
+                    <span class="uc-stat-num">2</span>
+                    <span class="uc-stat-label">Unique people</span>
+                                            <span class="uc-stat-delta">+2 on last FY to date</span>
+                                    </a>
+                            <a class="uc-stat" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;list=attended#uc-an-list" data-uc-an-tile="average">
+                    <span class="uc-stat-num">18.4</span>
+                    <span class="uc-stat-label">Average attendance</span>
+                                            <span class="uc-stat-delta">No figure for last FY</span>
+                                    </a>
+                            <a class="uc-stat" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;list=rate#uc-an-list" data-uc-an-tile="rate">
+                    <span class="uc-stat-num">50%</span>
+                    <span class="uc-stat-label">Attendance rate</span>
+                                            <span class="uc-stat-delta">No figure for last FY</span>
+                                    </a>
+                            <a class="uc-stat" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;list=walkins#uc-an-list" data-uc-an-tile="walkins">
+                    <span class="uc-stat-num">1</span>
+                    <span class="uc-stat-label">Walk-ins</span>
+                                            <span class="uc-stat-delta">+1 on last FY to date</span>
+                                    </a>
+                            <a class="uc-stat" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;list=held#uc-an-list" data-uc-an-tile="hours">
+                    <span class="uc-stat-num">5.0</span>
+                    <span class="uc-stat-label">Hours of programming</span>
+                                            <span class="uc-stat-delta">+5.0 on last FY to date</span>
+                                    </a>
+                            <a class="uc-stat" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;list=canceled#uc-an-list" data-uc-an-tile="canceled">
+                    <span class="uc-stat-num">0</span>
+                    <span class="uc-stat-label">Canceled</span>
+                                            <span class="uc-stat-delta">Same as last FY to date</span>
+                                    </a>
+                            <a class="uc-stat" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;list=here#uc-an-list" data-uc-an-tile="here">
+                    <span class="uc-stat-num">20%</span>
+                    <span class="uc-stat-label">Taking RSVPs here</span>
+                                            <span class="uc-stat-delta">No figure for last FY</span>
+                                    </a>
+                            <a class="uc-stat" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;list=email#uc-an-list" data-uc-an-tile="email">
+                    <span class="uc-stat-num">0</span>
+                    <span class="uc-stat-label">Emails sent</span>
+                                            <span class="uc-stat-delta">Not recorded last FY</span>
+                                    </a>
+                            <a class="uc-stat" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;list=sms#uc-an-list" data-uc-an-tile="sms">
+                    <span class="uc-stat-num">0</span>
+                    <span class="uc-stat-label">Texts sent</span>
+                                            <span class="uc-stat-delta">Not recorded last FY</span>
+                                    </a>
+                            <a class="uc-stat" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;list=whatsapp#uc-an-list" data-uc-an-tile="whatsapp">
+                    <span class="uc-stat-num">0</span>
+                    <span class="uc-stat-label">WhatsApp messages sent</span>
+                                            <span class="uc-stat-delta">Not recorded last FY</span>
+                                    </a>
+                    </div>
+                    <ul class="uc-an-notes">
+                                    <li>4 events recorded attendance as a number: counted in total attendance, not in unique people.</li>
+                                    <li>Emails are counted from the day this version was installed.</li>
+                                    <li>Texts and WhatsApp messages are counted from the first one sent.</li>
+                            </ul>
+        
+                    <section class="uc-section" id="uc-an-list" data-uc-an-list="held">
+                <div class="uc-section-head">
+                    <div>
+                        <h2>Events held</h2>
+                        <p class="uc-section-sub">5 events</p>
+                    </div>
+                    <a class="uc-btn uc-btn-sm" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy">Close list</a>
+                </div>
+                <div class="uc-card uc-an-scroll">
+                            <table class="uc-table uc-an-table">
+            <thead><tr><th>Date</th><th>Event</th><th>Registered</th><th>Attended</th><th>Walk-ins</th></tr></thead>
+            <tbody>
+                                    <tr>
+                        <td>Sep 7, 2026</td>
+                        <td><a href="https://resources.sfaf.org/caladmin/events/edit/504">Workshop with a long title that wraps on a phone</a></td>
+                        <td>0</td><td>25 entered</td><td>0</td>                    </tr>
+                                    <tr>
+                        <td>Oct 7, 2026</td>
+                        <td><a href="https://resources.sfaf.org/caladmin/events/edit/503">Talk</a></td>
+                        <td>0</td><td>7 entered</td><td>0</td>                    </tr>
+                                    <tr>
+                        <td>Nov 6, 2026</td>
+                        <td><a href="https://resources.sfaf.org/caladmin/events/edit/502">Studio night</a></td>
+                        <td>0</td><td>18 entered</td><td>0</td>                    </tr>
+                                    <tr>
+                        <td>Dec 11, 2026</td>
+                        <td><a href="https://resources.sfaf.org/caladmin/events/edit/505">Checked in</a></td>
+                        <td>2</td><td>2</td><td>1</td>                    </tr>
+                                    <tr>
+                        <td>Dec 13, 2026</td>
+                        <td><a href="https://resources.sfaf.org/caladmin/events/edit/501">Coffee social</a></td>
+                        <td>0</td><td>40 entered</td><td>0</td>                    </tr>
+                            </tbody>
+        </table>
+                        </div>
+            </section>
+        
+        <section class="uc-section uc-an-grid" id="uc-an-charts">
+            <div class="uc-section-head"><h2>Attendance</h2></div>
+                                                        <div class="uc-card uc-an-chart" data-uc-an-chart="month">
+                        <h3>Attendance by month</h3>
+                                                    <ol class="uc-an-bars">
+                                                                                                        <li>
+                                        <a class="uc-an-bar-row" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-07-01&amp;to=2026-07-31">
+                                            <span class="uc-an-bar-label">July 2026</span>
+                                            <span class="uc-an-bar-track" aria-hidden="true"></span>
+                                            <span class="uc-an-bar-value">0</span>
+                                        </a>
+                                    </li>
+                                                                                                        <li>
+                                        <a class="uc-an-bar-row" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-08-01&amp;to=2026-08-31">
+                                            <span class="uc-an-bar-label">August 2026</span>
+                                            <span class="uc-an-bar-track" aria-hidden="true"></span>
+                                            <span class="uc-an-bar-value">0</span>
+                                        </a>
+                                    </li>
+                                                                                                        <li>
+                                        <a class="uc-an-bar-row" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-09-01&amp;to=2026-09-30">
+                                            <span class="uc-an-bar-label">September 2026</span>
+                                            <span class="uc-an-bar-track" aria-hidden="true"><span class="uc-an-bar" style="width: 59.5%"></span></span>
+                                            <span class="uc-an-bar-value">25</span>
+                                        </a>
+                                    </li>
+                                                                                                        <li>
+                                        <a class="uc-an-bar-row" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-10-01&amp;to=2026-10-31">
+                                            <span class="uc-an-bar-label">October 2026</span>
+                                            <span class="uc-an-bar-track" aria-hidden="true"><span class="uc-an-bar" style="width: 16.7%"></span></span>
+                                            <span class="uc-an-bar-value">7</span>
+                                        </a>
+                                    </li>
+                                                                                                        <li>
+                                        <a class="uc-an-bar-row" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-11-01&amp;to=2026-11-30">
+                                            <span class="uc-an-bar-label">November 2026</span>
+                                            <span class="uc-an-bar-track" aria-hidden="true"><span class="uc-an-bar" style="width: 42.9%"></span></span>
+                                            <span class="uc-an-bar-value">18</span>
+                                        </a>
+                                    </li>
+                                                                                                        <li>
+                                        <a class="uc-an-bar-row" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-12-01&amp;to=2026-12-31">
+                                            <span class="uc-an-bar-label">December 2026</span>
+                                            <span class="uc-an-bar-track" aria-hidden="true"><span class="uc-an-bar" style="width: 100%"></span></span>
+                                            <span class="uc-an-bar-value">42</span>
+                                        </a>
+                                    </li>
+                                                            </ol>
+                                                                    </div>
+                                                        <div class="uc-card uc-an-chart" data-uc-an-chart="group">
+                        <h3>Attendance by organizer</h3>
+                                                    <ol class="uc-an-bars">
+                                                                                                        <li>
+                                        <a class="uc-an-bar-row" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11">
+                                            <span class="uc-an-bar-label">Alpha</span>
+                                            <span class="uc-an-bar-track" aria-hidden="true"><span class="uc-an-bar" style="width: 100%"></span></span>
+                                            <span class="uc-an-bar-value">42</span>
+                                        </a>
+                                    </li>
+                                                                                                        <li>
+                                        <a class="uc-an-bar-row" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=14">
+                                            <span class="uc-an-bar-label">Housing</span>
+                                            <span class="uc-an-bar-track" aria-hidden="true"><span class="uc-an-bar" style="width: 59.5%"></span></span>
+                                            <span class="uc-an-bar-value">25</span>
+                                        </a>
+                                    </li>
+                                                                                                        <li>
+                                        <a class="uc-an-bar-row" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=12">
+                                            <span class="uc-an-bar-label">Beta</span>
+                                            <span class="uc-an-bar-track" aria-hidden="true"><span class="uc-an-bar" style="width: 42.9%"></span></span>
+                                            <span class="uc-an-bar-value">18</span>
+                                        </a>
+                                    </li>
+                                                                                                        <li>
+                                        <a class="uc-an-bar-row" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=13">
+                                            <span class="uc-an-bar-label">Community Health and Prevention Programs</span>
+                                            <span class="uc-an-bar-track" aria-hidden="true"><span class="uc-an-bar" style="width: 16.7%"></span></span>
+                                            <span class="uc-an-bar-value">7</span>
+                                        </a>
+                                    </li>
+                                                            </ol>
+                                                                    </div>
+                                                        <div class="uc-card uc-an-chart" data-uc-an-chart="lang">
+                        <h3>Language</h3>
+                                                    <ol class="uc-an-bars">
+                                                                                                        <li>
+                                        <a class="uc-an-bar-row" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;list=lang-en#uc-an-list">
+                                            <span class="uc-an-bar-label">English</span>
+                                            <span class="uc-an-bar-track" aria-hidden="true"><span class="uc-an-bar" style="width: 100%"></span></span>
+                                            <span class="uc-an-bar-value">92 at 5 events</span>
+                                        </a>
+                                    </li>
+                                                                                                        <li>
+                                        <a class="uc-an-bar-row" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;list=lang-es#uc-an-list">
+                                            <span class="uc-an-bar-label">Spanish</span>
+                                            <span class="uc-an-bar-track" aria-hidden="true"></span>
+                                            <span class="uc-an-bar-value">0 at 0 events</span>
+                                        </a>
+                                    </li>
+                                                            </ol>
+                                                                    </div>
+                                                        <div class="uc-card uc-an-chart" data-uc-an-chart="chose">
+                        <h3>Updates chosen</h3>
+                                                    <ol class="uc-an-bars">
+                                                                                                        <li>
+                                        <span class="uc-an-bar-row">
+                                            <span class="uc-an-bar-label">Email only</span>
+                                            <span class="uc-an-bar-track" aria-hidden="true"><span class="uc-an-bar" style="width: 100%"></span></span>
+                                            <span class="uc-an-bar-value">1, 50%</span>
+                                        </span>
+                                    </li>
+                                                                                                        <li>
+                                        <span class="uc-an-bar-row">
+                                            <span class="uc-an-bar-label">Text</span>
+                                            <span class="uc-an-bar-track" aria-hidden="true"><span class="uc-an-bar" style="width: 100%"></span></span>
+                                            <span class="uc-an-bar-value">1, 50%</span>
+                                        </span>
+                                    </li>
+                                                                                                        <li>
+                                        <span class="uc-an-bar-row">
+                                            <span class="uc-an-bar-label">WhatsApp</span>
+                                            <span class="uc-an-bar-track" aria-hidden="true"></span>
+                                            <span class="uc-an-bar-value">0, 0%</span>
+                                        </span>
+                                    </li>
+                                                            </ol>
+                                                                    </div>
+                                                        <div class="uc-card uc-an-chart" data-uc-an-chart="came">
+                        <h3>How people came</h3>
+                                                    <ol class="uc-an-bars">
+                                                                                                        <li>
+                                        <span class="uc-an-bar-row">
+                                            <span class="uc-an-bar-label">Registered</span>
+                                            <span class="uc-an-bar-track" aria-hidden="true"><span class="uc-an-bar" style="width: 100%"></span></span>
+                                            <span class="uc-an-bar-value">1, 50%</span>
+                                        </span>
+                                    </li>
+                                                                                                        <li>
+                                        <a class="uc-an-bar-row" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;list=walkins#uc-an-list">
+                                            <span class="uc-an-bar-label">Walk-in</span>
+                                            <span class="uc-an-bar-track" aria-hidden="true"><span class="uc-an-bar" style="width: 100%"></span></span>
+                                            <span class="uc-an-bar-value">1, 50%</span>
+                                        </a>
+                                    </li>
+                                                            </ol>
+                                                                            <p class="uc-hint">People counted as a number are not in this split.</p>
+                                            </div>
+                        </section>
+
+                <section class="uc-section" id="uc-an-table">
+            <div class="uc-section-head"><h2>By organizer</h2></div>
+            <div class="uc-card uc-an-scroll">
+                                    <table class="uc-table uc-an-table">
+                        <thead><tr><th>Organizer</th><th>Events</th><th>Attended</th><th>Unique people</th><th>Attendance rate</th></tr></thead>
+                        <tbody>
+                                                            <tr>
+                                    <td><a href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11">Alpha</a></td>
+                                    <td><a href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;list=organizer-11#uc-an-list">2</a></td>
+                                    <td>42</td>
+                                    <td>2</td>
+                                    <td>50%</td>
+                                </tr>
+                                                            <tr>
+                                    <td><a href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=14">Housing</a></td>
+                                    <td><a href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;list=organizer-14#uc-an-list">1</a></td>
+                                    <td>25</td>
+                                    <td>0</td>
+                                    <td>–</td>
+                                </tr>
+                                                            <tr>
+                                    <td><a href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=12">Beta</a></td>
+                                    <td><a href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;list=organizer-12#uc-an-list">1</a></td>
+                                    <td>18</td>
+                                    <td>0</td>
+                                    <td>–</td>
+                                </tr>
+                                                            <tr>
+                                    <td><a href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=13">Community Health and Prevention Programs</a></td>
+                                    <td><a href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;list=organizer-13#uc-an-list">1</a></td>
+                                    <td>7</td>
+                                    <td>0</td>
+                                    <td>–</td>
+                                </tr>
+                                                    </tbody>
+                    </table>
+                            </div>
+        </section>
+
+        <section class="uc-section" id="uc-an-gaps">
+            <div class="uc-section-head"><h2>Gaps to follow up on</h2></div>
+            <div class="uc-card">
+                <table class="uc-table uc-an-gaps">
+                    <tbody>
+                                                    <tr data-uc-an-gap="unrecorded">
+                                <th scope="row">No attendance recorded</th>
+                                <td>
+                                                                            <span class="uc-muted">None</span>
+                                                                    </td>
+                            </tr>
+                                                    <tr data-uc-an-gap="nocheckin">
+                                <th scope="row">RSVPs but no check-in</th>
+                                <td>
+                                                                            <span class="uc-muted">None</span>
+                                                                    </td>
+                            </tr>
+                                                    <tr data-uc-an-gap="late">
+                                <th scope="row">Published less than 7 days ahead</th>
+                                <td>
+                                                                            <a href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;list=gap-late#uc-an-list">1 event</a>
+                                                                    </td>
+                            </tr>
+                                                    <tr data-uc-an-gap="lowregs">
+                                <th scope="row">Under 5 registrations, 3 days out</th>
+                                <td>
+                                                                            <span class="uc-muted">None</span>
+                                                                    </td>
+                            </tr>
+                                                    <tr data-uc-an-gap="nopicture">
+                                <th scope="row">No picture</th>
+                                <td>
+                                                                            <a href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;list=gap-nopicture#uc-an-list">5 events</a>
+                                                                    </td>
+                            </tr>
+                                                    <tr data-uc-an-gap="noshow">
+                                <th scope="row">Series with 40% or more no-shows</th>
+                                <td>
+                                                                            <span class="uc-muted">None</span>
+                                                                    </td>
+                            </tr>
+                                                    <tr data-uc-an-gap="replies">
+                                <th scope="row">Replies unread for 3 days</th>
+                                <td>
+                                                                            <span class="uc-muted">None</span>
+                                                                    </td>
+                            </tr>
+                                                    <tr data-uc-an-gap="full">
+                                <th scope="row">Full or waitlisted</th>
+                                <td>
+                                                                            <span class="uc-muted">None</span>
+                                                                    </td>
+                            </tr>
+                                            </tbody>
+                </table>
+            </div>
+        </section>
+                        </main>
+            </div>
+        </div>
+        <script type="application/json" id="uc-session-config-off">{"ajax":"https:\/\/resources.sfaf.org\/wp-admin\/admin-ajax.php","action":"sfaf_caladmin_session","signin":"https:\/\/resources.sfaf.org\/caladmin","screen":"dashboard","signedIn":true}</script>
+<script src="../public/js/caladmin-session.js?ver=3.152.0"></script>
+<script src="../public/js/sfaf-email.js?ver=3.152.0"></script>
+<script src="../public/js/portal.js?ver=3.152.0"></script>
+<script>window.RL_PAGE="analytics-430";(function () {
+var out = { page: window.RL_PAGE, errors: [] };
+window.addEventListener('error', function (e) { out.errors.push(String(e.message)); });
+function q(s, r) { return (r || document).querySelector(s); }
+function qa(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function text(el) { return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; }
+function seen(el) { if (!el || el.closest('[hidden]') || !el.getClientRects().length) { return false; } var cs = getComputedStyle(el); return cs.display !== 'none' && cs.visibility !== 'hidden'; }
+function box(el) { var r = el.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height }; }
+function within(a, b) { return a.l >= b.l - 0.5 && a.r <= b.r + 0.5 && a.t >= b.t - 0.5 && a.b <= b.b + 0.5; }
+function onScreen(r) { return r.l >= -0.5 && r.r <= document.documentElement.clientWidth + 0.5; }
+function placed(el, outer) { if (!el) { return null; } var r = box(el); return { seen: seen(el), inBox: outer ? within(r, box(outer)) : true, onScreen: onScreen(r), w: Math.round(r.w), h: Math.round(r.h), l: Math.round(r.l), r: Math.round(r.r), t: Math.round(r.t) }; }
+function overlap(a, b) { return !(a.r <= b.l + 0.5 || b.r <= a.l + 0.5 || a.b <= b.t + 0.5 || b.b <= a.t + 0.5); }
+function finish() { out.pageWidth = document.documentElement.scrollWidth; out.vw = document.documentElement.clientWidth; window.parent.postMessage(JSON.stringify(out), '*'); }
+window.addEventListener('load', function () { setTimeout(function () {
+  if (window.RL_PAGE.indexOf('users') === 0) {
+    qa('details').forEach(function (d) { d.open = true; });
+    var row = q('form[data-uc-team-organizers]') ? q('form[data-uc-team-organizers]').closest('.uc-team-row') : null;
+    out.boxes = qa('form[data-uc-team-organizers] input[type="checkbox"]').map(function (b) { return placed(b, row); });
+    out.words = qa('form[data-uc-team-organizers] .uc-check span').map(function (b) { return placed(b, row); });
+    out.save = placed(q('form[data-uc-team-organizers] button[type="submit"]'), row);
+    out.saveColor = q('form[data-uc-team-organizers] button[type="submit"]') ? getComputedStyle(q('form[data-uc-team-organizers] button[type="submit"]')).backgroundColor : '';
+    return finish();
+  }
+  var main = q('.uc-portal-content') || document.body, head = q('.uc-page-head');
+  var pdf = q('form[data-uc-an-save] button[value="pdf"]');
+  out.pdf = placed(pdf, head);
+  out.pdfText = text(pdf);
+  out.pdfColor = pdf ? getComputedStyle(pdf).backgroundColor : '';
+  out.headRight = head ? Math.round(box(head).r) : 0;
+  out.title = placed(q('.uc-page-head h1'), head);
+  out.save = qa('form[data-uc-an-save] button, form[data-uc-an-save] label').map(function (e) { return placed(e, main); });
+  out.controls = qa('form[data-uc-an-controls] select, form[data-uc-an-controls] input, form[data-uc-an-controls] button').map(function (e) { return placed(e, main); });
+  var f = q('input[name="from"]'), t = q('input[name="to"]');
+  out.fromTo = (f && t) ? overlap(box(f), box(t)) : null;
+  out.chips = qa('[data-uc-an-chips] .uc-chip, [data-uc-an-chips] .uc-an-clear').map(function (e) { return placed(e, main); });
+  var tiles = qa('[data-uc-an-tiles] .uc-stat');
+  out.tiles = tiles.map(function (e) { return placed(e, main); });
+  out.tileInner = tiles.map(function (e) { return qa('span', e).every(function (s) { return within(box(s), box(e)); }); });
+  out.perRow = tiles.filter(function (e) { return Math.abs(box(e).t - box(tiles[0]).t) < 1; }).length;
+  var num = q('[data-uc-an-tiles] .uc-stat-num');
+  out.num = num ? [getComputedStyle(num).fontSize, getComputedStyle(num).fontWeight] : [];
+  out.charts = qa('[data-uc-an-chart]').map(function (c) {
+    var bars = qa('.uc-an-bar', c), max = 0;
+    var rows = qa('.uc-an-bar-row', c).map(function (r) { return placed(r, c); });
+    var fills = bars.map(function (b) { return box(b).w / box(b.parentNode).w; });
+    fills.forEach(function (x) { max = Math.max(max, x); });
+    return { key: c.getAttribute('data-uc-an-chart'), card: placed(c, main), rows: rows, longest: max, n: bars.length, empty: placed(q('.uc-empty', c), c),
+             color: bars.length ? getComputedStyle(bars[0]).backgroundColor : '',
+             labels: qa('.uc-an-bar-label', c).every(function (l) { return within(box(l), box(c)); }) };
+  });
+  out.tables = qa('table.uc-table').map(function (tb) { var card = tb.closest('.uc-card'); return { inCard: card ? card.scrollWidth <= card.clientWidth + 1 || getComputedStyle(card).overflowX === 'auto' : false, cardOnScreen: card ? onScreen(box(card)) : false }; });
+  out.gaps = qa('tr[data-uc-an-gap] th, tr[data-uc-an-gap] td').map(function (e) { return placed(e, e.closest('.uc-card')); });
+  var range = q('select[name="range"]');
+  out.customBefore = range ? range.value : '';
+  if (f) { f.value = '2026-01-05'; f.dispatchEvent(new Event('input', { bubbles: true })); }
+  out.customAfter = range ? range.value : '';
+  finish();
+}, 500); });
+})();</script></body></html>

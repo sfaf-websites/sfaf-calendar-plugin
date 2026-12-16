@@ -124,7 +124,8 @@ t( 'A: each chart heads its own card, not a card in a card', $x->query( '//div[c
 t( 'A: an organizer bar is a link that filters to it', $x->query( '//*[@data-uc-an-chart="group"]//a[contains(@href,"organizer=11")]' )->length, 1 );
 t( 'PLANT A.6: eight gaps', $x->query( '//tr[@data-uc-an-gap]' )->length, 8 );
 t( 'A: the table by organizer, each row a filter and its count a list', array( $x->query( '//section[@id="uc-an-table"]//tbody/tr' )->length, $x->query( '//section[@id="uc-an-table"]//tbody/tr/td[1]/a[contains(@href,"organizer=")]' )->length, $x->query( '//section[@id="uc-an-table"]//tbody/tr/td[2]/a[contains(@href,"list=organizer-")]' )->length ), array( 2, 2, 2 ) );
-t( 'A: every section is .uc-section with its head and card', array( $x->query( '//section[@class="uc-section"]' )->length, $x->query( '//section[@class="uc-section"][div[@class="uc-section-head"]]' )->length ), array( 3, 3 ) );
+$sec = '//section[contains(concat(" ",@class," ")," uc-section ")]';
+t( 'A: every section is .uc-section with its head and a card of its own', array( $x->query( $sec )->length, $x->query( $sec . '[div[@class="uc-section-head"]][div[contains(concat(" ",@class," ")," uc-card ")]]' )->length ), array( 3, 3 ) );
 t( 'A: no list until one is asked for', $x->query( '//*[@id="uc-an-list"]' )->length, 0 );
 
 $html = page( array( 'organizer' => '11', 'list' => 'held' ) );

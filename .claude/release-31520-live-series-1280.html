@@ -23,22 +23,6 @@ window.addEventListener('load', function () { setTimeout(function () {
     out.noteColor = note ? getComputedStyle(note).color : '';
     return finish();
   }
-  if (window.RL_PAGE.indexOf('reports') === 0) {
-    var card = q('#uc-report-make .uc-card');
-    out.controls = {};
-    [['for', 'select[name="report_for"]'], ['this', 'input[value="this_fy"]'], ['last', 'input[value="last_fy"]'], ['custom', 'input[value="custom"]'],
-     ['from', 'input[name="from"]'], ['to', 'input[name="to"]'], ['pdf', 'input[value="pdf"]'], ['csv', 'input[value="csv"]'],
-     ['button', 'form[data-uc-report-form] button[type="submit"]']].forEach(function (p) { out.controls[p[0]] = placed(q(p[1]), card); });
-    qa('.uc-report-range .uc-radio-row span, .uc-report-format .uc-radio-row span').forEach(function (s, i) { out.controls['words' + i] = placed(s, card); });
-    var f = q('input[name="from"]'), t = q('input[name="to"]');
-    if (f && t) { var a = box(f), b = box(t); out.overlap = !(a.r <= b.l + 0.5 || b.r <= a.l + 0.5 || a.b <= b.t + 0.5 || b.b <= a.t + 0.5); }
-    out.button = text(q('form[data-uc-report-form] button[type="submit"]'));
-    out.customBefore = q('input[value="custom"]').checked;
-    f.value = '2026-01-05';
-    f.dispatchEvent(new Event('input', { bubbles: true }));
-    out.customAfter = q('input[value="custom"]').checked;
-    return finish();
-  }
   var reg = q('section[data-uc-card="registration"]'), cls = q('section[data-uc-card="classification"]');
   out.box = placed(q('#uc-attendance input[name="attended"]'), reg);
   out.save = placed(q('#uc-attendance button[type="submit"]'), reg);
