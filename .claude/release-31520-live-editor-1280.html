@@ -1,0 +1,303 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="../public/css/portal.css"></head><body class="uc-portal" style="margin:0"><div class="uc-portal-layout"><main class="uc-portal-main"><div class="uc-portal-content"><div class="uc-bento"><div class="uc-bento-main"><section class="uc-bento-card uc-registration-card" data-uc-card="registration" data-uc-registration>
+                    <h2 class="uc-bento-title">RSVP</h2>
+                    <div class="uc-reg-choice" data-uc-reg-choice data-uc-reg-series='{"11":{"mode":"here","choice":"none","url":""},"12":{"mode":"here","choice":"none","url":""}}' data-uc-reg-own="0">        <fieldset class="uc-reg-where" data-uc-reg-where data-uc-rsvp-stored="0">
+            <legend class="uc-visually-hidden">RSVP</legend>
+            <input type="hidden" name="reg_choice_present" value="1">
+            <div class="uc-seg" role="radiogroup" aria-label="RSVP">
+                                    <label class="uc-seg-opt">
+                        <input type="radio" name="reg_choice" value="none" data-uc-reg-mode checked>
+                        <span>No RSVP</span>
+                    </label>
+                                    <label class="uc-seg-opt">
+                        <input type="radio" name="reg_choice" value="here" data-uc-reg-mode>
+                        <span>RSVP Here</span>
+                    </label>
+                                    <label class="uc-seg-opt">
+                        <input type="radio" name="reg_choice" value="elsewhere" data-uc-reg-mode>
+                        <span>External RSVP</span>
+                    </label>
+                            </div>
+            <span class="uc-hint uc-hint-spec" data-uc-rsvp-hybrid-note hidden>No RSVP is not available for a hybrid event.</span>
+            <label class="uc-field uc-reg-url" for="uc-reg-url" data-uc-reg-url hidden>
+                <span class="uc-field-label">Registration link</span>
+                <input type="url" id="uc-reg-url" name="reg_url" value="" placeholder="https://" inputmode="url">
+                <span class="uc-hint">The Register button opens this page in a new tab.</span>
+            </label>
+        </fieldset>
+        </div>                                                    <input type="hidden" name="uc_cost_present" value="1">
+            <label class="uc-field uc-cost-field">
+                <span class="uc-field-label">Cost</span>
+                <input type="text" name="listing_cost" maxlength="40" value="">
+                <span class="uc-hint">Leave it empty to show no cost.</span>
+            </label>
+                                <div class="uc-reg-here" data-uc-reg-here>
+                    <div class="uc-registration-body" data-uc-registration-body>
+                                        <input type="hidden" name="uc_email_required_present" value="1">
+                <label class="uc-check" data-uc-email-required-check>
+                    <input type="checkbox" name="email_required" value="1">
+                    Email required to register
+                </label>
+                <span class="uc-hint">Turn this on to remove the option to register without an email address.</span>
+                                <input type="hidden" name="uc_last_required_present" value="1">
+                <label class="uc-check" data-uc-last-required-check>
+                    <input type="checkbox" name="last_required" value="1">
+                    Last name required
+                </label>
+                <span class="uc-hint">An initial is enough.</span>
+                                <div class="uc-field uc-capacity-row" data-uc-capacity-row>
+                    <span class="uc-field-label">
+                        Capacity
+                                            </span>
+                    <div class="uc-capacity-boxes">
+                        <label class="uc-capacity-box">
+                                                        <span class="uc-capacity-box-label" data-uc-capacity-label hidden>In person</span>
+                            <input type="number" name="capacity" min="0" placeholder="No limit" aria-label="Capacity" data-uc-capacity-in-person value="">
+                        </label>
+                                                    <label class="uc-capacity-box" data-uc-online-capacity hidden>
+                                <span class="uc-capacity-box-label">Online</span>
+                                <input type="number" name="capacity_online" min="0" placeholder="No limit" aria-label="Capacity, online" value="">
+                            </label>
+                                            </div>
+                                        <span class="uc-hint">Enter 0 to send everybody to the waitlist.</span>
+                </div>
+                                                                    <div class="uc-registration-questions uc-questions-card" data-uc-questions-card>
+                                <h3 class="uc-subhead">Questions for registrants</h3>
+                                        <div class="uc-questions" data-uc-questions data-uc-questions-max="5">
+            <input type="hidden" name="uc_questions_present" value="1">
+            <p class="uc-hint uc-questions-hint">Ask registrants anything you need to know before the event.</p>
+            <ol class="uc-q-list" data-uc-q-list>
+                        <li class="uc-q" data-uc-q>
+            <input type="hidden" name="uc_questions[0][id]" value="" data-uc-q-name="id">
+            <div class="uc-q-top">
+                <label class="uc-q-text">
+                    <span class="uc-visually-hidden">Question</span>
+                    <input type="text" name="uc_questions[0][text]" data-uc-q-name="text" placeholder="Question" value="" maxlength="300">
+                </label>
+                <div class="uc-q-ticks">
+                    <label class="uc-check">
+                        <input type="checkbox" name="uc_questions[0][required]" value="1" data-uc-q-name="required">
+                        Required
+                    </label>
+                    <label class="uc-check" data-uc-q-inperson hidden>
+                        <input type="checkbox" name="uc_questions[0][in_person]" value="1" data-uc-q-name="in_person">
+                        In person only
+                    </label>
+                    <button type="button" class="uc-icon-btn" data-uc-q-remove aria-label="Remove question"><svg class="sfaf-icon sfaf-icon-x" width="16px" height="16px" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 5.5 18.5 18.5M18.5 5.5 5.5 18.5"></path></svg></button>
+                </div>
+            </div>
+            <div class="uc-seg uc-q-style" role="radiogroup" aria-label="Answer style">
+                                    <label class="uc-seg-opt">
+                        <input type="radio" name="uc_questions[0][style]" value="any" data-uc-q-name="style" checked>
+                        <span>Pick any</span>
+                    </label>
+                                    <label class="uc-seg-opt">
+                        <input type="radio" name="uc_questions[0][style]" value="one" data-uc-q-name="style">
+                        <span>Pick one</span>
+                    </label>
+                            </div>
+            <ul class="uc-q-options" data-uc-o-list aria-label="Answer options">
+                        <li class="uc-q-option" data-uc-o>
+            <button type="button" class="uc-icon-btn uc-q-grip" data-uc-o-grip aria-label="Move option up or down"><svg class="sfaf-icon sfaf-icon-menu" width="16px" height="16px" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
+            <input type="hidden" name="uc_questions[0][options][0][id]" value="" data-uc-o-name="id">
+            <input type="text" name="uc_questions[0][options][0][text]" data-uc-o-name="text" aria-label="Option" placeholder="Option" value="" maxlength="300">
+            <span class="uc-q-option-tail">
+                <label class="uc-check">
+                    <input type="checkbox" name="uc_questions[0][options][0][more]" value="1" data-uc-o-name="more">
+                    Allow additional info
+                </label>
+                <button type="button" class="uc-icon-btn" data-uc-o-remove aria-label="Remove option"><svg class="sfaf-icon sfaf-icon-x" width="16px" height="16px" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 5.5 18.5 18.5M18.5 5.5 5.5 18.5"></path></svg></button>
+            </span>
+        </li>
+                    </ul>
+            <button type="button" class="uc-o-add" data-uc-o-add>+ Add option</button>
+        </li>
+                    </ol>
+            <button type="button" class="uc-q-add" data-uc-q-add>+ Add question</button>
+            <template data-uc-q-template>        <li class="uc-q" data-uc-q>
+            <input type="hidden" name="uc_questions[__Q__][id]" value="" data-uc-q-name="id">
+            <div class="uc-q-top">
+                <label class="uc-q-text">
+                    <span class="uc-visually-hidden">Question</span>
+                    <input type="text" name="uc_questions[__Q__][text]" data-uc-q-name="text" placeholder="Question" value="" maxlength="300">
+                </label>
+                <div class="uc-q-ticks">
+                    <label class="uc-check">
+                        <input type="checkbox" name="uc_questions[__Q__][required]" value="1" data-uc-q-name="required">
+                        Required
+                    </label>
+                    <label class="uc-check" data-uc-q-inperson hidden>
+                        <input type="checkbox" name="uc_questions[__Q__][in_person]" value="1" data-uc-q-name="in_person">
+                        In person only
+                    </label>
+                    <button type="button" class="uc-icon-btn" data-uc-q-remove aria-label="Remove question"><svg class="sfaf-icon sfaf-icon-x" width="16px" height="16px" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 5.5 18.5 18.5M18.5 5.5 5.5 18.5"></path></svg></button>
+                </div>
+            </div>
+            <div class="uc-seg uc-q-style" role="radiogroup" aria-label="Answer style">
+                                    <label class="uc-seg-opt">
+                        <input type="radio" name="uc_questions[__Q__][style]" value="any" data-uc-q-name="style" checked>
+                        <span>Pick any</span>
+                    </label>
+                                    <label class="uc-seg-opt">
+                        <input type="radio" name="uc_questions[__Q__][style]" value="one" data-uc-q-name="style">
+                        <span>Pick one</span>
+                    </label>
+                            </div>
+            <ul class="uc-q-options" data-uc-o-list aria-label="Answer options">
+                        <li class="uc-q-option" data-uc-o>
+            <button type="button" class="uc-icon-btn uc-q-grip" data-uc-o-grip aria-label="Move option up or down"><svg class="sfaf-icon sfaf-icon-menu" width="16px" height="16px" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
+            <input type="hidden" name="uc_questions[__Q__][options][0][id]" value="" data-uc-o-name="id">
+            <input type="text" name="uc_questions[__Q__][options][0][text]" data-uc-o-name="text" aria-label="Option" placeholder="Option" value="" maxlength="300">
+            <span class="uc-q-option-tail">
+                <label class="uc-check">
+                    <input type="checkbox" name="uc_questions[__Q__][options][0][more]" value="1" data-uc-o-name="more">
+                    Allow additional info
+                </label>
+                <button type="button" class="uc-icon-btn" data-uc-o-remove aria-label="Remove option"><svg class="sfaf-icon sfaf-icon-x" width="16px" height="16px" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 5.5 18.5 18.5M18.5 5.5 5.5 18.5"></path></svg></button>
+            </span>
+        </li>
+                    </ul>
+            <button type="button" class="uc-o-add" data-uc-o-add>+ Add option</button>
+        </li>
+        </template>
+            <template data-uc-o-template>        <li class="uc-q-option" data-uc-o>
+            <button type="button" class="uc-icon-btn uc-q-grip" data-uc-o-grip aria-label="Move option up or down"><svg class="sfaf-icon sfaf-icon-menu" width="16px" height="16px" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
+            <input type="hidden" name="uc_questions[__Q__][options][__O__][id]" value="" data-uc-o-name="id">
+            <input type="text" name="uc_questions[__Q__][options][__O__][text]" data-uc-o-name="text" aria-label="Option" placeholder="Option" value="" maxlength="300">
+            <span class="uc-q-option-tail">
+                <label class="uc-check">
+                    <input type="checkbox" name="uc_questions[__Q__][options][__O__][more]" value="1" data-uc-o-name="more">
+                    Allow additional info
+                </label>
+                <button type="button" class="uc-icon-btn" data-uc-o-remove aria-label="Remove option"><svg class="sfaf-icon sfaf-icon-x" width="16px" height="16px" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 5.5 18.5 18.5M18.5 5.5 5.5 18.5"></path></svg></button>
+            </span>
+        </li>
+        </template>
+        </div>
+                                    </div>
+                                                                <div class="uc-agreement" data-uc-agreement data-uc-agreement-series="{}" data-uc-agreement-own="0">
+            <h3 class="uc-agreement-title">Registration agreement</h3>
+            <input type="hidden" name="agreement_present" value="1">
+            <label class="uc-check">
+                <input type="checkbox" name="agreement_on" value="1" data-uc-agreement-on>
+                Ask registrants to agree before they register
+            </label>
+            <div class="uc-field uc-agreement-text" data-uc-agreement-body>
+                <span class="uc-field-label" id="uc-agreement-label">Agreement text</span>
+                <textarea name="agreement_text" id="uc-agreement-text"></textarea>                <span class="uc-hint">Leave it as the series wrote it to keep following the series.</span>
+            </div>
+        </div>
+                                                    </div>
+                    </div>
+                                                <div class="uc-attendance-box" id="uc-attendance" data-uc-saved-action="attendance">
+            <label class="uc-field">
+                <span class="uc-field-label">How many attended?</span>
+                <input type="number" name="attended" min="0" step="1" inputmode="numeric" form="uc-attended-form" value="140">
+            </label>
+            <div class="uc-form-actions uc-attendance-actions">
+                <button type="submit" class="uc-btn" form="uc-attended-form">Save attendance</button>
+            </div>
+        </div>
+                        </section><section class="uc-bento-card" data-uc-card="classification">
+                    <h2 class="uc-bento-title">Classification</h2>
+                                                    <div class="uc-field uc-cat-field" data-uc-chips>
+                    <span class="uc-field-label">Categories<span class="uc-req" aria-hidden="true">*</span>                         <button type="button" class="uc-help-btn" data-uc-help-toggle aria-expanded="false" aria-controls="uc-help-cats-e501" aria-label="More about categories">?</button><span class="uc-help-body" id="uc-help-cats-e501" data-uc-help-body>The first chip supplies the card color and the placeholder picture.</span>                    </span>
+                    <input type="hidden" name="uc_category_present" value="1">
+
+                                        <div class="uc-chips" data-uc-chips-list hidden></div>
+                    <p class="uc-chips-empty" data-uc-chips-empty hidden>No categories chosen yet.</p>
+
+                    <div class="uc-chips-add" data-uc-chips-add hidden>
+                        <button type="button" class="uc-btn uc-btn-sm" data-uc-chips-toggle aria-expanded="false"><span>+ Add category</span>
+                            <span class="uc-disclosure-chevron" aria-hidden="true"><svg class="sfaf-icon sfaf-icon-chevron" width="14px" height="14px" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"></path></svg></span></button>
+                    </div>
+
+                    <div class="uc-check-grid uc-cat-grid" data-uc-chips-source>
+                                                    <label class="uc-check" data-uc-chip-label="Alpha">
+                                <input type="checkbox" name="category[]" value="11" data-uc-chip-color="#16BECF">
+                                Alpha                            </label>
+                                                    <label class="uc-check" data-uc-chip-label="Beta">
+                                <input type="checkbox" name="category[]" value="12" data-uc-chip-color="#16BECF">
+                                Beta                            </label>
+                                            </div>
+
+                                    </div>
+                                                <div class="uc-field uc-cat-field uc-org-field" data-uc-chips>
+                    <span class="uc-field-label">Organizers<span class="uc-req" aria-hidden="true">*</span> </span>
+
+                                        <input type="hidden" name="uc_organizer_present" value="1">
+
+                    <div class="uc-chips" data-uc-chips-list hidden></div>
+                    <p class="uc-chips-empty" data-uc-chips-empty hidden>No organizers chosen yet.</p>
+
+                    <div class="uc-chips-add" data-uc-chips-add hidden>
+                        <button type="button" class="uc-btn uc-btn-sm" data-uc-chips-toggle aria-expanded="false"><span>+ Add organizer</span>
+                            <span class="uc-disclosure-chevron" aria-hidden="true"><svg class="sfaf-icon sfaf-icon-chevron" width="14px" height="14px" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"></path></svg></span></button>
+                    </div>
+
+                    <div class="uc-check-grid uc-cat-grid" data-uc-chips-source>
+                                                    <label class="uc-check" data-uc-chip-label="Alpha">
+                                <input type="checkbox" name="organizer[]" value="11">
+                                Alpha                            </label>
+                                                    <label class="uc-check" data-uc-chip-label="Beta">
+                                <input type="checkbox" name="organizer[]" value="12">
+                                Beta                            </label>
+                                            </div>
+
+                                                        </div>
+
+                                                                                <input type="hidden" name="uc_exclude_present" value="1">
+        <label class="uc-check uc-exclude-reports">
+            <input type="checkbox" name="uc_exclude_reports" value="1">
+            Exclude from reports
+        </label>
+        <p class="uc-hint">For an invitation or promotion rather than programming, such as a booth at a street fair. Not counted in reports, and no attendance reminder is sent.</p>
+                        </section></div></div></div></main></div><script src="../public/js/portal.js"></script><script>window.RL_PAGE="editor-1280";(function () {
+var out = { page: window.RL_PAGE, errors: [] };
+window.addEventListener('error', function (e) { out.errors.push(String(e.message)); });
+function q(s, r) { return (r || document).querySelector(s); }
+function qa(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function text(el) { return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; }
+function seen(el) { if (!el || el.closest('[hidden]') || !el.getClientRects().length) { return false; } var cs = getComputedStyle(el); return cs.display !== 'none' && cs.visibility !== 'hidden'; }
+function box(el) { var r = el.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height }; }
+function within(a, b) { return a.l >= b.l - 0.5 && a.r <= b.r + 0.5 && a.t >= b.t - 0.5 && a.b <= b.b + 0.5; }
+function onScreen(r) { return r.l >= -0.5 && r.r <= document.documentElement.clientWidth + 0.5; }
+function placed(el, card) { if (!el) { return null; } var r = box(el); return { seen: seen(el), inCard: card ? within(r, box(card)) : false, onScreen: onScreen(r), w: Math.round(r.w), h: Math.round(r.h) }; }
+function finish() { out.pageWidth = document.documentElement.scrollWidth; out.vw = document.documentElement.clientWidth; window.parent.postMessage(JSON.stringify(out), '*'); }
+window.addEventListener('load', function () { setTimeout(function () {
+  if (window.RL_PAGE.indexOf('series') === 0) {
+    var sbar = q('[data-uc-series-bar]'), note = q('[data-uc-series-kept]'), save = q('[data-uc-series-bar] button[type="submit"]');
+    out.note = placed(note, sbar);
+    out.noteText = text(note);
+    out.remove = !!q('[data-uc-series-bar] a.uc-editor-delete');
+    if (note && save) { var a = box(note), b = box(save); out.overSave = !(a.r <= b.l + 0.5 || b.r <= a.l + 0.5 || a.b <= b.t + 0.5 || b.b <= a.t + 0.5); }
+    out.noteColor = note ? getComputedStyle(note).color : '';
+    return finish();
+  }
+  if (window.RL_PAGE.indexOf('reports') === 0) {
+    var card = q('#uc-report-make .uc-card');
+    out.controls = {};
+    [['for', 'select[name="report_for"]'], ['this', 'input[value="this_fy"]'], ['last', 'input[value="last_fy"]'], ['custom', 'input[value="custom"]'],
+     ['from', 'input[name="from"]'], ['to', 'input[name="to"]'], ['pdf', 'input[value="pdf"]'], ['csv', 'input[value="csv"]'],
+     ['button', 'form[data-uc-report-form] button[type="submit"]']].forEach(function (p) { out.controls[p[0]] = placed(q(p[1]), card); });
+    qa('.uc-report-range .uc-radio-row span, .uc-report-format .uc-radio-row span').forEach(function (s, i) { out.controls['words' + i] = placed(s, card); });
+    var f = q('input[name="from"]'), t = q('input[name="to"]');
+    if (f && t) { var a = box(f), b = box(t); out.overlap = !(a.r <= b.l + 0.5 || b.r <= a.l + 0.5 || a.b <= b.t + 0.5 || b.b <= a.t + 0.5); }
+    out.button = text(q('form[data-uc-report-form] button[type="submit"]'));
+    out.customBefore = q('input[value="custom"]').checked;
+    f.value = '2026-01-05';
+    f.dispatchEvent(new Event('input', { bubbles: true }));
+    out.customAfter = q('input[value="custom"]').checked;
+    return finish();
+  }
+  var reg = q('section[data-uc-card="registration"]'), cls = q('section[data-uc-card="classification"]');
+  out.box = placed(q('#uc-attendance input[name="attended"]'), reg);
+  out.save = placed(q('#uc-attendance button[type="submit"]'), reg);
+  out.saveText = text(q('#uc-attendance button[type="submit"]'));
+  out.value = q('#uc-attendance input[name="attended"]') ? q('#uc-attendance input[name="attended"]').value : null;
+  out.label = text(q('#uc-attendance .uc-field-label'));
+  out.tick = placed(q('input[name="uc_exclude_reports"]'), cls);
+  out.tickWords = placed(q('label.uc-exclude-reports'), cls);
+  out.hint = placed(q('label.uc-exclude-reports + .uc-hint'), cls);
+  finish();
+}, 500); });
+})();</script></body></html>
