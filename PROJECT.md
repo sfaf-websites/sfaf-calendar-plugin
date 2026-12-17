@@ -9568,6 +9568,64 @@ Decisions settled in conversation that have no code yet. They live here because
 a chat ends and this file does not. Move an entry into the body of this document
 when it ships, and delete it here.
 
+### 3.154.0: Analytics in the report style (agreed 2026-12-17)
+
+caladmin only; the embed does not change (`embed-identity-test.php` against
+3.153.0). Nothing else goes in the release but the committed reply-alert fix
+(`6af1485b`, the claim stamp) and its tests.
+
+**The look** is `SFAF-Report-Style-Guide.md`, beside `DESIGN.md` and out of
+the zip, taken from the SFAF Chat plugin's Insights page: its colors, type,
+layout, components, the 9.5 degree chips, square corners, flat color,
+plain-HTML bars (no canvas), the `sfaf-cal-` prefix and its print rules,
+followed exactly, on the Analytics page only. `DESIGN.md` records it as the
+report style, an exception to caladmin's look. Montserrat is bundled
+(`admin/fonts/montserrat-latin.woff2` and `OFL.txt`, from the chat plugin's
+`admin/fonts/`). **Save view as PDF stays a green main-action button.** The
+guide's print rules name WordPress admin's chrome; caladmin has none of it, so
+they hide caladmin's own (sidebar, page head, controls) instead.
+
+1. **The page.** Masthead: the kicker "SFAF events calendar" on the angled
+   band, "Calendar analytics", the date range, the active filters. Hero: total
+   attendance as the lead number, "Across N events"; beside it events held,
+   unique people, attendance rate. Sections with heading chips: the trend
+   chart, attendance by organizer (bar list), language and updates chosen (a
+   pair), how people came, the by-organizer table (heavy rule, green rate
+   bars), Gaps to follow up on (red chips and bars). Every chart plain HTML
+   with a "Show as table" block, hidden on paper.
+2. **Charts, not tiles.** Meters: attendance rate (green), taking RSVPs here.
+   Split bars with their numbers: held and canceled; registered and walk-ins;
+   emails, texts and WhatsApp messages; unique people within the attendance
+   checked in by name, the rest return visits. Every number stays visible.
+3. **The trend chart.** Yellow columns on the ink baseline, the count above
+   each; a picker of total attendance, events held, unique people,
+   registrations, walk-ins, attendance rate and messages sent, switching the
+   chart, its counts and its table together. By month for an FY or custom
+   range, by week (Monday to Sunday, cut at the month's ends) for This month.
+   A column filters the page to its month or week.
+4. **Last FY.** A figure with no data last FY says "No figure for last FY",
+   never "+N on last FY to date": its value was none, or the same period of
+   last FY counted no events at all.
+5. **Multi-select filters.** Several organizers, series and categories, each
+   a chip with an x, and Clear filters; combined as organizers OR'd, series
+   OR'd, categories OR'd, the three kinds AND'd. With organizers chosen the
+   series list offers only their series. Charts and tables: a row per chosen
+   organizer, or per chosen series once series are chosen, else per
+   organizer; a row or bar narrows to that one alone. Non-admins choose only
+   from their team's organizers and series (3.153.0's link). In the address
+   as `organizer=12,34`.
+6. **Save view as PDF** is `window.print()` with the guide's print rules, and
+   the 3.153.0 server-built PDF goes. A "What to include" panel first:
+   headline numbers, trend chart, attendance by organizer, language and
+   updates, how people came, the by-organizer table, gaps, event list, all
+   ticked but the event list (date, title, registered, attended, walk-ins,
+   no names); and the trend stats, each ticked one printed as its own chart.
+   The range and filters always print. Download CSV stays.
+7. **Motion.** Numbers count up, bars and columns grow from zero, staggered,
+   sections fade up into view, a hovered bar, column or row is highlighted
+   with its exact figure; under a second; none with reduced motion and none
+   on paper, so the PDF has the final values.
+
 ### Series followers count events shown in the series (agreed 2026-11-19)
 
 Nothing tells series followers about new dates yet (they get only the follow
