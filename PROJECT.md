@@ -7512,15 +7512,16 @@ the notes under the tiles.
 - **Range**: This month, This FY, Last FY (July 1 to June 30) or Custom.
   Typing a date makes it Custom. A From after To is refused with a flash.
 - **Filters**: organizer, series, category, combined, shown as chips under
-  the controls with Clear filters. A filter outside the person's choices is
+  the controls with Clear filters. Several of each from 3.154.0 (below). A filter outside the person's choices is
   dropped, so the scope can only narrow.
-- **Twelve tiles**, each a link that lists its events under the tiles
+- **Twelve tiles** (the hero, meters and split bars from 3.154.0), each a link that lists its events under the tiles
   (`?list=`). **On This FY only**, each carries its change on the same period
   of last FY: July 1 a year back to the same day a year ago, same filters.
   Rates move in points. A message count compared with a period before its log
   began says "Not recorded last FY" and is never compared.
 - **Five charts** (month, by organizer or by series once an organizer is
-  chosen, language, updates chosen, how people came) and **a table** by the
+  chosen, language, updates chosen, how people came; from 3.154.0 the month
+  chart is the trend, and by series once series are chosen) and **a table** by the
   same grouping. A bar or row filters the page; a count lists events. An event
   with several organizers counts in each of their bars and rows, and the chart
   says so.
@@ -7561,7 +7562,8 @@ counts by the day it was sent, about an event in scope and matching the
 filters, whatever that event's own date. Nothing before a log began is
 estimated.
 
-**Save view as PDF and Download CSV** (`analytics/export`, a GET behind the
+**Save view as PDF and Download CSV**, until 3.154.0 made the PDF the page
+printed (below) (`analytics/export`, a GET behind the
 `uc_portal_analytics` nonce and a calendar role) carry the same view: range,
 filters (`filters_line()`), tiles, notes, charts, table, gaps, any list open,
 and with Include event list (off by default) a row per held event: date,
@@ -7570,6 +7572,76 @@ people as hashes, and the release test fails on any name, address or phone in
 either file. The PDF is drawn through `SFAF_PDF` in the event report's look;
 the release test records every line and fails on one outside the margins,
 over another, or cut short in a tile.
+
+### Analytics in the report style (3.154.0)
+
+Caladmin only: `embed-identity-test.php` against 3.153.0 found every public
+file and embed answer the same. Mark's plan of 2026-12-17.
+
+**The look is the report style**, `SFAF-Report-Style-Guide.md` beside
+`DESIGN.md` and out of the zip, taken from the SFAF Chat plugin's Insights
+page, on Analytics only (`DESIGN.md` 6 records it as the exception).
+`SFAF_Portal::head()` and `foot()` load `admin/css/analytics-report.css` (the
+guide's own CSS first, verbatim, then what the calendar adds in its
+vocabulary) and `admin/js/analytics-report.js` when `$this->route` is
+`analytics`, and nowhere else. Montserrat comes from `admin/fonts/`
+(`montserrat-latin.woff2` and `OFL.txt`, copied from the chat plugin). Inside
+`article.sfaf-cal-report` every class is `sfaf-cal-`; caladmin's own
+components stay outside it, and `component-sweep.php` and `caps-sweep-live.php`
+read the report as the one exception, by name. 3.153.0's Analytics CSS and JS
+went from `portal.css` and `portal.js`.
+
+**The page**: a masthead (the angled kicker, "Calendar analytics", the range,
+the filters as chips), the hero (total attendance in yellow on ink, "Across N
+events", then events held, unique people and attendance rate), and sections
+with heading chips: the trend chart, attendance by organizer, language and
+updates chosen, how people came, the by-organizer table, Gaps to follow up on.
+Every number is in the markup at its final value; the script only counts up to
+it. Every chart has a "Show as table" `details` beside it for screen readers,
+hidden on paper.
+
+- **Meters** for percentages (attendance rate, taking RSVPs here) and **split
+  bars** with their numbers (held and canceled; registered and walk-ins, of
+  those who came to events checked in by name; emails, texts and WhatsApp;
+  unique people and return visits within the attendance checked in by name).
+  `SFAF_Analytics::splits()` builds them; a part under 9% leaves its number
+  to the key.
+- **The trend** (`trend()`): a column per month for an FY or custom range, per
+  week for This month (Monday to Sunday, cut at the month's ends), ending at
+  today; more than 36 months keeps only months with something in them. Seven
+  figures (`STATS`): total attendance, events held, unique people,
+  registrations, walk-ins, attendance rate, messages sent. The page carries
+  all seven and the picker (`?stat=`) shows one, so it switches without a
+  reload; a column links to its month or week as a custom range. The CSV has
+  the trend, a row a step.
+- **Last FY** says "No figure for last FY" when its value was none or the same
+  period of last FY counted no events, never "+N on last FY to date".
+- **Several filters**: `organizer=12,34` and the same for series and category
+  (`id_list()`); OR within a kind, AND across kinds (`matches()`). Each choice
+  is a chip whose x removes only itself (`filter_chips()`). With organizers
+  chosen the series list offers only theirs (`series_of()`), and a chosen
+  series outside them is dropped. The bar chart and table are a row per chosen
+  organizer, or per chosen series once series are chosen, else per organizer;
+  a row or bar narrows to that one alone. A team member's choices are still
+  only their team's organizers and series.
+- **Save view as PDF is the page printed** (`window.print()`): 3.153.0's
+  `SFAF_Analytics::pdf()` is gone and `analytics/export` makes the CSV only.
+  The button opens What to include: eight section ticks (all but the event
+  list, which is date, title, registered, attended and walk-ins, no names) and
+  seven trend figures (the one shown ticked), each ticked one printed as its
+  own chart. The range and filters always print. On paper caladmin's sidebar,
+  page head, controls, tips and tables go, every count is final, nothing moves,
+  and every month is labelled.
+- **Motion**: numbers count up (700ms), bars and columns grow from zero,
+  staggered, sections below the fold fade up as they come into view, and a
+  hovered bar, column or row is highlighted with its exact figure. None of it
+  takes a second, none runs under reduced motion (caladmin's `data-uc-motion`),
+  and printing settles every count and section first.
+
+`release-31540-test.php` (the model), `-editor-test.php` (the markup, the
+stylesheet, script and font) and `-live.php` (Chrome at 1280, 430 and 390,
+reduced motion, the panel and the page as printed) check it, and
+`plant-31540.php` plants 54 faults across them.
 
 ### Cancellation tokens
 
@@ -9567,64 +9639,6 @@ and asserts the message is in the window.
 Decisions settled in conversation that have no code yet. They live here because
 a chat ends and this file does not. Move an entry into the body of this document
 when it ships, and delete it here.
-
-### 3.154.0: Analytics in the report style (agreed 2026-12-17)
-
-caladmin only; the embed does not change (`embed-identity-test.php` against
-3.153.0). Nothing else goes in the release but the committed reply-alert fix
-(`6af1485b`, the claim stamp) and its tests.
-
-**The look** is `SFAF-Report-Style-Guide.md`, beside `DESIGN.md` and out of
-the zip, taken from the SFAF Chat plugin's Insights page: its colors, type,
-layout, components, the 9.5 degree chips, square corners, flat color,
-plain-HTML bars (no canvas), the `sfaf-cal-` prefix and its print rules,
-followed exactly, on the Analytics page only. `DESIGN.md` records it as the
-report style, an exception to caladmin's look. Montserrat is bundled
-(`admin/fonts/montserrat-latin.woff2` and `OFL.txt`, from the chat plugin's
-`admin/fonts/`). **Save view as PDF stays a green main-action button.** The
-guide's print rules name WordPress admin's chrome; caladmin has none of it, so
-they hide caladmin's own (sidebar, page head, controls) instead.
-
-1. **The page.** Masthead: the kicker "SFAF events calendar" on the angled
-   band, "Calendar analytics", the date range, the active filters. Hero: total
-   attendance as the lead number, "Across N events"; beside it events held,
-   unique people, attendance rate. Sections with heading chips: the trend
-   chart, attendance by organizer (bar list), language and updates chosen (a
-   pair), how people came, the by-organizer table (heavy rule, green rate
-   bars), Gaps to follow up on (red chips and bars). Every chart plain HTML
-   with a "Show as table" block, hidden on paper.
-2. **Charts, not tiles.** Meters: attendance rate (green), taking RSVPs here.
-   Split bars with their numbers: held and canceled; registered and walk-ins;
-   emails, texts and WhatsApp messages; unique people within the attendance
-   checked in by name, the rest return visits. Every number stays visible.
-3. **The trend chart.** Yellow columns on the ink baseline, the count above
-   each; a picker of total attendance, events held, unique people,
-   registrations, walk-ins, attendance rate and messages sent, switching the
-   chart, its counts and its table together. By month for an FY or custom
-   range, by week (Monday to Sunday, cut at the month's ends) for This month.
-   A column filters the page to its month or week.
-4. **Last FY.** A figure with no data last FY says "No figure for last FY",
-   never "+N on last FY to date": its value was none, or the same period of
-   last FY counted no events at all.
-5. **Multi-select filters.** Several organizers, series and categories, each
-   a chip with an x, and Clear filters; combined as organizers OR'd, series
-   OR'd, categories OR'd, the three kinds AND'd. With organizers chosen the
-   series list offers only their series. Charts and tables: a row per chosen
-   organizer, or per chosen series once series are chosen, else per
-   organizer; a row or bar narrows to that one alone. Non-admins choose only
-   from their team's organizers and series (3.153.0's link). In the address
-   as `organizer=12,34`.
-6. **Save view as PDF** is `window.print()` with the guide's print rules, and
-   the 3.153.0 server-built PDF goes. A "What to include" panel first:
-   headline numbers, trend chart, attendance by organizer, language and
-   updates, how people came, the by-organizer table, gaps, event list, all
-   ticked but the event list (date, title, registered, attended, walk-ins,
-   no names); and the trend stats, each ticked one printed as its own chart.
-   The range and filters always print. Download CSV stays.
-7. **Motion.** Numbers count up, bars and columns grow from zero, staggered,
-   sections fade up into view, a hovered bar, column or row is highlighted
-   with its exact figure; under a second; none with reduced motion and none
-   on paper, so the PDF has the final values.
 
 ### Series followers count events shown in the series (agreed 2026-11-19)
 

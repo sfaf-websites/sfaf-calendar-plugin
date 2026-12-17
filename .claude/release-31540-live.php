@@ -236,7 +236,7 @@ function afterAll() {
     out.trend = { dense: tr.classList.contains('sfaf-cal-trend-dense'), base: [cs(hours, 'borderBottomWidth'), cs(hours, 'borderBottomColor')], n: cols.length,
       cols: cols.map(function (c) { var b = q('.sfaf-cal-hour-bar', c), n = q('.sfaf-cal-hour-n', c); tallest = Math.max(tallest, b.offsetHeight);
         return { href: /from=\d{4}-\d\d-\d\d&to=\d{4}-\d\d-\d\d/.test(c.getAttribute('href') || ''), count: placed(n, hours), above: n.offsetTop + n.offsetHeight <= b.offsetTop + 1, bar: cs(b, 'backgroundColor'), h: b.offsetHeight }; }),
-      room: box(hours).h, tallest: tallest, axis: qa('.sfaf-cal-hours-axis span', tr).length, table: text(q('details.sfaf-cal-hours-table > summary', tr)) };
+      room: box(hours).h, tallest: tallest, axis: qa('.sfaf-cal-hours-axis span', tr).length, labels: qa('.sfaf-cal-hours-axis span', tr).map(text), table: text(q('details.sfaf-cal-hours-table > summary', tr)) };
   }
   out.groups = qa('.sfaf-cal-bars').map(function (b) {
     var sec = b.closest('section') || b.parentNode, fills = qa('.sfaf-cal-bar', b).map(function (x) { return x.offsetWidth / x.parentNode.clientWidth; });
@@ -464,7 +464,10 @@ foreach ( $files as $name => $file ) {
     }
     if ( 0 === strpos( $name, 'month' ) ) {
         $t = $r['trend'];
-        rl( $t && $t['n'] >= 1 && $t['n'] <= 6 && $t['n'] === $t['axis'] && rl_all( array_column( $t['cols'], 'count' ) ), "PLANT E: $name: This month is not by week: " . json_encode( $t ? array( $t['n'], $t['axis'] ) : null ) );
+        // A week's label is a span of days ("Dec 1–6"), a month's is its name, so
+        // this tells them apart on any day, the 1st included.
+        $weekly = $t && $t['labels'] && count( $t['labels'] ) === count( array_filter( $t['labels'], function ( $l ) { return (bool) preg_match( '/^[A-Z][a-z]+\.? \d+\x{2013}(?:[A-Z][a-z]+\.? )?\d+$/u', $l ); } ) );
+        rl( $t && $t['n'] >= 1 && $t['n'] <= 6 && $t['n'] === $t['axis'] && $weekly && rl_all( array_column( $t['cols'], 'count' ) ), "PLANT E: $name: This month is not by week: " . json_encode( $t ? array( $t['n'], $t['axis'], $t['labels'] ) : null ) );
     }
 }
 

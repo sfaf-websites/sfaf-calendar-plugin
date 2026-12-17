@@ -9,7 +9,7 @@ reading the repository. Each item says what to do and why it needs a person.
 backlog, not a record of what has been checked. What a test proved, if it is
 worth keeping, belongs in `PROJECT.md`.
 
-**Outstanding: 478 items.** Quick 383, needs real conditions 90, blocked on other
+**Outstanding: 481 items.** Quick 386, needs real conditions 90, blocked on other
 people 5.
 
 ---
@@ -5053,22 +5053,26 @@ only upcoming dates still offers Remove series.
 **Why it needs a person:** the real editor, with the real theme's styles and
 a real event's data.
 
-### 1.384 The Analytics page, as an admin and as somebody else (3.153.0)
+### 1.384 The Analytics page, as an admin and as somebody else (3.153.0, 3.154.0)
 
-As an admin, open Analytics: it opens on This FY, all of SFAF, and each tile
-says its change on last FY to date. Pick an organizer: a chip appears, the
-organizer chart becomes "by series", and the table too. Press a bar, then a
-table row: each narrows the page. Press a tile and the Gaps' counts: each
-lists events, and each title opens Edit event. Press Clear filters. Choose
-Last FY, then type a From date: the range turns to Custom. Tick Include event
-list and press Save view as PDF: the PDF has the SFAF look, the range and
-filters at the top, the event table at the end, and no person's name, email or
-phone anywhere. Download CSV and open it in Excel. Then do it on a phone. Then
-sign in as somebody on a team with organizers (1.385): only those organizers,
-their series and categories are offered, and the page opens on them.
+As an admin, open Analytics: it opens on This FY, all of SFAF, in the report
+style (the yellow kicker, "Calendar analytics", total attendance in yellow on
+dark), and each headline figure says its change on last FY to date, or "No
+figure for last FY". Pick two organizers: each is a chip with an x, the series
+list offers only their series, and the bar chart and table have a row for
+each. Press a bar, then a table row: each narrows the page to that one alone.
+Pick two of their series: the chart becomes "by series". Press a chip's x:
+only that one goes. Press a headline figure and the Gaps' counts: each lists
+events, and each title opens Edit event. Press Clear filters. Choose Last FY,
+then type a From date: the range turns to Custom. Switch the trend chart's
+figure, then press a column: the page narrows to that month. Choose This month:
+the columns are weeks. Download CSV and open it in Excel: the trend is in it, a
+row a month. Then do it on a phone. Then sign in as somebody on a team with
+organizers (1.385): only those organizers, their series and categories are
+offered, and the page opens on them.
 
-**Why it needs a person:** real events in real numbers, the PDF in Acrobat or
-on paper, and the Gaps' counts are only meaningful against what staff know.
+**Why it needs a person:** real events in real numbers, and the Gaps' counts
+are only meaningful against what staff know.
 
 ### 1.385 A team's organizers, suggested and saved (3.153.0)
 
@@ -5084,6 +5088,47 @@ team admins did not change.
 **Why it needs a person:** real teams and real events decide whether the
 suggestion is right, and only Mark can say which organizers each team should
 see.
+
+### 1.386 Save view as PDF in Chrome, Edge and Safari (3.154.0)
+
+On Analytics with two organizers chosen, press Save view as PDF: What to
+include opens with every section ticked but Event list, and the trend figure
+on screen ticked. Tick Event list and two more trend figures, press Save view
+as PDF in the panel, and choose Save as PDF in the browser's dialog. The PDF
+has the range and the filters at the top, every number at its final value (not
+mid-count), the sidebar, buttons and "Show as table" gone, a chart for each
+ticked figure with every month labelled, the event list at the end with no
+names, and no section cut across a page. Untick a section and save again: it
+is gone. Cancel the browser's dialog: the page is as it was. Do it in Chrome,
+Edge and Safari, then print one page on paper, and say whether it looks like
+the chat plugin's Insights PDF.
+
+**Why it needs a person:** each browser's own print engine and dialog, a real
+printer, and the comparison with the chat plugin's report.
+
+### 1.387 The motion and the hover (3.154.0)
+
+Open Analytics on a laptop: the numbers count up, the bars and columns grow,
+and the sections lower down fade up as you scroll to them, all quickly. Point
+at a bar, a column and a table row: each is highlighted and shows its exact
+figure. Then turn on Reduce motion (Windows: Settings > Accessibility > Visual
+effects > Animation effects off; iPhone: Settings > Accessibility > Motion) and
+reload: everything is there at once, nothing moves. Do it on a phone too.
+Say whether any of it is distracting.
+
+**Why it needs a person:** a real screen at real speed, and a judgment.
+
+### 1.388 Analytics with real numbers beside the chat plugin's (3.154.0)
+
+Open Analytics for Last FY and the chat plugin's Insights side by side. Say
+whether the two read as one family (the kicker, the lead number, the chips,
+the bars, the table), and whether anything on the calendar's page reads
+wrong with real figures: a very long organizer name, an organizer with one
+event, a month with nothing, a split with a tiny part.
+
+**Why it needs a person:** real data at real sizes, and the judgment that the
+two reports match.
+
 ### 1.374 Add attendee, on a phone at the door (3.148.0)
 
 On a phone, open a real event's RSVP page in caladmin and press Add attendee.

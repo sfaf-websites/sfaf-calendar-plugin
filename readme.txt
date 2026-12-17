@@ -531,6 +531,19 @@ restriction is what makes a key that is visible by design safe to have visible.
 
 == Changelog ==
 
+= 3.154.0 =
+
+**Analytics in the report style.** caladmin only: against 3.153.0, embed-identity-test.php finds every public file and every embed answer unchanged.
+
+* **The report style**, the SFAF Chat plugin's Insights look, on Analytics only: the yellow kicker, "Calendar analytics", the dates and filters, total attendance as the lead number with events held, unique people and attendance rate beside it, and sections with angled chips. Montserrat comes with the plugin.
+* **Charts instead of tiles**: meters for the attendance rate and taking RSVPs here, split bars with their numbers for held and canceled, registered and walk-ins, emails, texts and WhatsApp, and unique people and return visits. Every chart has Show as table.
+* **The trend chart**: total attendance, events held, unique people, registrations, walk-ins, attendance rate or messages sent, by month, or by week for This month. Press a column to see that month or week.
+* **"No figure for last FY"** where last FY has nothing to compare with.
+* **Several organizers, series and categories** at once, each a chip with an x. Organizers chosen offer only their series. A bar or row per choice; press one to see it alone.
+* **Save view as PDF prints the page**, after What to include: the sections and which trend figures, each its own chart; the event list (date, title, registered, attended, walk-ins) is off unless ticked. The dates and filters always print. Download CSV has the trend too.
+* **Numbers count up and bars grow**, all in under a second; nothing moves with reduced motion or on paper. Point at a bar, column or row to see its exact figure.
+* **A reply to a text or WhatsApp message is no longer emailed twice** now and then when two arrive from one person a moment apart.
+
 = 3.153.0 =
 
 **Analytics.** caladmin only: against 3.152.0, embed-identity-test.php finds every public file and every embed answer unchanged.

@@ -82,7 +82,7 @@ $plants = array(
         array( $AN, "        if ( 'all' === \$scope['how'] ) {\n            foreach ( SFAF_Organizers::all()", "        if ( 'own' !== \$scope['how'] ) {\n            foreach ( SFAF_Organizers::all()" ),
     ) ),
     'a filter outside the choices applied' => array( $T, 'PLANT V.3', array(
-        array( $AN, "function ( \$id ) use ( \$choices, \$k ) { return isset( \$choices[ \$k ][ \$id ] ); }", "function ( \$id ) use ( \$choices, \$k ) { return true; }" ),
+        array( $AN, "function ( \$id ) use ( \$choices ) { return isset( \$choices['organizer'][ \$id ] ); }", "function ( \$id ) use ( \$choices ) { return true; }" ),
     ) ),
     'their own events are everybody\'s' => array( $T, 'PLANT V.4', array(
         array( $AN, "        return SFAF_Portal::user_can_edit_event( (int) \$user_id, (int) \$event_id );\n    }", "        return true;\n    }" ),

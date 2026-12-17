@@ -40,7 +40,8 @@ typography.** No skill, plugin or reference `DESIGN.md` may substitute a
 palette, a font pairing or a color of its own. Design tooling is for layout,
 spacing, density and restraint. If a tool proposes a different palette or a
 different type pairing, the brand guide wins and the proposal is discarded
-without discussion.
+without discussion. **The one exception is Analytics**, drawn in the report
+style of `SFAF-Report-Style-Guide.md` (section 6), and nothing else.
 
 Every ratio below was measured, not estimated: sRGB linearised, luminance
 `0.2126R + 0.7152G + 0.0722B`, contrast `(L1 + 0.05) / (L2 + 0.05)`. Translucent
@@ -2170,12 +2171,47 @@ it measures. Run it before changing a published number.
 | Embedded blocks | white card, own border | Merriweather | Inside a host page we cannot see; state every property |
 | `/caladmin` portal | `#F5F6F7` | Montserrat | Staff tool, Montserrat throughout |
 | Portal sidebar | `#373433` | Montserrat | Contrast logic inverts here; see teal |
+| caladmin's Analytics | white | Benton Sans, Montserrat, Arial | The report style, below: the one exception to caladmin's look |
 | WordPress admin | core | core | Core's `input[type=text]` is (0,1,1), so `:where()` does nothing; scope to our own roots |
 
 An embedded block renders inside somebody else's page. Every property is stated
 including the ones that look like defaults, because an `h3` in a host theme
 routinely arrives with a serif face, a border, uppercase, letter-spacing, a top
 margin and a color of its own.
+
+### The report style: Analytics, and nothing else (3.154.0)
+
+**Analytics is drawn in the report style, the one exception to caladmin's
+look.** Its authority is `SFAF-Report-Style-Guide.md` beside this file, taken
+from the SFAF Chat plugin's Insights page so the two reports match, and it is
+followed exactly there: its colors (ink `#373433` and Yellow carry the page,
+red marks gaps, green marks actions and good outcomes, and its hairline
+`#dcdad8`, track `#efeeec` and muted `#625e5c`), its type (Benton Sans, then
+Montserrat from `admin/fonts/`, then Arial), its layout and components, the
+9.5 degree chips, square corners, flat color, bars in plain HTML, the
+`sfaf-cal-` prefix and its print rules. **None of it reaches another screen**,
+and none of caladmin's components (`.uc-section`, `.uc-card`, the teal accent)
+goes inside the report. **Save view as PDF stays a green main action**
+(section 1), and links inside the report are ink, not teal.
+
+Where the calendar departs from the guide, and why:
+
+- **Column counts are written upward on a screen under 782px**, where the
+  guide hides them, because the brief keeps every number visible. On paper
+  they stay flat, and every month is labelled, though a letter page is
+  narrower than 782px too: the upright rule is `@media screen` only.
+- **A split part under 9% leaves its number to the key** under the bar,
+  which always carries it; the part is too narrow to hold it.
+- **Meters and split bars have "Show as table" too**, as the bar lists and
+  the trend do, hidden on paper.
+- **The guide's print rules name WordPress admin's chrome**; caladmin has none
+  of it, so on paper they hide caladmin's sidebar, page head and flash
+  messages, and stop caladmin's own entrance animation, which otherwise
+  printed the masthead mid-rise.
+- **Motion** is the calendar's, not the guide's: counts, growing bars and
+  columns, sections fading up, a highlighted row with its exact figure. Under
+  a second, keyed on `html.uc-anim` so `data-uc-motion` and reduced motion
+  switch it off, never on paper.
 
 ---
 

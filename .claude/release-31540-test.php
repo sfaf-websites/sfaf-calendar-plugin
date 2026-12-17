@@ -135,7 +135,7 @@ t( 'PLANT F.3: a chip a choice, by name, each removing only itself', $chips, arr
 $ser = function ( $f ) use ( $admin ) { $k = array_keys( an( $admin, wide( $f ) )['choices']['series'] ); sort( $k ); return $k; };
 t( 'PLANT F.4: chosen organizers offer only their series', array( $ser( array() ), $ser( array( 'organizer' => $O3 ) ), $ser( array( 'organizer' => $O2 . ',' . $O3 ) ) ), array( array( $S1, $S2, $S3 ), array( $S2 ), array( $S1, $S2, $S3 ) ) );
 $v = an( $admin, wide( array( 'organizer' => $O3, 'series' => $S1 . ',' . $S2 ) ) );
-t( 'F: and a series outside them is dropped, chip and all', array( $v['args']['series'], array_column( $v['filters'], 'name' ), $v['totals']['held'] ), array( array( $S2 ), array( 'Arts', 'Studio' ), 1 ) );
+t( 'PLANT F.6: and a series outside them is dropped, chip and all', array( $v['args']['series'], array_column( $v['filters'], 'name' ), $v['totals']['held'] ), array( array( $S2 ), array( 'Arts', 'Studio' ), 1 ) );
 SFAF_Teams::set_organizers( 'ops', array( $O1 ), array( $O1, $O2, $O3 ) );
 $v = an( $tm, wide( array( 'organizer' => $O1 . ',' . $O3 ) ) );
 t( 'PLANT F.5: a team member applies only their team\'s organizers', array( $v['scope']['how'], $v['args']['organizer'], array_keys( $v['choices']['organizer'] ), $v['totals']['held'] ), array( 'teams', array( $O1 ), array( $O1 ), 2 ) );

@@ -57,6 +57,9 @@ $plants = array(
     'an organizer outside the team\'s applied' => array( $T, 'PLANT F.5', array(
         array( $AN, 'function ( $id ) use ( $choices ) { return isset( $choices[\'organizer\'][ $id ] ); }', 'function ( $id ) use ( $choices ) { return true; }' ),
     ) ),
+    'a series outside the organizers chosen applied' => array( $T, 'PLANT F.6', array(
+        array( $AN, "function ( \$id ) use ( \$choices, \$k ) { return isset( \$choices[ \$k ][ \$id ] ); }", "function ( \$id ) use ( \$choices, \$k ) { return true; }" ),
+    ) ),
 
     /* G. A row per choice. */
     'a row for every organizer of the events' => array( $T, 'PLANT G.1', array(
@@ -72,8 +75,8 @@ $plants = array(
     'months after today' => array( $T, 'PLANT W.1', array(
         array( $AN, '$m <= self::month_of( $last ) && count( $spans ) < 120;', '$m <= self::month_of( $a[\'to\'] ) && count( $spans ) < 120;' ),
     ) ),
-    'events not yet held counted' => array( $T, 'PLANT W.2', array(
-        array( $AN, '                if ( \'held\' !== $e[\'state\'] || $e[\'date\'] < $from || $e[\'date\'] > $to ) {', '                if ( \'canceled\' === $e[\'state\'] || $e[\'date\'] < $from || $e[\'date\'] > $to ) {' ),
+    'a step counting every event, whatever its date' => array( $T, 'PLANT W.2', array(
+        array( $AN, '                if ( \'held\' !== $e[\'state\'] || $e[\'date\'] < $from || $e[\'date\'] > $to ) {', '                if ( \'held\' !== $e[\'state\'] ) {' ),
     ) ),
     'a step that opens the whole range' => array( $T, 'PLANT W.3', array(
         array( $AN, '                \'href\'   => self::query( $a, array( \'range\' => \'custom\', \'from\' => $from, \'to\' => $to, \'list\' => \'\' ) ),', '                \'href\'   => self::query( $a, array( \'list\' => \'\' ) ),' ),

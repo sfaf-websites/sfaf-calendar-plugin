@@ -209,9 +209,7 @@ window.RL_IO_fire = function () { window.RL_IO.forEach(function (o) { var hits =
                 <div class="sfaf-cal-report-print">
                     <form method="get" action="https://resources.sfaf.org/caladmin/analytics/export" class="uc-an-save" data-uc-an-save>
                         <input type="hidden" name="_wpnonce" value="nonce" />
-                                                    <input type="hidden" name="range" value="this_fy" />
-                                                    <input type="hidden" name="organizer" value="11,12" />
-                                                <label class="uc-check uc-an-include">
+                        <input type="hidden" name="range" value="this_fy" /><input type="hidden" name="organizer" value="11,12" />                        <label class="uc-check uc-an-include">
                             <input type="checkbox" name="events" value="1" />
                             <span>Include event list</span>
                         </label>
@@ -837,7 +835,7 @@ window.RL_IO_fire = function () { window.RL_IO.forEach(function (o) { var hits =
                                 <section class="sfaf-cal-report-section sfaf-cal-r-conversion sfaf-cal-part" id="uc-an-table" data-sfaf-cal-part="table">
                     <h3>By organizer</h3>
                                             <div class="sfaf-cal-scroll">
-                            <table class="sfaf-cal-conv uc-an-table">
+                            <table class="sfaf-cal-conv">
                                 <thead><tr><th scope="col">Organizer</th><th scope="col">Events</th><th scope="col">Attended</th><th scope="col">Unique people</th><th scope="col">Attendance rate</th></tr></thead>
                                 <tbody>
                                                                             <tr style="--i: 0">
@@ -929,7 +927,7 @@ window.RL_IO_fire = function () { window.RL_IO.forEach(function (o) { var hits =
                 <section class="sfaf-cal-report-section sfaf-cal-part sfaf-cal-print-only" data-sfaf-cal-part="events">
                     <h3>Event list</h3>
                             <div class="sfaf-cal-scroll">
-            <table class="sfaf-cal-conv uc-an-table">
+            <table class="sfaf-cal-conv">
                 <thead><tr><th scope="col">Date</th><th scope="col">Event</th><th scope="col">Registered</th><th scope="col">Attended</th><th scope="col">Walk-ins</th></tr></thead>
                 <tbody>
                                             <tr>
@@ -1093,7 +1091,7 @@ function afterAll() {
     out.trend = { dense: tr.classList.contains('sfaf-cal-trend-dense'), base: [cs(hours, 'borderBottomWidth'), cs(hours, 'borderBottomColor')], n: cols.length,
       cols: cols.map(function (c) { var b = q('.sfaf-cal-hour-bar', c), n = q('.sfaf-cal-hour-n', c); tallest = Math.max(tallest, b.offsetHeight);
         return { href: /from=\d{4}-\d\d-\d\d&to=\d{4}-\d\d-\d\d/.test(c.getAttribute('href') || ''), count: placed(n, hours), above: n.offsetTop + n.offsetHeight <= b.offsetTop + 1, bar: cs(b, 'backgroundColor'), h: b.offsetHeight }; }),
-      room: box(hours).h, tallest: tallest, axis: qa('.sfaf-cal-hours-axis span', tr).length, table: text(q('details.sfaf-cal-hours-table > summary', tr)) };
+      room: box(hours).h, tallest: tallest, axis: qa('.sfaf-cal-hours-axis span', tr).length, labels: qa('.sfaf-cal-hours-axis span', tr).map(text), table: text(q('details.sfaf-cal-hours-table > summary', tr)) };
   }
   out.groups = qa('.sfaf-cal-bars').map(function (b) {
     var sec = b.closest('section') || b.parentNode, fills = qa('.sfaf-cal-bar', b).map(function (x) { return x.offsetWidth / x.parentNode.clientWidth; });
