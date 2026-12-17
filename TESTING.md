@@ -12,12 +12,6 @@ worth keeping, belongs in `PROJECT.md`.
 **Outstanding: 478 items.** Quick 383, needs real conditions 90, blocked on other
 people 5.
 
-**Set aside from the clock shift check (2026-12-17):** `release-31441-test.php`
-fails now and then with PHP's clock 1500 days ahead and passes on a rerun. It
-still runs in the suite on today's clock. Set aside on Mark's word to release
-3.153.0; it goes back when the cause is found. Not an item: nothing here needs
-Mark.
-
 ---
 
 ## 1. Quick — a few minutes at a desk

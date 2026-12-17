@@ -404,9 +404,9 @@ if ( $opt['browser'] ) {
         list( $code, $out ) = $run1( $c['cmd'], $days );
         if ( 0 === $code ) { echo "  pass  {$c['label']}\n"; continue; }
         list( $code0, $out0 ) = $run1( $c['cmd'], 0 );
-        $lines = array_values( array_filter( preg_split( '/\R/', trim( $out ) ), function ( $l ) { return preg_match( '/FAIL|fail|wanted|got |Error|error|not /', $l ); } ) );
+        $lines = array_values( array_filter( preg_split( '/\R/', trim( $out ) ), function ( $l ) { return preg_match( '/^\s*- |FAIL|fail|wanted|got |Error|error|not /', $l ); } ) );
         if ( 0 === $code0 ) {
-            $stale[ $c['label'] ] = substr( implode( ' | ', array_map( 'trim', array_slice( $lines, 0, 3 ) ) ), 0, 300 );
+            $stale[ $c['label'] ] = substr( implode( ' | ', array_map( 'trim', array_slice( $lines, 0, 6 ) ) ), 0, 600 );
             echo "  STALE {$c['label']}\n";
         } else {
             $unjudged[] = $c['label'] . ' (exit ' . $code0 . ' at 0 days)';
@@ -442,9 +442,7 @@ foreach ( glob( $root . '/.claude/*.php' ) as $f ) {
  * clock, and still runs here when --only names it. Empty this list, do not
  * grow it: each entry is a fault not yet found.
  */
-$set_aside = array(
-    'release-31441-test.php' => 'fails now and then 1500 days ahead ("T: the two, in order, and not the first again", 2 of 94) and passes on a rerun; set aside on Mark\'s word for the 3.153.0 release (2026-12-17) while the cause is found; TESTING.md says so at the top',
-);
+$set_aside = array();
 $aside_lines = array();
 if ( '' === $opt['only'] ) {
     foreach ( $set_aside as $b => $why ) {
@@ -481,8 +479,8 @@ foreach ( $checks as $b ) {
     }
     foreach ( $days as $d ) {
         if ( 0 !== $r[ "$b|$d" ]['code'] ) {
-            $lines = array_values( array_filter( preg_split( '/\R/', trim( $r[ "$b|$d" ]['out'] ) ), function ( $l ) { return preg_match( '/FAIL|fail|wanted|got |Error|error|not /', $l ); } ) );
-            $stale[ $b ] = "$d days ahead: " . substr( implode( ' | ', array_slice( $lines, 0, 3 ) ), 0, 300 );
+            $lines = array_values( array_filter( preg_split( '/\R/', trim( $r[ "$b|$d" ]['out'] ) ), function ( $l ) { return preg_match( '/^\s*- |FAIL|fail|wanted|got |Error|error|not /', $l ); } ) );
+            $stale[ $b ] = "$d days ahead: " . substr( implode( ' | ', array_slice( $lines, 0, 6 ) ), 0, 600 );
             break;
         }
     }

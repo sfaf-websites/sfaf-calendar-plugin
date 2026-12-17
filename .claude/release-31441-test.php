@@ -14,7 +14,8 @@
  *      one follow-up, "2 more replies", and clears the backstop; a run with
  *      nothing waiting sends nothing; a reply after the window is a first
  *      reply again; a reply arriving after the close but before any run
- *      sends the waiting ones first, in their own email. Who is told is
+ *      sends the waiting ones first, in their own email; a claim never takes
+ *      back a reply an earlier claim sent (3.153.0). Who is told is
  *      3.144.0's (release-31440-test.php).
  *   B  The badges: replies new to a person are counted per event, per
  *      person; only on events they may edit; on the sidebar's Events and
@@ -112,6 +113,22 @@ rt( 'T: each person\'s first reply is emailed at once, whoever else is writing',
 $GLOBALS['wpdb']->query( 'noop' );
 SFAF_Text_Inbox::follow_up( '+14155550102' );
 rt( 'T: closing one window leaves the other waiting', 2 === count( $GLOBALS['ri_mail'] ) && array( $P ) === array_keys( SFAF_Text_Inbox::windows() ) );
+
+/* A claim never takes back what an earlier claim sent (3.153.0). Until then
+ * the stamp was the time in ms plus 1 to 999, so two claims for one number a
+ * moment apart shared it about once in a thousand, and the second email
+ * repeated the first's replies. Earlier claims sit on every stamp that could
+ * give for the next four seconds, so the old one fails here every time. */
+$db = ri_fresh();
+SFAF_Texts::send_update( 900, 'Doors', 7 );
+$ms = (int) ( microtime( true ) * 1000 );
+for ( $k = -1000; $k <= 5000; $k++ ) {
+    $db->msgs[] = (object) array( 'id' => count( $db->msgs ) + 1, 'event_id' => 900, 'rsvp_id' => 1, 'phone' => $P, 'channel' => 'sms', 'direction' => 'in', 'kind' => 'reply',
+        'body' => 'Sent before', 'by_user' => 0, 'reply_to' => 0, 'twilio_sid' => '', 'alerted' => $ms + $k, 'created_at' => date( 'Y-m-d H:i:s' ) );
+}
+$in( $P, 'Only this' );
+$m = isset( $GLOBALS['ri_mail'][0] ) ? $GLOBALS['ri_mail'][0] : array( 'subject' => '', 'body' => '' );
+rt( 'T: a claim takes no reply an earlier claim sent: ' . $m['subject'], 1 === count( $GLOBALS['ri_mail'] ) && 'Reply from Ana Ruiz: Coffee & Conversation' === $m['subject'] && false !== strpos( $m['body'], 'Only this' ) && false === strpos( $m['body'], 'Sent before' ) );
 
 /* The wiring. */
 kit_reset();

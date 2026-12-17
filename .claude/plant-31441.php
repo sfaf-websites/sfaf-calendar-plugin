@@ -36,6 +36,9 @@ $plants = array(
     'the backstop run left behind' => array( $T, 'T: the window is closed and its backstop run cleared', array(
         array( $IB, "        wp_clear_scheduled_hook( self::ALERT_HOOK, array( \$phone ) );\n", '' ),
     ) ),
+    'a claim stamp from the time' => array( $T, 'T: a claim takes no reply an earlier claim sent', array(
+        array( $IB, "        \$stamp = random_int( 1, PHP_INT_MAX );", "        \$stamp = (int) ( microtime( true ) * 1000 ) + wp_rand( 1, 999 );" ),
+    ) ),
     'the follow-up not said to be more' => array( $T, 'T: "2 more replies"', array(
         array( $IB, "        return self::alert( \$phone, true );", "        return self::alert( \$phone );" ),
     ) ),

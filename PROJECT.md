@@ -9534,6 +9534,21 @@ shows the year only for another year). The ninth, the reply kit's event, is
 shared by every 3.144.x and 3.151.0 check, so all of them now read it from
 today.
 
+**A failure it reports is not always a date.** Its first suite run reported
+`release-31441-test` stale 1500 days ahead; it was a real fault that had
+nothing to do with the clock. `SFAF_Text_Inbox::alert()` claimed a number's
+replies with a stamp of the time in milliseconds plus 1 to 999, so two claims
+for one number a moment apart shared a stamp about once in a thousand, and
+the second email repeated the first's replies (the first reply again in a
+follow-up, or a follow-up's replies again in the next first-reply email). Any
+check that runs often enough meets that; this one happened to meet it ahead.
+**A claim stamp is `random_int( 1, PHP_INT_MAX )`**, never the time plus a
+little, and the test seeds earlier claims on every stamp the old formula
+could pick, so the old one fails it every time. The check had also shown
+only failure lines with certain words in them and hid the subject's; it now
+shows every failed label. **`$set_aside` in the check** holds a check left
+out on Mark's word, with its reason printed on every run; it is empty.
+
 ### A WP admin notice below the first heading is moved above the window (3.142.1)
 
 WordPress's `common.js` moves every `div.notice` that is not `.inline` to under

@@ -257,7 +257,9 @@ class SFAF_Text_Inbox {
         global $wpdb;
         $phone = (string) $phone;
         // Claimed first, with a stamp of this run's own, so a second run finds nothing.
-        $stamp = (int) ( microtime( true ) * 1000 ) + wp_rand( 1, 999 );
+        // Never the time plus a little: a stamp an earlier claim for this number
+        // already used brings that claim's replies back into this email.
+        $stamp = random_int( 1, PHP_INT_MAX );
         $wpdb->query( $wpdb->prepare(
             'UPDATE ' . self::table() . " SET alerted = %d WHERE phone = %s AND direction = 'in' AND alerted = 0",
             $stamp, $phone
