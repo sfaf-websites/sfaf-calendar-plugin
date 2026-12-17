@@ -436,9 +436,28 @@ foreach ( glob( $root . '/.claude/*.php' ) as $f ) {
     if ( '' !== $opt['only'] && false === strpos( $b, $opt['only'] ) ) { continue; }
     $checks[] = $b;
 }
+/*
+ * SET ASIDE, each with its reason, and printed on every run so none is left
+ * out quietly. A check set aside here still runs in the suite on today's
+ * clock, and still runs here when --only names it. Empty this list, do not
+ * grow it: each entry is a fault not yet found.
+ */
+$set_aside = array(
+    'release-31441-test.php' => 'fails now and then 1500 days ahead ("T: the two, in order, and not the first again", 2 of 94) and passes on a rerun; set aside on Mark\'s word for the 3.153.0 release (2026-12-17) while the cause is found; TESTING.md says so at the top',
+);
+$aside_lines = array();
+if ( '' === $opt['only'] ) {
+    foreach ( $set_aside as $b => $why ) {
+        if ( in_array( $b, $checks, true ) ) {
+            $checks = array_values( array_diff( $checks, array( $b ) ) );
+            $aside_lines[] = "SET ASIDE $b: $why";
+        }
+    }
+}
 $days = array_values( array_filter( array_map( 'intval', explode( ',', '' !== $opt['days'] ? $opt['days'] : '30,400,1500' ) ) ) );
 
 echo "The clock shift check: which checks only pass because of today's date\n" . str_repeat( '=', 72 ) . "\n";
+if ( $aside_lines ) { echo implode( "\n", $aside_lines ) . "\n"; }
 $hits = cs_prepare( $root, $work, $clock, $inidir );
 require $clock; // the rewriter, for nothing else here: the wrapper is set back at once
 stream_wrapper_restore( 'file' );
