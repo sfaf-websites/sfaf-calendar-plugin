@@ -179,7 +179,6 @@ function ucDismissOnBackdrop(dialog) {
         run('peopleFold', initPeopleFold);
         run('attachment', initAttachment);
         run('checkin', initCheckin);
-        run('analytics', initAnalytics);
         run('rsvpFilter', initRsvpFilter);
         // Last, so the searches it puts back reach filters already bound (3.151.0).
         run('keptSearches', initKeptSearches);
@@ -518,24 +517,6 @@ function ucDismissOnBackdrop(dialog) {
      * button says "Checked in [time]", or "Check in" again on a second press,
      * and the count above follows.
      * ------------------------------------------------------------------ */
-    /* Analytics (3.153.0): a choice applies the view at once, except Custom,
-       which waits for its dates; typing a date picks Custom. Apply stays for
-       a page without scripting. */
-    function initAnalytics() {
-        var form = document.querySelector('[data-uc-an-controls]');
-        if (!form) { return; }
-        var range = form.querySelector('[data-uc-an-range]');
-        Array.prototype.forEach.call(form.querySelectorAll('[data-uc-an-date]'), function (box) {
-            box.addEventListener('input', function () { if (range && box.value) { range.value = 'custom'; } });
-        });
-        Array.prototype.forEach.call(form.querySelectorAll('[data-uc-an-filter]'), function (sel) {
-            sel.addEventListener('change', function () { form.submit(); });
-        });
-        if (range) {
-            range.addEventListener('change', function () { if (range.value !== 'custom') { form.submit(); } });
-        }
-    }
-
     function initCheckin() {
         var count = document.querySelector('[data-uc-checked-count]');
         document.querySelectorAll('[data-uc-checkin-form]').forEach(function (form) {

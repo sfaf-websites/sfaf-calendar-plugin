@@ -212,6 +212,9 @@ $plants = array(
     'caladmin\'s teal links in the report, in Chrome' => array( $L, 'PLANT A:', array(
         array( $RC, '.sfaf-cal-report a { color: inherit; text-decoration: none; }', '.sfaf-cal-report a { text-decoration: none; }' ),
     ) ),
+    'Show as table with no triangle, in Chrome' => array( $L, 'PLANT B:', array(
+        array( $RC, '.sfaf-cal-hours-table summary { cursor: pointer; font-weight: 600; }', '.sfaf-cal-hours-table summary { cursor: pointer; font-weight: 600; list-style: none; }' ),
+    ) ),
     'a yellow attendance rate, in Chrome' => array( $L, 'PLANT B:', array(
         array( $RC, '.sfaf-cal-meter-action .sfaf-cal-meter-fill { background: var(--r-green); }
 ', '' ),

@@ -157,7 +157,10 @@ $W1 = box( 'August', '2026-08-10', 20 );
 $W2 = box( 'November', '2026-11-02', 10 );
 $W3 = box( 'First week', '2026-12-03', 5 );
 $W4 = box( 'This week', '2026-12-16', 4 );
-$W5 = box( 'Ahead', '2026-12-20', 30 );
+// The figures are asked about $T0, but whether an event was held is the real
+// clock's question, so the one event not yet held is dated from today: it is
+// in the future whatever day this runs (clock-shift-check). The rest are past.
+$W5 = box( 'Ahead', d( 3 ), 30 );
 $W6 = ev( 'By name', '2026-12-08', array( SFAF_Checkin::MODE_META => 'name' ) );
 row( $W6, 'Ana', 'ana@example.org', true );
 row( $W6, 'Ben', 'ben@example.org', false );

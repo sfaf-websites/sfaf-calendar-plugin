@@ -249,6 +249,12 @@ function afterAll() {
   out.tableScroll = scroll ? [placed(scroll, report), cs(scroll, 'overflowX')] : null;
   out.gapChip = cs(q('.sfaf-cal-r-gaps h3'), 'backgroundColor', '::before');
   out.gapBars = qa('.sfaf-cal-r-gaps .sfaf-cal-bar').map(function (b) { return cs(b, 'backgroundColor'); }).filter(function (c, i, all) { return all.indexOf(c) === i; });
+  // Its disclosure mark is the browser's own triangle (control-standard-audit names
+  // the report as its one exception): a list item with a marker, beside the words.
+  out.unmarked = qa('[data-sfaf-cal-report] details.sfaf-cal-hours-table > summary').filter(function (s) { return !s.closest('[hidden]') && !s.closest('.sfaf-cal-print-only'); }).filter(function (s) {
+    var m = getComputedStyle(s, '::marker');
+    return !(cs(s, 'display') === 'list-item' && cs(s, 'listStyleType') !== 'none' && m.content !== 'none' && m.display !== 'none' && parseFloat(m.fontSize) >= 10);
+  }).map(text).length;
   out.showAsTable = qa('[data-sfaf-cal-report] details.sfaf-cal-hours-table').filter(function (d) { return !d.closest('[hidden]') && !d.closest('.sfaf-cal-print-only'); }).map(function (d) { return text(q('summary', d)); });
   out.chartsWithout = qa('.sfaf-cal-bars, .sfaf-cal-split, .sfaf-cal-meters, [data-sfaf-cal-trend]').filter(function (c) {
     var host = c.closest('section, .sfaf-cal-split, .sfaf-cal-meters, [data-sfaf-cal-trend]') || c; return !host.querySelector('details.sfaf-cal-hours-table');
@@ -453,6 +459,7 @@ foreach ( $files as $name => $file ) {
         rl( $r['tableScroll'] && $r['tableScroll'][0]['onScreen'] && $r['tableScroll'][0]['inBox'], "PLANT B: $name: the table spills: " . json_encode( $r['tableScroll'] ) );
         rl( $red === $r['gapChip'] && array( $red ) === $r['gapBars'], "PLANT B: $name: the gaps are not red: " . json_encode( array( $r['gapChip'], $r['gapBars'] ) ) );
         rl( count( (array) $r['showAsTable'] ) >= 8 && array( 'Show as table' ) === array_values( array_unique( $r['showAsTable'] ) ) && array() === $r['chartsWithout'], "PLANT B: $name: a chart has no Show as table: " . json_encode( array( $r['showAsTable'], $r['chartsWithout'] ) ) );
+        rl( 0 === $r['unmarked'], "PLANT B: $name: a Show as table with no triangle: " . json_encode( $r['unmarked'] ) );
         rl( array( array( 'held' ), 'true', null ) === $r['picked'], "PLANT C: $name: choosing Events held showed " . json_encode( $r['picked'] ) );
     }
     if ( 0 === strpos( $name, 'filtered' ) ) {

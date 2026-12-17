@@ -7587,8 +7587,10 @@ vocabulary) and `admin/js/analytics-report.js` when `$this->route` is
 `analytics`, and nowhere else. Montserrat comes from `admin/fonts/`
 (`montserrat-latin.woff2` and `OFL.txt`, copied from the chat plugin). Inside
 `article.sfaf-cal-report` every class is `sfaf-cal-`; caladmin's own
-components stay outside it, and `component-sweep.php` and `caps-sweep-live.php`
-read the report as the one exception, by name. 3.153.0's Analytics CSS and JS
+components stay outside it, and `component-sweep.php`, `caps-sweep-live.php` and
+`control-standard-audit.php` read the report as the one exception, by name: the
+last accepts the browser's own triangle on its "Show as table" as the mark,
+which `release-31540-live.php` measures in Chrome. 3.153.0's Analytics CSS and JS
 went from `portal.css` and `portal.js`.
 
 **The page**: a masthead (the angled kicker, "Calendar analytics", the range,
@@ -7641,7 +7643,7 @@ hidden on paper.
 `release-31540-test.php` (the model), `-editor-test.php` (the markup, the
 stylesheet, script and font) and `-live.php` (Chrome at 1280, 430 and 390,
 reduced motion, the panel and the page as printed) check it, and
-`plant-31540.php` plants 54 faults across them.
+`plant-31540.php` plants 55 faults across them.
 
 ### Cancellation tokens
 

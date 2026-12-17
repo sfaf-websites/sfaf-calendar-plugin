@@ -492,6 +492,26 @@ function php_files_for_markup() {
     );
 }
 
+/*
+ * ONE EXCEPTION, BY NAME: the report on Analytics (3.154.0). Analytics is drawn
+ * in the report style (DESIGN.md 6), and there "Show as table" is a
+ * <details class="sfaf-cal-hours-table"> whose <summary> keeps the browser's
+ * own triangle, as SFAF-Report-Style-Guide.md draws it. That triangle is its
+ * disclosure mark, so it passes only while the report's stylesheet leaves it
+ * alone; release-31540-live.php measures it in Chrome.
+ */
+function cs_report_table_summary( $lines, $n ) {
+    $here = substr( $lines[ $n ], 0, stripos( $lines[ $n ], '<summary' ) );
+    $prev = $n > 0 ? $lines[ $n - 1 ] : '';
+    $open = '/<details class="sfaf-cal-hours-table">\s*$/';
+    return (bool) ( preg_match( $open, $here ) || ( '' === trim( $here ) && preg_match( $open, $prev ) ) );
+}
+function cs_report_hides_triangle( $sheet ) {
+    $bare = preg_replace( '#/\*.*?\*/#s', '', (string) $sheet );
+    return (bool) preg_match( '/details-marker|sfaf-cal-hours-table[^{]*summary[^{]*\{[^}]*(list-style|display\s*:\s*(?:block|flex|grid|inline))/i', $bare );
+}
+$report_css = (string) @file_get_contents( $root . '/admin/css/analytics-report.css' );
+
 $summaries = array();
 foreach ( $php_files as $file ) {
     if ( ! is_file( $file ) ) { continue; }
@@ -519,7 +539,8 @@ foreach ( $php_files as $file ) {
              * <summary> drawn as the "+ Add question" button, and the brief
              * took its chevron off: the outline already says "press this".
              * The class may be any of several (3.110.2, "+ Add member"). */
-            'marked' => (bool) preg_match( '/uc-disclosure-chevron|class="(?:[^"]*\s)?uc-outline-btn[\s"]/', $window ),
+            'marked' => (bool) preg_match( '/uc-disclosure-chevron|class="(?:[^"]*\s)?uc-outline-btn[\s"]/', $window )
+                || ( cs_report_table_summary( $lines, $n ) && ! cs_report_hides_triangle( $report_css ) ),
             'text'   => trim( preg_replace( '/\s+/', ' ', substr( $window, 0, 110 ) ) ),
         );
     }
@@ -822,6 +843,14 @@ if ( 'selftest' === $mode ) {
 
     // The checks themselves must be able to fail. Each of these is the exact
     // defect the corresponding check exists to catch.
+    $probe( 'check 6: the report\'s Show as table, its details on the line before', cs_report_table_summary( array( '<details class="sfaf-cal-hours-table">', '  <summary>Show as table</summary>' ), 1 ), true );
+    $probe( 'check 6: and on the same line', cs_report_table_summary( array( '<details class="sfaf-cal-hours-table"><summary>Show as table</summary>' ), 0 ), true );
+    $probe( 'check 6: any other details is not the exception', cs_report_table_summary( array( '<details class="uc-list-fold">', '  <summary>More</summary>' ), 1 ), false );
+    $probe( 'check 6: nor a summary a line further on', cs_report_table_summary( array( '<details class="sfaf-cal-hours-table">', '<p>x</p>', '<summary>More</summary>' ), 2 ), false );
+    $probe( 'check 6: the guide\'s summary rule keeps the triangle', cs_report_hides_triangle( '.sfaf-cal-hours-table summary { cursor: pointer; font-weight: 600; }' ), false );
+    $probe( 'check 6: list-style: none takes it', cs_report_hides_triangle( '.sfaf-cal-hours-table summary { cursor: pointer; list-style: none; }' ), true );
+    $probe( 'check 6: the webkit marker hidden takes it', cs_report_hides_triangle( '.sfaf-cal-hours-table summary::-webkit-details-marker { display: none; }' ), true );
+    $probe( 'check 6: display: flex takes it', cs_report_hides_triangle( '.sfaf-cal-hours-table > summary { display: flex; }' ), true );
     $probe( 'check 2 sees a hairline used as a boundary',
         (bool) preg_match( '/var\(\s*--p-border\s*[,)]/', '1px solid var(--p-border)' ), true );
     $probe( 'check 2 passes the boundary token',
