@@ -26,6 +26,13 @@
  *      field and is not this.
  *
  * CLAUDE.md 7 states the rule this checks.
+ *
+ * ONE EXCEPTION, BY NAME: the report on Analytics (3.154.0). Everything inside
+ * .sfaf-cal-report is drawn in the report style (DESIGN.md, the report style;
+ * SFAF-Report-Style-Guide.md), its own sections and parts with the class
+ * prefix sfaf-cal-, and none of it is a caladmin component, so none of these
+ * rules reads it. The controls above it and What to include are caladmin's
+ * own, and are read as every other screen is.
  */
 
 $root = dirname( __DIR__ );
@@ -63,9 +70,10 @@ function sweep_page( $html, $defined, $cards_allowed ) {
     libxml_clear_errors();
     $x = new DOMXPath( $d );
     $has = function ( $el, $cls ) { return in_array( $cls, sweep_classes( $el ), true ); };
+    $report = '[not(ancestor-or-self::*[contains(concat(" ",normalize-space(@class)," ")," sfaf-cal-report ")])]';
 
     /* A */
-    foreach ( $x->query( '//button | //input[@type="submit" or @type="button" or @type="reset"] | //a[@role="button"]' ) as $b ) {
+    foreach ( $x->query( '//button' . $report . ' | //input[@type="submit" or @type="button" or @type="reset"]' . $report . ' | //a[@role="button"]' . $report ) as $b ) {
         $styled = false;
         foreach ( sweep_classes( $b ) as $c ) {
             if ( isset( $defined[ $c ] ) ) { $styled = true; break; }
@@ -73,7 +81,7 @@ function sweep_page( $html, $defined, $cards_allowed ) {
         if ( ! $styled ) { $out[] = 'A: a button with no class portal.css styles: ' . sweep_label( $b ); }
     }
     /* B */
-    foreach ( $x->query( '//section' ) as $s ) {
+    foreach ( $x->query( '//section' . $report ) as $s ) {
         if ( ! $has( $s, 'uc-section' ) && ! $has( $s, 'uc-bento-card' ) && ! $has( $s, 'uc-card' ) && ! $has( $s, 'uc-tpl-main' ) ) {
             $out[] = 'B: a section that is not a shared section or card: ' . sweep_label( $s );
             continue;
@@ -100,7 +108,7 @@ function sweep_page( $html, $defined, $cards_allowed ) {
         }
     }
     /* C */
-    foreach ( $x->query( '//*[@class]' ) as $el ) {
+    foreach ( $x->query( '//*[@class]' . $report ) as $el ) {
         $cls = sweep_classes( $el );
         foreach ( $cls as $c ) {
             if ( ! preg_match( '/^uc-[a-z0-9-]*card$/', $c ) || 'uc-card' === $c || 'uc-bento-card' === $c ) { continue; }
@@ -109,7 +117,7 @@ function sweep_page( $html, $defined, $cards_allowed ) {
         }
     }
     /* D */
-    foreach ( $x->query( '//button[@type="submit"] | //input[@type="submit"]' ) as $b ) {
+    foreach ( $x->query( '//button[@type="submit"]' . $report . ' | //input[@type="submit"]' . $report ) as $b ) {
         $prev = $b->previousSibling;
         while ( $prev && ( XML_ELEMENT_NODE !== $prev->nodeType || ( 'input' === $prev->nodeName && 'hidden' === $prev->getAttribute( 'type' ) ) ) ) {
             $prev = $prev->previousSibling;
@@ -148,8 +156,12 @@ if ( in_array( '--self-test', $args, true ) ) {
     if ( ! sweep_page( '<section class="uc-section"><details><summary class="uc-section-head"><h2>Users</h2></summary><div class="uc-card"></div></details></section>', $defined, array() ) ) { $bad[] = 'a section in a plain <details> passed'; }
     if ( sweep_page( '<div class="uc-login-card"></div>', $defined, array( 'uc-login-card' => 'x' ) ) ) { $bad[] = 'an allowed card was reported'; }
     if ( sweep_page( '<form class="bar"><input type="search"><button type="submit" class="uc-btn">Search</button></form>', $defined, array() ) ) { $bad[] = 'an inline search bar was reported as a missing action row'; }
+    $in = '<article class="sfaf-cal-report"><section class="sfaf-cal-report-section"><h3>Trend</h3><button type="button">x</button><div class="sfaf-cal-thing-card"></div></section></article>';
+    if ( sweep_page( $in, $defined, array() ) ) { $bad[] = 'the report on Analytics was read: ' . implode( '; ', sweep_page( $in, $defined, array() ) ); }
+    if ( ! sweep_page( '<div class="sfaf-cal-report-wrap"><section class="sfaf-cal-report-section"><h3>Out</h3></section></div>', $defined, array() ) ) { $bad[] = 'a section beside the report, not in it, was let through'; }
+    if ( ! sweep_page( '<article class="sfaf-cal-reports"><section><h3>Near</h3></section></article>', $defined, array() ) ) { $bad[] = 'a class that only starts like the report\'s was let through'; }
     if ( $bad ) { echo "SELF-TEST FAILED:\n  - " . implode( "\n  - ", $bad ) . "\n"; exit( 1 ); }
-    echo "self-test passed: each of A, B, C and D fails on its fault, and passes the components and the allowed cases.\n";
+    echo "self-test passed: each of A, B, C and D fails on its fault, and passes the components, the allowed cases and the report on Analytics, and nothing beside it.\n";
     exit( 0 );
 }
 

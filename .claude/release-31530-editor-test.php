@@ -8,13 +8,13 @@
  * The real render_analytics(), render_users() and dispatch_post() on
  * wp-kit.php, and handle()'s routes read from the source.
  *
- *   A  the page: Analytics in the sidebar and Reports gone; Save view as PDF
- *      green at the top right, carrying the view, beside Download CSV and an
- *      Include event list tick left off; the controls a GET to the page; the
- *      filters as chips that each remove themselves, and Clear filters; twelve
- *      tiles, each a link to its events; the five charts, the table, the
- *      eight gaps; a list opened by the address; every part a .uc-section
- *      with its head and its card
+ *   A  the page, in 3.154.0's markup: Analytics in the sidebar and Reports
+ *      gone; Save view as PDF green, last in the controls, beside Download
+ *      CSV and an Include event list tick left off, the CSV carrying the view;
+ *      the dates a GET to the page; the filters as chips that each remove
+ *      themselves, and Clear filters; the headline numbers, each a link to its
+ *      events; the bar charts, the table, the eight gaps; a list opened by the
+ *      address; the report the report style's, no caladmin section inside it
  *   R  the routes: /reports and its export go to Analytics; the export asks
  *      for calendar access and its nonce
  *   B  a team's organizers on Users & Teams: a form of its own posting
@@ -95,47 +95,48 @@ function page( $get ) {
 }
 
 /* ======================================================================== A */
+/* The markup is 3.154.0's report (release-31540-test and -live read the rest of it); what 3.153.0 promised is still here. */
 $html = page( array() );
 $x    = dom( $html );
 t( 'A: the page renders', 0 === strpos( $html, 'THREW' ) ? $html : 'ok', 'ok' );
 t( 'PLANT A.1: Analytics in the sidebar, and no Reports', array( $x->query( '//aside[contains(@class,"uc-portal-sidebar")]//a[contains(@href,"/analytics")]' )->length, $x->query( '//aside[contains(@class,"uc-portal-sidebar")]//a[contains(@href,"/reports")]' )->length ), array( 1, 0 ) );
-$save = $x->query( '//div[@class="uc-page-head"]/form[@data-uc-an-save]' );
-t( 'A: the save form sits in the page head, a GET to the export, with its nonce', $save->length ? array( strtolower( $save->item( 0 )->getAttribute( 'method' ) ), (bool) preg_match( '#/analytics/export$#', $save->item( 0 )->getAttribute( 'action' ) ), $x->query( '//form[@data-uc-an-save]/input[@name="_wpnonce"]' )->length ) : array(), array( 'get', true, 1 ) );
-t( 'PLANT A.2: Save view as PDF is the green button, last in the row', array(
-    $x->query( '//form[@data-uc-an-save]/button[last()][@name="format"][@value="pdf"][contains(concat(" ",@class," ")," uc-btn-primary ")]' )->length,
-    trim( $x->query( '//form[@data-uc-an-save]/button[last()]' )->item( 0 )->textContent ),
+$save = $x->query( '//div[@class="sfaf-cal-report-print"]/form[@data-uc-an-save]' );
+t( 'A: the CSV form sits in the controls, a GET to the export, with its nonce', $save->length ? array( strtolower( $save->item( 0 )->getAttribute( 'method' ) ), (bool) preg_match( '#/analytics/export$#', $save->item( 0 )->getAttribute( 'action' ) ), $x->query( '//form[@data-uc-an-save]/input[@name="_wpnonce"]' )->length ) : array(), array( 'get', true, 1 ) );
+t( 'PLANT A.2: Save view as PDF is the green button, last in the row, beside Download CSV', array(
+    $x->query( '//div[@class="sfaf-cal-report-print"]/*[last()][self::button][@type="button"][@data-sfaf-cal-print][contains(concat(" ",@class," ")," uc-btn-primary ")]' )->length,
+    trim( $x->query( '//button[@data-sfaf-cal-print]' )->item( 0 )->textContent ),
     $x->query( '//form[@data-uc-an-save]/button[@name="format"][@value="csv"]' )->length,
-), array( 1, 'Save view as PDF', 1 ) );
+    $x->query( '//form[@data-uc-an-save]/button[@value="pdf"]' )->length,
+), array( 1, 'Save view as PDF', 1, 0 ) );
 t( 'PLANT A.3: Include event list, left off', array( $x->query( '//form[@data-uc-an-save]//input[@type="checkbox"][@name="events"][@value="1"]' )->length, $x->query( '//form[@data-uc-an-save]//input[@name="events"][@checked]' )->length ), array( 1, 0 ) );
-$ctl = $x->query( '//form[@data-uc-an-controls]' );
-t( 'A: the controls are a GET to the page', $ctl->length ? array( strtolower( $ctl->item( 0 )->getAttribute( 'method' ) ), (bool) preg_match( '#/analytics$#', $ctl->item( 0 )->getAttribute( 'action' ) ) ) : array(), array( 'get', true ) );
+$ctl = $x->query( '//form[contains(@class,"sfaf-cal-report-dates")]' );
+t( 'A: the dates are a GET to the page', $ctl->length ? array( strtolower( $ctl->item( 0 )->getAttribute( 'method' ) ), (bool) preg_match( '#/analytics$#', $ctl->item( 0 )->getAttribute( 'action' ) ), $x->query( '//form[contains(@class,"sfaf-cal-report-dates")]/input[@name="range"][@value="custom"]' )->length ) : array(), array( 'get', true, 1 ) );
 $opts = array();
-foreach ( $x->query( '//select[@name="range"]/option' ) as $o ) { $opts[] = $o->getAttribute( 'value' ) . '=' . trim( $o->textContent ); }
-t( 'PLANT A.4: This month, This FY, Last FY or Custom, This FY first chosen', array( $opts, $x->query( '//select[@name="range"]/option[@selected]' )->item( 0 )->getAttribute( 'value' ) ), array( array( 'this_month=This month', 'this_fy=This FY', 'last_fy=Last FY', 'custom=Custom' ), 'this_fy' ) );
-t( 'A: From, To, and organizer, series and category', array( $x->query( '//form[@data-uc-an-controls]//input[@type="date"][@name="from"]' )->length, $x->query( '//form[@data-uc-an-controls]//input[@type="date"][@name="to"]' )->length, $x->query( '//select[@name="organizer"]' )->length, $x->query( '//select[@name="series"]' )->length, $x->query( '//select[@name="category"]' )->length ), array( 1, 1, 1, 1, 1 ) );
+foreach ( $x->query( '//nav[contains(@class,"sfaf-cal-report-presets")][@aria-label="Dates"]/a' ) as $o ) { $opts[] = trim( $o->textContent ); }
+t( 'PLANT A.4: This month, This FY or Last FY, This FY first chosen, or dates', array( $opts, trim( $x->query( '//nav[@aria-label="Dates"]/a[@aria-current="page"]' )->item( 0 )->textContent ) ), array( array( 'This month', 'This FY', 'Last FY' ), 'This FY' ) );
+t( 'A: From, To, and organizer, series and category', array( $x->query( '//input[@type="date"][@name="from"]' )->length, $x->query( '//input[@type="date"][@name="to"]' )->length, $x->query( '//select[@name="organizer[]"]' )->length, $x->query( '//select[@name="series[]"]' )->length, $x->query( '//select[@name="category[]"]' )->length ), array( 1, 1, 1, 1, 1 ) );
 t( 'A: no chips with no filter', $x->query( '//*[@data-uc-an-chips]' )->length, 0 );
-$tiles = $x->query( '//div[@data-uc-an-tiles]/a[contains(concat(" ",@class," ")," uc-stat ")]' );
+$tiles = $x->query( '//div[@data-uc-an-tiles]//a[contains(@class,"sfaf-cal-r-primary-l") or contains(@class,"sfaf-cal-r-kpi-l")]' );
 $links = 0;
-foreach ( $tiles as $a ) { if ( false !== strpos( $a->getAttribute( 'href' ), 'list=' ) && '#uc-an-list' === substr( $a->getAttribute( 'href' ), -11 ) ) { $links++; } }
-t( 'PLANT A.5: twelve tiles, each a link to its events', array( $tiles->length, $links ), array( 12, 12 ) );
-t( 'A: This FY shows the change on last FY', $x->query( '//div[@data-uc-an-tiles]/a/span[@class="uc-stat-delta"]' )->length, 12 );
-t( 'A: five charts', $x->query( '//*[@data-uc-an-chart]' )->length, 5 );
-t( 'A: each chart heads its own card, not a card in a card', $x->query( '//div[contains(concat(" ",@class," ")," uc-card ")]//div[contains(concat(" ",@class," ")," uc-card ")]' )->length, 0 );
+foreach ( $tiles as $a ) { if ( false !== strpos( $a->getAttribute( 'href' ), 'list=' ) && '#sfaf-cal-list' === substr( $a->getAttribute( 'href' ), -14 ) ) { $links++; } }
+t( 'PLANT A.5: the lead number and three beside it, each a link to its events', array( $tiles->length, $links ), array( 4, 4 ) );
+t( 'A: This FY shows the change on last FY', $x->query( '//div[@data-uc-an-tiles]//span[contains(@class,"sfaf-cal-r-kpi-sub")][normalize-space()]' )->length, 3 );
+t( 'A: four bar charts', $x->query( '//*[@data-uc-an-chart]' )->length, 4 );
 t( 'A: an organizer bar is a link that filters to it', $x->query( '//*[@data-uc-an-chart="group"]//a[contains(@href,"organizer=11")]' )->length, 1 );
-t( 'PLANT A.6: eight gaps', $x->query( '//tr[@data-uc-an-gap]' )->length, 8 );
-t( 'A: the table by organizer, each row a filter and its count a list', array( $x->query( '//section[@id="uc-an-table"]//tbody/tr' )->length, $x->query( '//section[@id="uc-an-table"]//tbody/tr/td[1]/a[contains(@href,"organizer=")]' )->length, $x->query( '//section[@id="uc-an-table"]//tbody/tr/td[2]/a[contains(@href,"list=organizer-")]' )->length ), array( 2, 2, 2 ) );
-$sec = '//section[contains(concat(" ",@class," ")," uc-section ")]';
-t( 'A: every section is .uc-section with its head and a card of its own', array( $x->query( $sec )->length, $x->query( $sec . '[div[@class="uc-section-head"]][div[contains(concat(" ",@class," ")," uc-card ")]]' )->length ), array( 3, 3 ) );
-t( 'A: no list until one is asked for', $x->query( '//*[@id="uc-an-list"]' )->length, 0 );
+t( 'PLANT A.6: eight gaps', $x->query( '//li[@data-uc-an-gap]' )->length, 8 );
+t( 'A: the table by organizer, each row a filter and its count a list', array( $x->query( '//section[@id="uc-an-table"]//tbody/tr' )->length, $x->query( '//section[@id="uc-an-table"]//tbody/tr/*[1]/a[contains(@href,"organizer=")]' )->length ), array( 2, 2 ) );
+t( 'A: the report is the report style\'s, with no caladmin section or card inside it', array( $x->query( '//article[@data-sfaf-cal-report]' )->length, $x->query( '//article[@data-sfaf-cal-report]//*[contains(concat(" ",@class," ")," uc-section ") or contains(concat(" ",@class," ")," uc-card ")]' )->length ), array( 1, 0 ) );
+t( 'A: no list until one is asked for', $x->query( '//*[@id="sfaf-cal-list"]' )->length, 0 );
 
 $html = page( array( 'organizer' => '11', 'list' => 'held' ) );
 $x    = dom( $html );
-$chip = $x->query( '//*[@data-uc-an-chips]/span[@class="uc-chip"]' );
-t( 'PLANT A.7: a filter shows as a chip that removes it, with Clear filters', array( $chip->length, $chip->length ? trim( preg_replace( '/\s+/', ' ', $chip->item( 0 )->firstChild->textContent ) ) : '', $x->query( '//*[@data-uc-an-chips]/span/a[@class="uc-chip-remove"][not(contains(@href,"organizer="))]' )->length, trim( $x->query( '//*[@data-uc-an-chips]/a[@class="uc-an-clear"]' )->item( 0 )->textContent ) ), array( 1, 'Organizer: Alpha', 1, 'Clear filters' ) );
-t( 'A: the save form carries the view', array( $x->query( '//form[@data-uc-an-save]/input[@name="organizer"][@value="11"]' )->length, $x->query( '//form[@data-uc-an-save]/input[@name="range"][@value="this_fy"]' )->length, $x->query( '//form[@data-uc-an-save]/input[@name="list"][@value="held"]' )->length ), array( 1, 1, 1 ) );
-t( 'A: once an organizer is chosen, by series', array( $x->query( '//*[@data-uc-an-chart="group"]/h3' )->item( 0 )->textContent, $x->query( '//section[@id="uc-an-table"]//h2' )->item( 0 )->textContent ), array( 'Attendance by series', 'By series' ) );
-$list = $x->query( '//section[@id="uc-an-list"][@data-uc-an-list="held"]' );
-t( 'PLANT A.8: the list the address asks for, each event linked to Edit event', array( $list->length, $x->query( '//section[@id="uc-an-list"]//tbody/tr' )->length, $x->query( '//section[@id="uc-an-list"]//tbody/tr/td[2]/a[contains(@href,"events/edit/' . $e1 . '")]' )->length ), array( 1, 1, 1 ) );
+$chip = $x->query( '//*[@data-uc-an-chips]/li[@data-sfaf-cal-chip]' );
+$xhref = $chip->length ? $x->query( './/a[@class="sfaf-cal-chip-x"]', $chip->item( 0 ) )->item( 0 )->getAttribute( 'href' ) : '';
+t( 'PLANT A.7: a filter shows as a chip that removes it, with Clear filters', array( $chip->length, $chip->length ? trim( $chip->item( 0 )->firstChild->textContent ) : '', false === strpos( $xhref, 'organizer' ) && false !== strpos( $xhref, 'range=this_fy' ), $x->query( '//*[@data-uc-an-chips]/li[@class="sfaf-cal-filters-clear"]/a' )->length ), array( 1, 'Organizer: Alpha', true, 1 ) );
+t( 'A: the CSV form carries the view', array( $x->query( '//form[@data-uc-an-save]/input[@name="organizer"][@value="11"]' )->length, $x->query( '//form[@data-uc-an-save]/input[@name="range"][@value="this_fy"]' )->length, $x->query( '//form[@data-uc-an-save]/input[@name="list"]' )->length ), array( 1, 1, 0 ) );
+t( 'A: an organizer chosen keeps a row for it; series once series are chosen', array( trim( $x->query( '//*[@data-uc-an-chart="group"]/h3' )->item( 0 )->textContent ), trim( dom( page( array( 'series' => '11' ) ) )->query( '//*[@data-uc-an-chart="group"]/h3' )->item( 0 )->textContent ) ), array( 'Attendance by organizer', 'Attendance by series' ) );
+$list = $x->query( '//section[@id="sfaf-cal-list"][@data-uc-an-list="held"]' );
+t( 'PLANT A.8: the list the address asks for, each event linked to Edit event', array( $list->length, $x->query( '//section[@id="sfaf-cal-list"]//tbody/tr' )->length, $x->query( '//section[@id="sfaf-cal-list"]//tbody/tr/*[2]/a[contains(@href,"events/edit/' . $e1 . '")]' )->length ), array( 1, 1, 1 ) );
 $bad = dom( page( array( 'range' => 'custom', 'from' => '2026-05-01', 'to' => '2026-04-01' ) ) );
 t( 'A: a From after To says so', trim( $bad->query( '//div[contains(@class,"uc-flash-error")]' )->item( 0 )->textContent ), 'Choose a From date on or before the To date. This FY is shown.' );
 

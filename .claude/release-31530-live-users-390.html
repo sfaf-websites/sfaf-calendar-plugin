@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;display=swap" />
     <link rel="stylesheet" href="../public/css/portal.css?ver=3.153.0" />
-    <style>:root{--uc-primary:#FFD900;--uc-accent:#16BECF;}</style>
+        <style>:root{--uc-primary:#FFD900;--uc-accent:#16BECF;}</style>
         <script>
     (function (d) {
         var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -510,39 +510,7 @@ window.addEventListener('load', function () { setTimeout(function () {
     out.saveColor = q('form[data-uc-team-organizers] button[type="submit"]') ? getComputedStyle(q('form[data-uc-team-organizers] button[type="submit"]')).backgroundColor : '';
     return finish();
   }
-  var main = q('.uc-portal-content') || document.body, head = q('.uc-page-head');
-  var pdf = q('form[data-uc-an-save] button[value="pdf"]');
-  out.pdf = placed(pdf, head);
-  out.pdfText = text(pdf);
-  out.pdfColor = pdf ? getComputedStyle(pdf).backgroundColor : '';
-  out.headRight = head ? Math.round(box(head).r) : 0;
-  out.title = placed(q('.uc-page-head h1'), head);
-  out.save = qa('form[data-uc-an-save] button, form[data-uc-an-save] label').map(function (e) { return placed(e, main); });
-  out.controls = qa('form[data-uc-an-controls] select, form[data-uc-an-controls] input, form[data-uc-an-controls] button').map(function (e) { return placed(e, main); });
-  var f = q('input[name="from"]'), t = q('input[name="to"]');
-  out.fromTo = (f && t) ? overlap(box(f), box(t)) : null;
-  out.chips = qa('[data-uc-an-chips] .uc-chip, [data-uc-an-chips] .uc-an-clear').map(function (e) { return placed(e, main); });
-  var tiles = qa('[data-uc-an-tiles] .uc-stat');
-  out.tiles = tiles.map(function (e) { return placed(e, main); });
-  out.tileInner = tiles.map(function (e) { return qa('span', e).every(function (s) { return within(box(s), box(e)); }); });
-  out.perRow = tiles.filter(function (e) { return Math.abs(box(e).t - box(tiles[0]).t) < 1; }).length;
-  var num = q('[data-uc-an-tiles] .uc-stat-num');
-  out.num = num ? [getComputedStyle(num).fontSize, getComputedStyle(num).fontWeight] : [];
-  out.charts = qa('[data-uc-an-chart]').map(function (c) {
-    var bars = qa('.uc-an-bar', c), max = 0;
-    var rows = qa('.uc-an-bar-row', c).map(function (r) { return placed(r, c); });
-    var fills = bars.map(function (b) { return box(b).w / box(b.parentNode).w; });
-    fills.forEach(function (x) { max = Math.max(max, x); });
-    return { key: c.getAttribute('data-uc-an-chart'), card: placed(c, main), rows: rows, longest: max, n: bars.length, empty: placed(q('.uc-empty', c), c),
-             color: bars.length ? getComputedStyle(bars[0]).backgroundColor : '',
-             labels: qa('.uc-an-bar-label', c).every(function (l) { return within(box(l), box(c)); }) };
-  });
-  out.tables = qa('table.uc-table').map(function (tb) { var card = tb.closest('.uc-card'); return { inCard: card ? card.scrollWidth <= card.clientWidth + 1 || getComputedStyle(card).overflowX === 'auto' : false, cardOnScreen: card ? onScreen(box(card)) : false }; });
-  out.gaps = qa('tr[data-uc-an-gap] th, tr[data-uc-an-gap] td').map(function (e) { return placed(e, e.closest('.uc-card')); });
-  var range = q('select[name="range"]');
-  out.customBefore = range ? range.value : '';
-  if (f) { f.value = '2026-01-05'; f.dispatchEvent(new Event('input', { bubbles: true })); }
-  out.customAfter = range ? range.value : '';
+  // Analytics' look is 3.154.0's, measured in release-31540-live.php; here, that it loads clean and fits.
   finish();
 }, 500); });
 })();</script></body></html>

@@ -4952,238 +4952,460 @@ class SFAF_Portal {
     }
 
     /**
-     * THE ANALYTICS PAGE (3.153.0), which replaced the 3.152.0 Reports page.
+     * THE ANALYTICS PAGE (3.153.0, in the report style from 3.154.0).
      * Everything on it is SFAF_Analytics::data() for the person and the view
      * in the address. Every control is a link or a GET form, so a view is an
-     * address, and Save view as PDF and Download CSV carry the same view to
-     * export_analytics(). Who sees what is SFAF_Analytics::scope().
+     * address; Download CSV carries the same view to export_analytics(), and
+     * Save view as PDF prints the page (admin/js/analytics-report.js). Who
+     * sees what is SFAF_Analytics::scope().
+     *
+     * THE REPORT STYLE (DESIGN.md, the report style) is this page's alone:
+     * SFAF-Report-Style-Guide.md, every class sfaf-cal-, drawn by
+     * admin/css/analytics-report.css. Inside .sfaf-cal-report nothing is a
+     * caladmin component (component-sweep.php's one exception); the controls
+     * around it are.
      */
     private function render_analytics( $user ) {
         $this->chrome_open( $user, 'analytics' );
         $d    = SFAF_Analytics::data( $user->ID, SFAF_Analytics::args( wp_unslash( $_GET ) ) );
         $a    = $d['args'];
+        $t    = $d['totals'];
         $base = $this->url( 'analytics' );
         $q    = function ( $change = array(), $anchor = '' ) use ( $a, $base ) {
             return add_query_arg( SFAF_Analytics::query( $a, $change ), $base ) . $anchor;
         };
-        $count = function ( $n, $unit ) {
-            return number_format_i18n( (int) $n ) . ' ' . ( 'series' === $unit ? 'series' : ( 1 === (int) $n ? 'event' : 'events' ) );
+        $n    = function ( $v ) { return number_format_i18n( (int) $v ); };
+        $dash = "\xE2\x80\x93";
+        // A number that counts up on screen: the final value is in the markup.
+        $num  = function ( $v, $suffix = '', $dec = 0 ) use ( $dash ) {
+            if ( null === $v ) {
+                return '<span>' . esc_html( $dash ) . '</span>';
+            }
+            $shown = number_format_i18n( $v, $dec ) . $suffix;
+            return '<span class="sfaf-cal-count" data-count="' . esc_attr( (string) $v ) . '" data-suffix="' . esc_attr( $suffix ) . '" data-dec="' . (int) $dec . '">' . esc_html( $shown ) . '</span>';
         };
+        $list = function ( $key ) use ( $q ) { return $q( array( 'list' => $key ), '#sfaf-cal-list' ); };
+        $tile = $d['tiles'];
+        $delta = function ( $key ) use ( $tile ) { return $tile[ $key ]['delta'] ? $tile[ $key ]['delta']['text'] : ''; };
+        $kinds = array( 'organizer' => array( 'Organizer', 'Add organizer' ), 'series' => array( 'Series', 'Add series' ), 'category' => array( 'Category', 'Add category' ) );
+        $hidden_view = function ( $skip = array() ) use ( $a ) {
+            foreach ( SFAF_Analytics::query( $a, array( 'list' => '' ) ) as $k => $v ) {
+                if ( ! in_array( $k, $skip, true ) ) {
+                    echo '<input type="hidden" name="' . esc_attr( $k ) . '" value="' . esc_attr( $v ) . '" />';
+                }
+            }
+        };
+        $sections = array(
+            'headline' => 'Headline numbers',
+            'trend'    => 'Trend chart',
+            'group'    => 'series' === $d['table']['kind'] ? 'Attendance by series' : 'Attendance by organizer',
+            'lang'     => 'Language and updates',
+            'came'     => 'How people came',
+            'table'    => 'series' === $d['table']['kind'] ? 'The by-series table' : 'The by-organizer table',
+            'gaps'     => 'Gaps',
+            'events'   => 'Event list',
+        );
+        $trend = $d['trend'];
+        $step  = 'week' === $trend['unit'] ? 'week' : 'month';
         ?>
-        <div class="uc-page-head">
-            <h1>Analytics</h1>
-            <form method="get" action="<?php echo esc_url( $this->url( 'analytics/export' ) ); ?>" class="uc-page-head-actions uc-an-save" data-uc-an-save>
-                <input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( 'uc_portal_analytics' ) ); ?>" />
-                <?php foreach ( SFAF_Analytics::query( $a ) as $k => $v ) : ?>
-                    <input type="hidden" name="<?php echo esc_attr( $k ); ?>" value="<?php echo esc_attr( $v ); ?>" />
-                <?php endforeach; ?>
-                <label class="uc-check uc-an-include">
-                    <input type="checkbox" name="events" value="1" />
-                    <span>Include event list</span>
-                </label>
-                <button type="submit" name="format" value="csv" class="uc-btn">Download CSV</button>
-                <button type="submit" name="format" value="pdf" class="uc-btn uc-btn-primary">Save view as PDF</button>
-            </form>
-        </div>
+        <div class="sfaf-cal-report-wrap" data-sfaf-cal-wrap>
+            <h1 class="sfaf-cal-report-screen-title">Analytics</h1>
 
-        <p class="uc-an-scope" data-uc-an-scope><strong><?php echo esc_html( $d['scope']['label'] ); ?></strong>
-            <span class="uc-muted">&middot; <?php echo esc_html( SFAF_Analytics::RANGES[ $a['range'] ] . ', ' . $d['range'] ); ?></span></p>
+            <?php if ( $a['bad_dates'] ) : ?>
+                <div class="uc-flash uc-flash-error">Choose a From date on or before the To date. This FY is shown.</div>
+            <?php endif; ?>
 
-        <?php if ( $a['bad_dates'] ) : ?>
-            <div class="uc-flash uc-flash-error">Choose a From date on or before the To date. This FY is shown.</div>
-        <?php endif; ?>
-
-        <form method="get" action="<?php echo esc_url( $base ); ?>" class="uc-filters-bar uc-an-controls" data-uc-an-controls>
-            <label class="uc-field">
-                <span class="uc-field-label">Dates</span>
-                <select name="range" data-uc-an-range>
-                    <?php foreach ( SFAF_Analytics::RANGES as $k => $label ) : ?>
-                        <option value="<?php echo esc_attr( $k ); ?>" <?php selected( $a['range'], $k ); ?>><?php echo esc_html( $label ); ?></option>
+            <div class="sfaf-cal-report-controls" data-uc-an-controls>
+                <nav class="sfaf-cal-report-presets" aria-label="Dates">
+                    <?php foreach ( array( 'this_month', 'this_fy', 'last_fy' ) as $r ) : ?>
+                        <a href="<?php echo esc_url( $q( array( 'range' => $r, 'list' => '' ) ) ); ?>"<?php echo $r === $a['range'] ? ' aria-current="page"' : ''; ?>><?php echo esc_html( SFAF_Analytics::RANGES[ $r ] ); ?></a>
                     <?php endforeach; ?>
-                </select>
-            </label>
-            <label class="uc-field uc-an-date">
-                <span class="uc-field-label">From</span>
-                <input type="date" name="from" value="<?php echo esc_attr( $a['from'] ); ?>" data-uc-an-date />
-            </label>
-            <label class="uc-field uc-an-date">
-                <span class="uc-field-label">To</span>
-                <input type="date" name="to" value="<?php echo esc_attr( $a['to'] ); ?>" data-uc-an-date />
-            </label>
-            <?php foreach ( array( 'organizer' => array( 'Organizer', 'All organizers' ), 'series' => array( 'Series', 'All series' ), 'category' => array( 'Category', 'All categories' ) ) as $k => $words ) : ?>
-                <?php if ( $d['choices'][ $k ] ) : ?>
-                    <label class="uc-field">
-                        <span class="uc-field-label"><?php echo esc_html( $words[0] ); ?></span>
-                        <select name="<?php echo esc_attr( $k ); ?>" data-uc-an-filter>
-                            <option value="0"><?php echo esc_html( $words[1] ); ?></option>
-                            <?php foreach ( $d['choices'][ $k ] as $tid => $name ) : ?>
-                                <option value="<?php echo (int) $tid; ?>" <?php selected( (int) $a[ $k ], (int) $tid ); ?>><?php echo esc_html( $name ); ?></option>
-                            <?php endforeach; ?>
-                        </select>
+                </nav>
+                <form method="get" action="<?php echo esc_url( $base ); ?>" class="sfaf-cal-report-dates">
+                    <?php $hidden_view( array( 'range', 'from', 'to' ) ); ?>
+                    <input type="hidden" name="range" value="custom" />
+                    <label class="uc-field uc-an-date">
+                        <span class="uc-field-label">From</span>
+                        <input type="date" name="from" value="<?php echo esc_attr( $a['from'] ); ?>" data-uc-an-date />
                     </label>
-                <?php endif; ?>
-            <?php endforeach; ?>
-            <div class="uc-an-apply"><button class="uc-btn" type="submit">Apply</button></div>
-        </form>
-
-        <?php if ( $d['filters'] ) : ?>
-            <div class="uc-chips uc-an-chips" data-uc-an-chips>
-                <?php foreach ( $d['filters'] as $f ) : ?>
-                    <span class="uc-chip"><?php echo esc_html( $f['label'] . ': ' . $f['name'] ); ?>
-                        <a class="uc-chip-remove" href="<?php echo esc_url( add_query_arg( $f['without'], $base ) ); ?>" aria-label="<?php echo esc_attr( 'Remove ' . strtolower( $f['label'] ) . ' ' . $f['name'] ); ?>">&times;</a></span>
-                <?php endforeach; ?>
-                <a class="uc-an-clear" href="<?php echo esc_url( $q( array( 'organizer' => 0, 'series' => 0, 'category' => 0, 'list' => '' ) ) ); ?>">Clear filters</a>
-            </div>
-        <?php endif; ?>
-
-        <div class="uc-stats uc-an-tiles" data-uc-an-tiles>
-            <?php foreach ( $d['tiles'] as $key => $tile ) : ?>
-                <a class="uc-stat<?php echo $key === $a['list'] ? ' uc-an-tile-on' : ''; ?>" href="<?php echo esc_url( $q( array( 'list' => $tile['list'] ), '#uc-an-list' ) ); ?>" data-uc-an-tile="<?php echo esc_attr( $key ); ?>">
-                    <span class="uc-stat-num"><?php echo esc_html( $tile['value'] ); ?></span>
-                    <span class="uc-stat-label"><?php echo esc_html( $tile['label'] ); ?></span>
-                    <?php if ( $tile['delta'] ) : ?>
-                        <span class="uc-stat-delta"><?php echo esc_html( $tile['delta']['text'] ); ?></span>
-                    <?php endif; ?>
-                </a>
-            <?php endforeach; ?>
-        </div>
-        <?php if ( $d['notes'] ) : ?>
-            <ul class="uc-an-notes">
-                <?php foreach ( $d['notes'] as $note ) : ?>
-                    <li><?php echo esc_html( $note ); ?></li>
-                <?php endforeach; ?>
-            </ul>
-        <?php endif; ?>
-
-        <?php if ( $d['list'] ) : ?>
-            <section class="uc-section" id="uc-an-list" data-uc-an-list="<?php echo esc_attr( $d['list']['key'] ); ?>">
-                <div class="uc-section-head">
-                    <div>
-                        <h2><?php echo esc_html( $d['list']['title'] ); ?></h2>
-                        <p class="uc-section-sub"><?php echo esc_html( $count( count( $d['list']['rows'] ), 'event' ) ); ?></p>
-                    </div>
-                    <a class="uc-btn uc-btn-sm" href="<?php echo esc_url( $q( array( 'list' => '' ) ) ); ?>">Close list</a>
-                </div>
-                <div class="uc-card uc-an-scroll">
-                    <?php $this->render_analytics_list( $d['list'] ); ?>
-                </div>
-            </section>
-        <?php endif; ?>
-
-        <section class="uc-section uc-an-grid" id="uc-an-charts">
-            <div class="uc-section-head"><h2>Attendance</h2></div>
-                <?php foreach ( $d['charts'] as $key => $c ) : ?>
-                    <?php
-                    $max = 0;
-                    foreach ( $c['bars'] as $b ) {
-                        $max = max( $max, (int) $b['value'] );
-                    }
-                    ?>
-                    <div class="uc-card uc-an-chart" data-uc-an-chart="<?php echo esc_attr( $key ); ?>">
-                        <h3><?php echo esc_html( $c['title'] ); ?></h3>
-                        <?php if ( ! $max ) : ?>
-                            <p class="uc-empty">Nothing recorded in this range.</p>
-                        <?php else : ?>
-                            <ol class="uc-an-bars">
-                                <?php foreach ( $c['bars'] as $b ) : ?>
-                                    <?php
-                                    $href = ! empty( $b['href'] ) ? add_query_arg( $b['href'], $base )
-                                        : ( ! empty( $b['list'] ) ? $q( array( 'list' => $b['list'] ), '#uc-an-list' ) : '' );
-                                    $tag  = '' !== $href ? 'a' : 'span';
-                                    $pct  = round( 100 * (int) $b['value'] / $max, 1 );
-                                    ?>
-                                    <li>
-                                        <<?php echo $tag; ?> class="uc-an-bar-row"<?php echo '' !== $href ? ' href="' . esc_url( $href ) . '"' : ''; ?>>
-                                            <span class="uc-an-bar-label"><?php echo esc_html( $b['label'] ); ?></span>
-                                            <span class="uc-an-bar-track" aria-hidden="true"><?php if ( $pct > 0 ) : ?><span class="uc-an-bar" style="width: <?php echo esc_attr( $pct ); ?>%"></span><?php endif; ?></span>
-                                            <span class="uc-an-bar-value"><?php echo esc_html( $b['shown'] ); ?></span>
-                                        </<?php echo $tag; ?>>
-                                    </li>
-                                <?php endforeach; ?>
-                            </ol>
-                        <?php endif; ?>
-                        <?php if ( '' !== $c['note'] ) : ?>
-                            <p class="uc-hint"><?php echo esc_html( $c['note'] ); ?></p>
-                        <?php endif; ?>
-                    </div>
-                <?php endforeach; ?>
-        </section>
-
-        <?php $by = 'series' === $d['table']['kind'] ? 'Series' : 'Organizer'; ?>
-        <section class="uc-section" id="uc-an-table">
-            <div class="uc-section-head"><h2><?php echo esc_html( 'By ' . strtolower( $by ) ); ?></h2></div>
-            <div class="uc-card uc-an-scroll">
-                <?php if ( ! $d['table']['rows'] ) : ?>
-                    <p class="uc-empty">No events were held in this range.</p>
-                <?php else : ?>
-                    <table class="uc-table uc-an-table">
-                        <thead><tr><th><?php echo esc_html( $by ); ?></th><th>Events</th><th>Attended</th><th>Unique people</th><th>Attendance rate</th></tr></thead>
-                        <tbody>
-                            <?php foreach ( $d['table']['rows'] as $r ) : ?>
-                                <tr>
-                                    <td><?php if ( $r['href'] ) : ?><a href="<?php echo esc_url( add_query_arg( $r['href'], $base ) ); ?>"><?php echo esc_html( $r['name'] ); ?></a><?php else : echo esc_html( $r['name'] ); endif; ?></td>
-                                    <td><a href="<?php echo esc_url( $q( array( 'list' => $r['list'] ), '#uc-an-list' ) ); ?>"><?php echo esc_html( number_format_i18n( $r['events'] ) ); ?></a></td>
-                                    <td><?php echo esc_html( number_format_i18n( $r['attended'] ) ); ?></td>
-                                    <td><?php echo esc_html( number_format_i18n( $r['unique'] ) ); ?></td>
-                                    <td><?php echo esc_html( null === $r['rate'] ? "\xE2\x80\x93" : $r['rate'] . '%' ); ?></td>
-                                </tr>
-                            <?php endforeach; ?>
-                        </tbody>
-                    </table>
-                <?php endif; ?>
-            </div>
-        </section>
-
-        <section class="uc-section" id="uc-an-gaps">
-            <div class="uc-section-head"><h2>Gaps to follow up on</h2></div>
-            <div class="uc-card">
-                <table class="uc-table uc-an-gaps">
-                    <tbody>
-                        <?php foreach ( $d['gaps'] as $key => $g ) : ?>
-                            <tr data-uc-an-gap="<?php echo esc_attr( $key ); ?>">
-                                <th scope="row"><?php echo esc_html( $g['label'] ); ?></th>
-                                <td>
-                                    <?php if ( $g['count'] ) : ?>
-                                        <a href="<?php echo esc_url( $q( array( 'list' => $g['list'] ), '#uc-an-list' ) ); ?>"><?php echo esc_html( $count( $g['count'], $g['unit'] ) ); ?></a>
-                                    <?php else : ?>
-                                        <span class="uc-muted">None</span>
-                                    <?php endif; ?>
-                                </td>
-                            </tr>
+                    <label class="uc-field uc-an-date">
+                        <span class="uc-field-label">To</span>
+                        <input type="date" name="to" value="<?php echo esc_attr( $a['to'] ); ?>" data-uc-an-date />
+                    </label>
+                    <div class="sfaf-cal-report-go"><button class="uc-btn" type="submit"<?php echo 'custom' === $a['range'] ? ' aria-current="true"' : ''; ?>>Show these dates</button></div>
+                </form>
+                <form method="get" action="<?php echo esc_url( $base ); ?>" class="sfaf-cal-report-filters" data-sfaf-cal-filters>
+                    <?php $hidden_view( array( 'organizer', 'series', 'category' ) ); ?>
+                    <?php foreach ( $kinds as $k => $words ) : ?>
+                        <?php foreach ( $a[ $k ] as $id ) : ?>
+                            <input type="hidden" name="<?php echo esc_attr( $k ); ?>[]" value="<?php echo (int) $id; ?>" />
                         <?php endforeach; ?>
-                    </tbody>
-                </table>
+                    <?php endforeach; ?>
+                    <?php foreach ( $kinds as $k => $words ) : ?>
+                        <?php $left = array_diff_key( $d['choices'][ $k ], array_flip( $a[ $k ] ) ); ?>
+                        <?php if ( $left ) : ?>
+                            <label class="uc-field">
+                                <span class="uc-field-label"><?php echo esc_html( $words[0] ); ?></span>
+                                <select name="<?php echo esc_attr( $k ); ?>[]" data-sfaf-cal-add="<?php echo esc_attr( $k ); ?>">
+                                    <option value=""><?php echo esc_html( $words[1] ); ?></option>
+                                    <?php foreach ( $left as $tid => $name ) : ?>
+                                        <option value="<?php echo (int) $tid; ?>"><?php echo esc_html( $name ); ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </label>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                    <div class="sfaf-cal-report-go" data-sfaf-cal-apply><button class="uc-btn" type="submit">Add</button></div>
+                </form>
+                <div class="sfaf-cal-report-print">
+                    <form method="get" action="<?php echo esc_url( $this->url( 'analytics/export' ) ); ?>" class="uc-an-save" data-uc-an-save>
+                        <input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( 'uc_portal_analytics' ) ); ?>" />
+                        <?php $hidden_view(); ?>
+                        <label class="uc-check uc-an-include">
+                            <input type="checkbox" name="events" value="1" />
+                            <span>Include event list</span>
+                        </label>
+                        <button type="submit" name="format" value="csv" class="uc-btn">Download CSV</button>
+                    </form>
+                    <button type="button" class="uc-btn uc-btn-primary" data-sfaf-cal-print aria-controls="sfaf-cal-print-panel" aria-expanded="false" hidden>Save view as PDF</button>
+                </div>
             </div>
-        </section>
+
+            <div class="uc-card sfaf-cal-print-panel" id="sfaf-cal-print-panel" data-sfaf-cal-panel hidden>
+                <h2>What to include</h2>
+                <div class="sfaf-cal-print-sets">
+                    <fieldset>
+                        <legend>Sections</legend>
+                        <?php foreach ( $sections as $key => $label ) : ?>
+                            <label class="uc-check"><input type="checkbox" value="<?php echo esc_attr( $key ); ?>" data-sfaf-cal-include<?php checked( 'events' !== $key ); ?> /><span><?php echo esc_html( $label ); ?></span></label>
+                        <?php endforeach; ?>
+                    </fieldset>
+                    <fieldset>
+                        <legend>Trend chart figures</legend>
+                        <?php foreach ( SFAF_Analytics::STATS as $key => $label ) : ?>
+                            <label class="uc-check"><input type="checkbox" value="<?php echo esc_attr( $key ); ?>" data-sfaf-cal-stat-include<?php checked( $a['stat'], $key ); ?> /><span><?php echo esc_html( $label ); ?></span></label>
+                        <?php endforeach; ?>
+                    </fieldset>
+                </div>
+                <p class="uc-hint">Choose Save as PDF as the destination in the print window.</p>
+                <div class="uc-cat-form-actions">
+                    <button type="button" class="uc-btn uc-btn-primary" data-sfaf-cal-print-go>Save as PDF</button>
+                    <button type="button" class="uc-btn" data-sfaf-cal-print-cancel>Cancel</button>
+                </div>
+            </div>
+
+            <article class="sfaf-cal-report" id="sfaf-cal-report" data-sfaf-cal-report>
+                <header class="sfaf-cal-report-head" data-uc-an-scope>
+                    <p class="sfaf-cal-report-kicker"><span>SFAF events calendar</span></p>
+                    <h2>Calendar analytics</h2>
+                    <p class="sfaf-cal-report-range"><?php echo esc_html( SFAF_Analytics::RANGES[ $a['range'] ] . ': ' . $d['range'] ); ?></p>
+                    <?php if ( $d['filters'] ) : ?>
+                        <ul class="sfaf-cal-filters" data-uc-an-chips>
+                            <?php foreach ( $d['filters'] as $f ) : ?>
+                                <li class="sfaf-cal-chip" data-sfaf-cal-chip="<?php echo esc_attr( $f['kind'] . '-' . $f['id'] ); ?>"><?php echo esc_html( $f['label'] . ': ' . $f['name'] ); ?><a class="sfaf-cal-chip-x" href="<?php echo esc_url( add_query_arg( $f['without'], $base ) ); ?>" aria-label="<?php echo esc_attr( 'Remove ' . strtolower( $f['label'] ) . ' ' . $f['name'] ); ?>">&times;</a></li>
+                            <?php endforeach; ?>
+                            <li class="sfaf-cal-filters-clear"><a href="<?php echo esc_url( $q( array( 'organizer' => array(), 'series' => array(), 'category' => array(), 'list' => '' ) ) ); ?>">Clear filters</a></li>
+                        </ul>
+                    <?php endif; ?>
+                </header>
+
+                <?php if ( $d['list'] ) : ?>
+                    <section class="sfaf-cal-report-section" id="sfaf-cal-list" data-uc-an-list="<?php echo esc_attr( $d['list']['key'] ); ?>">
+                        <h3><?php echo esc_html( $d['list']['title'] ); ?></h3>
+                        <p class="sfaf-cal-report-lead"><?php echo esc_html( $n( count( $d['list']['rows'] ) ) . ( 1 === count( $d['list']['rows'] ) ? ' event' : ' events' ) ); ?> <a class="sfaf-cal-close" href="<?php echo esc_url( $q( array( 'list' => '' ) ) ); ?>">Close list</a></p>
+                        <?php $this->render_analytics_list( $d['list'] ); ?>
+                    </section>
+                <?php endif; ?>
+
+                <div class="sfaf-cal-part" data-sfaf-cal-part="headline">
+                    <div class="sfaf-cal-r-hero" data-uc-an-tiles>
+                        <div class="sfaf-cal-r-primary">
+                            <span class="sfaf-cal-tile-n sfaf-cal-r-primary-n"><?php echo $num( $t['attended'] ); // phpcs:ignore -- built and escaped above ?></span>
+                            <a class="sfaf-cal-r-primary-l" href="<?php echo esc_url( $list( 'attended' ) ); ?>" data-uc-an-tile="attended">Total attendance</a>
+                            <span class="sfaf-cal-r-primary-sub"><?php echo esc_html( 'Across ' . $n( $t['held'] ) . ( 1 === (int) $t['held'] ? ' event' : ' events' ) . ( '' !== $delta( 'attended' ) ? ' · ' . $delta( 'attended' ) : '' ) ); ?></span>
+                        </div>
+                        <ul class="sfaf-cal-r-kpis">
+                            <?php
+                            $kpis = array(
+                                'held'   => array( $num( $t['held'] ), '' ),
+                                'unique' => array( $num( $t['unique'] ), '' ),
+                                'rate'   => array( $num( $t['rate'], '%' ), ' sfaf-cal-r-kpi-action' ),
+                            );
+                            ?>
+                            <?php foreach ( $kpis as $key => $k ) : ?>
+                                <li class="sfaf-cal-r-kpi<?php echo esc_attr( $k[1] ); ?>" data-uc-an-tile="<?php echo esc_attr( $key ); ?>">
+                                    <span class="sfaf-cal-tile-n"><?php echo $k[0]; // phpcs:ignore -- built and escaped above ?></span>
+                                    <a class="sfaf-cal-r-kpi-l" href="<?php echo esc_url( $list( $tile[ $key ]['list'] ) ); ?>"><?php echo esc_html( $tile[ $key ]['label'] ); ?></a>
+                                    <span class="sfaf-cal-r-kpi-sub"><?php echo esc_html( $delta( $key ) ); ?></span>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                    <div class="sfaf-cal-r-pair sfaf-cal-meters">
+                        <?php foreach ( $d['splits']['meters'] as $key => $m ) : ?>
+                            <div class="sfaf-cal-meter<?php echo 'action' === $m['tone'] ? ' sfaf-cal-meter-action' : ''; ?>" data-sfaf-cal-meter="<?php echo esc_attr( $key ); ?>" data-sfaf-cal-tip-host>
+                                <p class="sfaf-cal-meter-head"><a href="<?php echo esc_url( $list( $m['list'] ) ); ?>"><?php echo esc_html( $m['label'] ); ?></a><span class="sfaf-cal-meter-n"><?php echo $num( $m['value'], '%' ); // phpcs:ignore -- built and escaped above ?></span></p>
+                                <span class="sfaf-cal-meter-track" role="img" aria-label="<?php echo esc_attr( $m['label'] . ': ' . ( null === $m['value'] ? 'no figure' : $m['value'] . '%' ) ); ?>"><span class="sfaf-cal-meter-fill" style="width: <?php echo esc_attr( (string) (int) $m['value'] ); ?>%"></span></span>
+                                <?php if ( '' !== $delta( $key ) ) : ?><p class="sfaf-cal-meter-sub"><?php echo esc_html( $delta( $key ) ); ?></p><?php endif; ?>
+                                <details class="sfaf-cal-hours-table"><summary>Show as table</summary><div><div><span><?php echo esc_html( $m['label'] ); ?></span><span><?php echo esc_html( null === $m['value'] ? $dash : $m['value'] . '%' ); ?></span></div></div></details>
+                                <span class="sfaf-cal-tip" aria-hidden="true"><?php echo esc_html( $m['label'] . ': ' . ( null === $m['value'] ? $dash : $m['value'] . '%' ) ); ?></span>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                    <div class="sfaf-cal-r-pair">
+                        <?php foreach ( array( 'events', 'messages' ) as $key ) : ?>
+                            <?php $this->render_analytics_split( $d['splits'][ $key ], $key, $list, $num ); ?>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+
+                <section class="sfaf-cal-report-section sfaf-cal-part" id="sfaf-cal-trend" data-sfaf-cal-part="trend">
+                    <h3>The trend, by <?php echo esc_html( $step ); ?></h3>
+                    <nav class="sfaf-cal-report-presets sfaf-cal-stat-picker" aria-label="Figure shown">
+                        <?php foreach ( SFAF_Analytics::STATS as $key => $label ) : ?>
+                            <a href="<?php echo esc_url( $q( array( 'stat' => $key, 'list' => '' ), '#sfaf-cal-trend' ) ); ?>" data-sfaf-cal-stat="<?php echo esc_attr( $key ); ?>"<?php echo $key === $a['stat'] ? ' aria-current="true"' : ''; ?>><?php echo esc_html( $label ); ?></a>
+                        <?php endforeach; ?>
+                    </nav>
+                    <?php if ( ! $trend['steps'] ) : ?>
+                        <p class="sfaf-cal-report-empty">Nothing in this range yet.</p>
+                    <?php endif; ?>
+                    <?php foreach ( $trend['steps'] ? SFAF_Analytics::STATS : array() as $key => $label ) : ?>
+                        <?php
+                        $max = 0;
+                        foreach ( $trend['steps'] as $s ) {
+                            $max = max( $max, (int) $s['values'][ $key ] );
+                        }
+                        $cols  = count( $trend['steps'] );
+                        $grid  = 'grid-template-columns: repeat(' . $cols . ', minmax(0, 1fr))';
+                        $pct   = 'rate' === $key ? '%' : '';
+                        $shown = function ( $v ) use ( $pct, $dash ) { return null === $v ? $dash : number_format_i18n( (int) $v ) . $pct; };
+                        ?>
+                        <div class="sfaf-cal-trend<?php echo $cols > 14 ? ' sfaf-cal-trend-dense' : ''; ?>" data-sfaf-cal-trend="<?php echo esc_attr( $key ); ?>"<?php echo $key === $a['stat'] ? '' : ' hidden'; ?>>
+                            <h4><?php echo esc_html( $label . ', by ' . $step ); ?></h4>
+                            <div class="sfaf-cal-hours" style="<?php echo esc_attr( $grid ); ?>" role="img" aria-label="<?php echo esc_attr( $label . ', by ' . $step . ', ' . $d['range'] ); ?>">
+                                <?php foreach ( $trend['steps'] as $i => $s ) : ?>
+                                    <?php $v = $s['values'][ $key ]; ?>
+                                    <a class="sfaf-cal-hour" href="<?php echo esc_url( add_query_arg( $s['href'], $base ) ); ?>" style="--i: <?php echo (int) $i; ?>" aria-label="<?php echo esc_attr( $s['name'] . ': ' . $shown( $v ) ); ?>" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n"><?php echo null === $v ? esc_html( $dash ) : $num( $v, $pct ); // phpcs:ignore -- built and escaped above ?></span>
+                                        <span class="sfaf-cal-hour-bar" style="height: <?php echo esc_attr( (string) ( $max ? round( 100 * (int) $v / $max, 1 ) : 0 ) ); ?>%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true"><?php echo esc_html( $s['name'] . ': ' . $shown( $v ) ); ?></span>
+                                    </a>
+                                <?php endforeach; ?>
+                            </div>
+                            <div class="sfaf-cal-hours-axis" style="<?php echo esc_attr( $grid ); ?>" aria-hidden="true">
+                                <?php foreach ( $trend['steps'] as $s ) : ?><span><?php echo esc_html( $s['label'] ); ?></span><?php endforeach; ?>
+                            </div>
+                            <details class="sfaf-cal-hours-table">
+                                <summary>Show as table</summary>
+                                <div>
+                                    <?php foreach ( $trend['steps'] as $s ) : ?>
+                                        <div><span><?php echo esc_html( $s['name'] ); ?></span><span><?php echo esc_html( $shown( $s['values'][ $key ] ) ); ?></span></div>
+                                    <?php endforeach; ?>
+                                </div>
+                            </details>
+                        </div>
+                    <?php endforeach; ?>
+                </section>
+
+                <?php $g = $d['charts']['group']; ?>
+                <section class="sfaf-cal-report-section sfaf-cal-part" id="sfaf-cal-group" data-sfaf-cal-part="group" data-uc-an-chart="group">
+                    <h3><?php echo esc_html( $g['title'] ); ?></h3>
+                    <?php $this->render_analytics_bars( $g['bars'], '', $base, $q ); ?>
+                    <?php if ( '' !== $g['note'] ) : ?><p class="sfaf-cal-report-note"><?php echo esc_html( $g['note'] ); ?></p><?php endif; ?>
+                </section>
+
+                <div class="sfaf-cal-r-pair sfaf-cal-part" data-sfaf-cal-part="lang">
+                    <?php foreach ( array( 'lang', 'chose' ) as $key ) : ?>
+                        <?php $c = $d['charts'][ $key ]; ?>
+                        <section class="sfaf-cal-report-section" data-uc-an-chart="<?php echo esc_attr( $key ); ?>">
+                            <h3><?php echo esc_html( $c['title'] ); ?></h3>
+                            <?php $this->render_analytics_bars( $c['bars'], '', $base, $q ); ?>
+                            <?php if ( '' !== $c['note'] ) : ?><p class="sfaf-cal-report-note"><?php echo esc_html( $c['note'] ); ?></p><?php endif; ?>
+                        </section>
+                    <?php endforeach; ?>
+                </div>
+
+                <section class="sfaf-cal-report-section sfaf-cal-part" data-sfaf-cal-part="came" data-uc-an-chart="came">
+                    <h3>How people came</h3>
+                    <div class="sfaf-cal-r-pair">
+                        <?php foreach ( array( 'came', 'returns' ) as $key ) : ?>
+                            <?php $this->render_analytics_split( $d['splits'][ $key ], $key, $list, $num ); ?>
+                        <?php endforeach; ?>
+                    </div>
+                </section>
+
+                <?php $by = 'series' === $d['table']['kind'] ? 'Series' : 'Organizer'; ?>
+                <section class="sfaf-cal-report-section sfaf-cal-r-conversion sfaf-cal-part" id="uc-an-table" data-sfaf-cal-part="table">
+                    <h3><?php echo esc_html( 'By ' . strtolower( $by ) ); ?></h3>
+                    <?php if ( ! $d['table']['rows'] ) : ?>
+                        <p class="sfaf-cal-report-empty">No events were held in this range.</p>
+                    <?php else : ?>
+                        <div class="sfaf-cal-scroll">
+                            <table class="sfaf-cal-conv">
+                                <thead><tr><th scope="col"><?php echo esc_html( $by ); ?></th><th scope="col">Events</th><th scope="col">Attended</th><th scope="col">Unique people</th><th scope="col">Attendance rate</th></tr></thead>
+                                <tbody>
+                                    <?php foreach ( $d['table']['rows'] as $i => $r ) : ?>
+                                        <tr style="--i: <?php echo (int) $i; ?>">
+                                            <th scope="row"><?php if ( $r['href'] ) : ?><a href="<?php echo esc_url( add_query_arg( $r['href'], $base ) ); ?>"><?php echo esc_html( $r['name'] ); ?></a><?php else : echo esc_html( $r['name'] ); endif; ?></th>
+                                            <td><a href="<?php echo esc_url( $list( $r['list'] ) ); ?>"><?php echo $num( $r['events'] ); // phpcs:ignore -- built and escaped above ?></a></td>
+                                            <td><?php echo $num( $r['attended'] ); // phpcs:ignore -- built and escaped above ?></td>
+                                            <td><?php echo $num( $r['unique'] ); // phpcs:ignore -- built and escaped above ?></td>
+                                            <td><span class="sfaf-cal-rate" aria-hidden="true"><span style="width: <?php echo esc_attr( (string) (int) $r['rate'] ); ?>%"></span></span><?php echo $num( $r['rate'], '%' ); // phpcs:ignore -- built and escaped above ?></td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    <?php endif; ?>
+                </section>
+
+                <?php
+                $gaps = array();
+                foreach ( $d['gaps'] as $key => $gp ) {
+                    $gaps[] = array( 'label' => $gp['label'], 'value' => $gp['count'], 'shown' => $n( $gp['count'] ), 'list' => $gp['count'] ? $gp['list'] : null, 'key' => $key );
+                }
+                ?>
+                <section class="sfaf-cal-report-section sfaf-cal-r-gaps sfaf-cal-part" id="uc-an-gaps" data-sfaf-cal-part="gaps">
+                    <h3>Gaps to follow up on</h3>
+                    <?php $this->render_analytics_bars( $gaps, 'gap', $base, $q ); ?>
+                </section>
+
+                <section class="sfaf-cal-report-section sfaf-cal-part sfaf-cal-print-only" data-sfaf-cal-part="events">
+                    <h3>Event list</h3>
+                    <?php
+                    $ev = $d['events'];
+                    $ev['cols'] = array( 'Registered', 'Attended', 'Walk-ins' );
+                    $this->render_analytics_list( $ev );
+                    ?>
+                </section>
+
+                <footer class="sfaf-cal-report-foot">
+                    <p><?php echo esc_html( 'Counted for ' . $d['scope']['label'] . '.' ); ?></p>
+                    <?php foreach ( $d['notes'] as $note ) : ?>
+                        <p><?php echo esc_html( $note ); ?></p>
+                    <?php endforeach; ?>
+                </footer>
+            </article>
+        </div>
         <?php
         $this->chrome_close();
     }
 
-    /** One drill-down list: date, the event linked where it can be, its columns. */
-    private function render_analytics_list( $list ) {
-        if ( ! $list['rows'] ) {
-            echo '<p class="uc-empty">None in this range.</p>';
+    /**
+     * A bar list in the report style: label, bar, count, a highlighted row
+     * with its exact figure, and its "Show as table". $tone: '' yellow,
+     * 'gap' red, 'action' green. A bar with an href narrows the view; one
+     * with a list opens that list.
+     */
+    private function render_analytics_bars( $bars, $tone, $base, $q ) {
+        $max = 0;
+        foreach ( $bars as $b ) {
+            $max = max( $max, (int) $b['value'] );
+        }
+        if ( ! $bars || ( ! $max && 'gap' !== $tone ) ) {
+            echo '<p class="sfaf-cal-report-empty">Nothing recorded in this range.</p>';
             return;
         }
         ?>
-        <table class="uc-table uc-an-table">
-            <thead><tr><th>Date</th><th>Event</th><?php foreach ( $list['cols'] as $c ) : ?><th><?php echo esc_html( $c ); ?></th><?php endforeach; ?></tr></thead>
-            <tbody>
-                <?php foreach ( $list['rows'] as $r ) : ?>
-                    <tr>
-                        <td><?php echo esc_html( sfaf_ap_date( $r['date'], 'short_year' ) ); ?></td>
-                        <td><?php if ( '' !== $r['link'] ) : ?><a href="<?php echo esc_url( $r['link'] ); ?>"><?php echo esc_html( $r['title'] ); ?></a><?php else : echo esc_html( $r['title'] ); endif; ?></td>
-                        <?php foreach ( $r['cells'] as $cell ) : ?><td><?php echo esc_html( $cell ); ?></td><?php endforeach; ?>
-                    </tr>
+        <ol class="sfaf-cal-bars<?php echo '' !== $tone ? ' sfaf-cal-bars-' . esc_attr( $tone ) : ''; ?>">
+            <?php foreach ( array_values( $bars ) as $i => $b ) : ?>
+                <?php
+                $href = ! empty( $b['href'] ) ? add_query_arg( $b['href'], $base )
+                    : ( ! empty( $b['list'] ) ? $q( array( 'list' => $b['list'] ), '#sfaf-cal-list' ) : '' );
+                $pct  = $max ? round( 100 * (int) $b['value'] / $max, 1 ) : 0;
+                ?>
+                <li style="--i: <?php echo (int) $i; ?>"<?php echo isset( $b['key'] ) ? ' data-uc-an-gap="' . esc_attr( $b['key'] ) . '"' : ''; ?> data-sfaf-cal-tip-host>
+                    <span class="sfaf-cal-bar-label"><?php if ( '' !== $href ) : ?><a href="<?php echo esc_url( $href ); ?>"><?php echo esc_html( $b['label'] ); ?></a><?php else : echo esc_html( $b['label'] ); endif; ?></span>
+                    <span class="sfaf-cal-bar-track" aria-hidden="true"><span class="sfaf-cal-bar" style="width: <?php echo esc_attr( (string) $pct ); ?>%"></span></span>
+                    <span class="sfaf-cal-bar-n"><?php echo esc_html( $b['shown'] ); ?></span>
+                    <span class="sfaf-cal-tip" aria-hidden="true"><?php echo esc_html( $b['label'] . ': ' . $b['shown'] ); ?></span>
+                </li>
+            <?php endforeach; ?>
+        </ol>
+        <details class="sfaf-cal-hours-table">
+            <summary>Show as table</summary>
+            <div>
+                <?php foreach ( $bars as $b ) : ?>
+                    <div><span><?php echo esc_html( $b['label'] ); ?></span><span><?php echo esc_html( $b['shown'] ); ?></span></div>
                 <?php endforeach; ?>
-            </tbody>
-        </table>
+            </div>
+        </details>
         <?php
     }
 
     /**
-     * THE VIEW AS A FILE (3.153.0): a PDF or a CSV of exactly the view the
-     * page shows. The person needs calendar access, asked here; what they
+     * Parts of a whole as one split bar: each part in its own color with its
+     * number on it where it fits, and a key under it with every number.
+     */
+    private function render_analytics_split( $split, $key, $list, $num ) {
+        $whole = 0;
+        foreach ( $split['parts'] as $p ) {
+            $whole += (int) $p['value'];
+        }
+        ?>
+        <div class="sfaf-cal-split" data-sfaf-cal-split="<?php echo esc_attr( $key ); ?>">
+            <h4><?php echo esc_html( $split['title'] ); ?></h4>
+            <?php if ( ! $whole ) : ?>
+                <p class="sfaf-cal-report-empty">None in this range.</p>
+            <?php else : ?>
+                <div class="sfaf-cal-split-bar" role="img" aria-label="<?php echo esc_attr( $split['title'] . ': ' . implode( ', ', array_map( function ( $p ) { return $p['label'] . ' ' . number_format_i18n( (int) $p['value'] ); }, $split['parts'] ) ) ); ?>">
+                    <?php foreach ( $split['parts'] as $i => $p ) : ?>
+                        <?php $share = 100 * (int) $p['value'] / $whole; ?>
+                        <?php if ( $p['value'] > 0 ) : ?>
+                            <span class="sfaf-cal-split-part sfaf-cal-split-<?php echo (int) $i; ?>" style="flex-basis: <?php echo esc_attr( (string) round( $share, 2 ) ); ?>%; --i: <?php echo (int) $i; ?>" data-sfaf-cal-tip-host>
+                                <?php if ( $share >= 9 ) : ?><span class="sfaf-cal-split-n"><?php echo esc_html( number_format_i18n( (int) $p['value'] ) ); ?></span><?php endif; ?>
+                                <span class="sfaf-cal-tip" aria-hidden="true"><?php echo esc_html( $p['label'] . ': ' . number_format_i18n( (int) $p['value'] ) . ', ' . round( $share ) . '%' ); ?></span>
+                            </span>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+            <ul class="sfaf-cal-split-key">
+                <?php foreach ( $split['parts'] as $i => $p ) : ?>
+                    <li><span class="sfaf-cal-split-swatch sfaf-cal-split-<?php echo (int) $i; ?>" aria-hidden="true"></span><?php if ( '' !== $p['list'] && $p['value'] ) : ?><a href="<?php echo esc_url( $list( $p['list'] ) ); ?>"><?php echo esc_html( $p['label'] ); ?></a><?php else : echo esc_html( $p['label'] ); endif; ?> <strong><?php echo $num( $p['value'] ); // phpcs:ignore -- built and escaped by the caller ?></strong></li>
+                <?php endforeach; ?>
+            </ul>
+            <?php if ( '' !== $split['note'] ) : ?><p class="sfaf-cal-report-note"><?php echo esc_html( $split['note'] ); ?></p><?php endif; ?>
+            <details class="sfaf-cal-hours-table">
+                <summary>Show as table</summary>
+                <div>
+                    <?php foreach ( $split['parts'] as $p ) : ?>
+                        <div><span><?php echo esc_html( $p['label'] ); ?></span><span><?php echo esc_html( number_format_i18n( (int) $p['value'] ) . ( $whole ? ', ' . round( 100 * (int) $p['value'] / $whole ) . '%' : '' ) ); ?></span></div>
+                    <?php endforeach; ?>
+                </div>
+            </details>
+        </div>
+        <?php
+    }
+
+    /** One list of events: date, the event linked where it can be, its columns. */
+    private function render_analytics_list( $list ) {
+        if ( ! $list['rows'] ) {
+            echo '<p class="sfaf-cal-report-empty">None in this range.</p>';
+            return;
+        }
+        ?>
+        <div class="sfaf-cal-scroll">
+            <table class="sfaf-cal-conv">
+                <thead><tr><th scope="col">Date</th><th scope="col">Event</th><?php foreach ( $list['cols'] as $c ) : ?><th scope="col"><?php echo esc_html( $c ); ?></th><?php endforeach; ?></tr></thead>
+                <tbody>
+                    <?php foreach ( $list['rows'] as $r ) : ?>
+                        <tr>
+                            <td><?php echo esc_html( sfaf_ap_date( $r['date'], 'short_year' ) ); ?></td>
+                            <th scope="row"><?php if ( '' !== $r['link'] ) : ?><a href="<?php echo esc_url( $r['link'] ); ?>"><?php echo esc_html( $r['title'] ); ?></a><?php else : echo esc_html( $r['title'] ); endif; ?></th>
+                            <?php foreach ( $r['cells'] as $cell ) : ?><td><?php echo esc_html( $cell ); ?></td><?php endforeach; ?>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+        <?php
+    }
+
+    /**
+     * THE VIEW AS A FILE (3.153.0): a CSV of exactly the view the page shows.
+     * The PDF is the page printed since 3.154.0 (analytics-report.js), so a
+     * format=pdf address left from 3.153.0 gets the CSV. The person needs calendar access, asked here; what they
      * see is SFAF_Analytics::scope(), which keeps every event to admins and
      * asks the event gate of each event for anybody without team organizers.
      */
@@ -5198,18 +5420,9 @@ class SFAF_Portal {
         }
         $d    = SFAF_Analytics::data( $user->ID, SFAF_Analytics::args( wp_unslash( $_GET ) ) );
         $name = SFAF_Analytics::filename( $d );
-        if ( isset( $_GET['format'] ) && 'csv' === $_GET['format'] ) {
-            $bytes = SFAF_Analytics::csv( $d );
-            header( 'Content-Type: text/csv; charset=utf-8' );
-            header( 'Content-Disposition: attachment; filename="' . $name . '.csv"' );
-        } else {
-            $bytes = SFAF_Analytics::pdf( $d );
-            if ( '' === $bytes ) {
-                wp_die( 'The PDF could not be made: its fonts are missing from the plugin.' );
-            }
-            header( 'Content-Type: application/pdf' );
-            header( 'Content-Disposition: inline; filename="' . $name . '.pdf"' );
-        }
+        $bytes = SFAF_Analytics::csv( $d );
+        header( 'Content-Type: text/csv; charset=utf-8' );
+        header( 'Content-Disposition: attachment; filename="' . $name . '.csv"' );
         header( 'Content-Length: ' . strlen( $bytes ) );
         echo $bytes; // phpcs:ignore WordPress.Security.EscapeOutput -- a file's bytes
         exit;
@@ -5311,6 +5524,9 @@ class SFAF_Portal {
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;display=swap" />
     <link rel="stylesheet" href="<?php echo esc_url( SFAF_PLUGIN_URL . 'public/css/portal.css?ver=' . SFAF_VERSION ); ?>" />
+    <?php if ( 'analytics' === $this->route ) : // The report style, Analytics' alone (3.154.0, DESIGN.md). ?>
+    <link rel="stylesheet" href="<?php echo esc_url( SFAF_PLUGIN_URL . 'admin/css/analytics-report.css?ver=' . SFAF_VERSION ); ?>" />
+    <?php endif; ?>
     <style>:root{--uc-primary:<?php echo esc_html( $primary ); ?>;--uc-accent:<?php echo esc_html( $accent ); ?>;}</style>
     <?php
     /*
@@ -5422,6 +5638,9 @@ class SFAF_Portal {
         }
         ?><script src="<?php echo esc_url( SFAF_PLUGIN_URL . 'public/js/sfaf-email.js?ver=' . SFAF_VERSION ); ?>"></script>
 <script src="<?php echo esc_url( SFAF_PLUGIN_URL . 'public/js/portal.js?ver=' . SFAF_VERSION ); ?>"></script>
+<?php if ( 'analytics' === $this->route ) : ?>
+<script src="<?php echo esc_url( SFAF_PLUGIN_URL . 'admin/js/analytics-report.js?ver=' . SFAF_VERSION ); ?>"></script>
+<?php endif; ?>
 </body></html><?php
     }
 

@@ -19,7 +19,8 @@
  *      except embed.js's EMBED_JS_VERSION line, and the caladmin files in
  *      CALADMIN_ONLY, which no public calendar page loads.
  *
- * BASE is the release compared against: 3.152.0's released commit, ca73d747, for 3.153.0
+ * BASE is the release compared against: 3.153.0's released commit, c9dc2d5d, for 3.154.0
+ * (3.152.0's, ca73d747, for 3.153.0)
  * (3.151.1's, 4db64e22, for 3.152.0)
  * (3.151.0's, b4f779a4, for 3.151.1)
  * (3.150.0's, a1a82ef3, for 3.151.0; 3.149.0's, 4f47a7b3, for 3.150.0)
@@ -70,13 +71,14 @@
  * name, in ALLOWED or ALLOWED_FILES.
  */
 
-const BASE      = 'ca73d747';
-const BASE_NAME = '3.152.0';
+const BASE      = 'c9dc2d5d';
+const BASE_NAME = '3.153.0';
 
 /* Files under public/ and templates/ a release means to change, as path =>
    why. Probe A still compares every embed answer, so none of these can reach
    the embed unseen. */
 const ALLOWED_FILES = array(
+    // None in 3.154.0: Analytics is admin/ (analytics-report.css and .js, the font) and caladmin; portal.css and portal.js only lose 3.153.0's Analytics, CALADMIN_ONLY.
     // None in 3.153.0: Analytics and a team's organizers are portal.css, portal.js and caladmin, CALADMIN_ONLY.
     // None in 3.152.0: Reports, How many attended? and Exclude from reports are portal.css, portal.js and caladmin, CALADMIN_ONLY.
     // 3.151.1 named public/css/calendar.css, a closed day pale pink, faintly striped, and its event times and out-of-month number in Dark Gray.

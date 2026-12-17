@@ -38,6 +38,7 @@ $ALLOWED = array(
     'uc-lc-cancelled'       => 'the word Cancelled above a cancelled event, PROJECT.md 4',
     'uc-portal-me-role'     => 'the access level under the name in caladmin\'s sidebar',
     'uc-groups-label'       => 'the filter bar\'s group label',
+    'sfaf-cal-report-kicker' => 'the kicker on Analytics, on its angled yellow band: SFAF-Report-Style-Guide.md sets it in capitals (DESIGN.md, the report style, 3.154.0)',
     'uc-who-heading'        => 'each column\'s section heading in the organizers and groups panel, on its measured band (calendar.css, 3.93.0): a heading in role, drawn as a <p>',
 );
 
@@ -90,12 +91,18 @@ function cs_capture( $fn ) {
     while ( ob_get_level() > $depth ) { $html = ob_get_clean() . $html; }
     return $html;
 }
-function cs_screen( $method, $args, $get = array() ) {
+function cs_screen( $method, $args, $get = array(), $route = '' ) {
     global $portal;
-    return cs_capture( function () use ( $method, $args, $get ) {
+    // The route, as handle() sets it: head() and foot() load a screen's own files by it (Analytics, 3.154.0).
+    $rp = new ReflectionProperty( 'SFAF_Portal', 'route' );
+    $rp->setAccessible( true );
+    $rp->setValue( $GLOBALS['portal'], $route );
+    $html = cs_capture( function () use ( $method, $args, $get ) {
         $_GET = $get;
         kit_call( 'SFAF_Portal', $method, $GLOBALS['portal'], $args );
     } );
+    $rp->setValue( $GLOBALS['portal'], '' );
+    return $html;
 }
 
 $pages = array(
@@ -116,7 +123,7 @@ $pages = array(
     'caladmin-optins'      => cs_screen( 'render_optins', array( $user ) ),
     'caladmin-email-templates' => cs_screen( 'render_email_templates', array( $user ) ),
     // Analytics (3.153.0; the Reports page in 3.152.0).
-    'caladmin-analytics'   => cs_screen( 'render_analytics', array( $user ) ),
+    'caladmin-analytics'   => cs_screen( 'render_analytics', array( $user ), array(), 'analytics' ),
     /* Added for the component sweep (3.112.1), which reads these pages too.
        Its two closed-day screens came with 3.112.0 and are set aside (3.113.0). */
     'caladmin-series-remove'   => cs_screen( 'render_series_remove', array( $user, 11 ) ),

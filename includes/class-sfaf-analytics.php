@@ -4,7 +4,8 @@
  * page and counts with its calculations: SFAF_Reports::tally() is the one
  * place an event's figures come from. Numbers only: no registrant's name,
  * email or phone is ever in what this returns, on screen, in the CSV or the
- * PDF.
+ * page printed as a PDF (the browser's print since 3.154.0, which also made
+ * each filter several choices and added the trend chart and the splits).
  *
  * WHO SEES WHAT (scope()):
  *   all     a calendar admin: every event, any organizer, series or category
@@ -53,6 +54,17 @@ class SFAF_Analytics {
 
     /** The ranges offered, in the order the select lists them. */
     const RANGES = array( 'this_month' => 'This month', 'this_fy' => 'This FY', 'last_fy' => 'Last FY', 'custom' => 'Custom' );
+
+    /** The trend chart's figures (3.154.0), in the order its picker lists them. */
+    const STATS = array(
+        'attended'   => 'Total attendance',
+        'held'       => 'Events held',
+        'unique'     => 'Unique people',
+        'registered' => 'Registrations',
+        'walkins'    => 'Walk-ins',
+        'rate'       => 'Attendance rate',
+        'messages'   => 'Messages sent',
+    );
 
     /** The drill-down lists' titles, by key. */
     const LISTS = array(
@@ -254,20 +266,47 @@ class SFAF_Analytics {
         if ( ! isset( self::LISTS[ $list ] ) && ! preg_match( '/^(organizer|series)-\d+$|^(organizer|series)-none$/', $list ) ) {
             $list = '';
         }
+        $stat = $get( 'stat' );
         return array(
             'range'     => $range,
             'from'      => $from,
             'to'        => $to,
             'today'     => $today,
-            'organizer' => max( 0, (int) $get( 'organizer' ) ),
-            'series'    => max( 0, (int) $get( 'series' ) ),
-            'category'  => max( 0, (int) $get( 'category' ) ),
+            'organizer' => self::id_list( isset( $in['organizer'] ) ? $in['organizer'] : '' ),
+            'series'    => self::id_list( isset( $in['series'] ) ? $in['series'] : '' ),
+            'category'  => self::id_list( isset( $in['category'] ) ? $in['category'] : '' ),
+            'stat'      => isset( self::STATS[ $stat ] ) ? $stat : 'attended',
             'list'      => $list,
             'events'    => '1' === $get( 'events' ),
             'bad_dates' => $bad,
             // The moment "within 3 days" and "3 days old" are measured from.
             'now'       => time(),
         );
+    }
+
+    /**
+     * A filter's ids, from "12,34", "12", or an array of either (a form's
+     * organizer[]): whole numbers above 0, each once, in order.
+     *
+     * @return int[]
+     */
+    public static function id_list( $v ) {
+        $parts = array();
+        foreach ( (array) $v as $one ) {
+            if ( is_scalar( $one ) ) {
+                $parts = array_merge( $parts, explode( ',', (string) $one ) );
+            }
+        }
+        $out = array();
+        foreach ( $parts as $p ) {
+            $p = trim( $p );
+            if ( preg_match( '/^\d+$/', $p ) && (int) $p > 0 ) {
+                $out[] = (int) $p;
+            }
+        }
+        $out = array_values( array_unique( $out ) );
+        sort( $out );
+        return $out;
     }
 
     /** The query arguments that draw a view, for a link or a form. */
@@ -279,9 +318,13 @@ class SFAF_Analytics {
             $out['to']   = $a['to'];
         }
         foreach ( array( 'organizer', 'series', 'category' ) as $k ) {
-            if ( ! empty( $a[ $k ] ) ) {
-                $out[ $k ] = (int) $a[ $k ];
+            $ids = isset( $a[ $k ] ) ? self::id_list( $a[ $k ] ) : array();
+            if ( $ids ) {
+                $out[ $k ] = implode( ',', $ids );
             }
+        }
+        if ( ! empty( $a['stat'] ) && 'attended' !== $a['stat'] && isset( self::STATS[ $a['stat'] ] ) ) {
+            $out['stat'] = $a['stat'];
         }
         if ( ! empty( $a['list'] ) ) {
             $out['list'] = $a['list'];
@@ -294,15 +337,19 @@ class SFAF_Analytics {
         return add_query_arg( self::query( $a, $change ), SFAF_Portal::link( 'analytics' ) ) . $anchor;
     }
 
-    /** Whether an event matches the view's organizer, series and category. */
+    /**
+     * Whether an event matches the view's filters: any chosen organizer, any
+     * chosen series and any chosen category, each kind left empty matching
+     * everything (3.154.0; one of each until then).
+     */
     private static function matches( $a, $id ) {
-        if ( $a['organizer'] && ! in_array( (int) $a['organizer'], wp_list_pluck( SFAF_Organizers::for_event( $id ), 'term_id' ), false ) ) {
+        if ( $a['organizer'] && ! array_intersect( $a['organizer'], array_map( 'intval', wp_list_pluck( SFAF_Organizers::for_event( $id ), 'term_id' ) ) ) ) {
             return false;
         }
-        if ( $a['series'] && (int) $a['series'] !== SFAF_Series::id_for_event( $id ) ) {
+        if ( $a['series'] && ! in_array( SFAF_Series::id_for_event( $id ), $a['series'], true ) ) {
             return false;
         }
-        if ( $a['category'] && ! in_array( (int) $a['category'], array_map( 'intval', wp_list_pluck( self::terms( $id, SFAF_Categories::TAXONOMY ), 'term_id' ) ), true ) ) {
+        if ( $a['category'] && ! array_intersect( $a['category'], array_map( 'intval', wp_list_pluck( self::terms( $id, SFAF_Categories::TAXONOMY ), 'term_id' ) ) ) ) {
             return false;
         }
         return true;
@@ -348,25 +395,28 @@ class SFAF_Analytics {
      * Messages sent from..to (never after today) about the given events.
      *
      * @param int[] $ids
-     * @return array{email:int,sms:int,whatsapp:int,by:array<int,array>}
+     * @return array{email:int,sms:int,whatsapp:int,by:array<int,array>,days:array<string,int>}
      *         by: event id => array( email, sms, whatsapp )
+     *         days: Y-m-d => every kind sent that day (3.154.0, the trend chart)
      */
     public static function messages( $ids, $from, $to, $today ) {
         global $wpdb;
         $to   = min( $to, $today );
-        $out  = array( 'email' => 0, 'sms' => 0, 'whatsapp' => 0, 'by' => array() );
+        $out  = array( 'email' => 0, 'sms' => 0, 'whatsapp' => 0, 'by' => array(), 'days' => array() );
         if ( $from > $to || ! $ids ) {
             return $out;
         }
         $want = array_fill_keys( array_map( 'intval', $ids ), true );
         $lo   = $from . ' 00:00:00';
         $hi   = $to . ' 23:59:59';
-        $add  = function ( $event, $kind ) use ( &$out, $want ) {
+        $add  = function ( $event, $kind, $at ) use ( &$out, $want ) {
             $event = (int) $event;
             if ( ! isset( $want[ $event ] ) ) {
                 return;
             }
             $out[ $kind ]++;
+            $day = substr( (string) $at, 0, 10 );
+            $out['days'][ $day ] = ( isset( $out['days'][ $day ] ) ? $out['days'][ $day ] : 0 ) + 1;
             if ( ! isset( $out['by'][ $event ] ) ) {
                 $out['by'][ $event ] = array( 'email' => 0, 'sms' => 0, 'whatsapp' => 0 );
             }
@@ -377,14 +427,14 @@ class SFAF_Analytics {
             $lo, $hi
         ) );
         foreach ( $mail as $r ) {
-            $add( $r->event_id, 'email' );
+            $add( $r->event_id, 'email', $r->sent_at );
         }
         $texts = (array) $wpdb->get_results( $wpdb->prepare(
             'SELECT event_id, channel, created_at FROM ' . SFAF_Text_Inbox::table() . " WHERE direction = 'out' AND created_at >= %s AND created_at <= %s",
             $lo, $hi
         ) );
         foreach ( $texts as $r ) {
-            $add( $r->event_id, 'whatsapp' === (string) $r->channel ? 'whatsapp' : 'sms' );
+            $add( $r->event_id, 'whatsapp' === (string) $r->channel ? 'whatsapp' : 'sms', $r->created_at );
         }
         return $out;
     }
@@ -403,10 +453,14 @@ class SFAF_Analytics {
         $scope   = self::scope( $user_id );
         $choices = self::choices( $user_id );
         // A filter outside the person's choices is dropped: the scope only narrows.
-        foreach ( array( 'organizer', 'series', 'category' ) as $k ) {
-            if ( $a[ $k ] && ! isset( $choices[ $k ][ $a[ $k ] ] ) ) {
-                $a[ $k ] = 0;
-            }
+        // Organizers first, because once some are chosen the series offered are
+        // only theirs, and a chosen series outside them goes too (3.154.0).
+        $a['organizer'] = array_values( array_filter( self::id_list( $a['organizer'] ), function ( $id ) use ( $choices ) { return isset( $choices['organizer'][ $id ] ); } ) );
+        if ( $a['organizer'] ) {
+            $choices['series'] = self::series_of( $user_id, $a['organizer'], $choices['series'] );
+        }
+        foreach ( array( 'series', 'category' ) as $k ) {
+            $a[ $k ] = array_values( array_filter( self::id_list( $a[ $k ] ), function ( $id ) use ( $choices, $k ) { return isset( $choices[ $k ][ $id ] ); } ) );
         }
         $ids     = self::event_ids( $a, $user_id );
         $tally   = SFAF_Reports::tally( $ids );
@@ -443,6 +497,8 @@ class SFAF_Analytics {
         }
 
         $d['tiles']  = self::tiles( $d );
+        $d['trend']  = self::trend( $d );
+        $d['splits'] = self::splits( $d );
         $d['charts'] = self::charts( $d, $user_id );
         $d['table']  = self::table( $d, $user_id );
         $d['gaps']   = self::gaps( $d, $user_id );
@@ -452,15 +508,50 @@ class SFAF_Analytics {
         return $d;
     }
 
-    /** The active filters as chips: kind, label, the view without it. */
+    /**
+     * The active filters as chips, one a choice: kind, id, label, name, and
+     * the view without that one choice.
+     */
     private static function filter_chips( $a, $choices ) {
         $out   = array();
         $names = array( 'organizer' => 'Organizer', 'series' => 'Series', 'category' => 'Category' );
         foreach ( $names as $k => $label ) {
-            if ( $a[ $k ] && isset( $choices[ $k ][ $a[ $k ] ] ) ) {
-                $out[] = array( 'kind' => $k, 'label' => $label, 'name' => $choices[ $k ][ $a[ $k ] ], 'without' => self::query( $a, array( $k => 0, 'list' => '' ) ) );
+            $mine = array();
+            foreach ( $a[ $k ] as $id ) {
+                if ( isset( $choices[ $k ][ $id ] ) ) {
+                    $mine[ $id ] = $choices[ $k ][ $id ];
+                }
+            }
+            uasort( $mine, 'strcasecmp' );
+            foreach ( $mine as $id => $name ) {
+                $out[] = array( 'kind' => $k, 'id' => $id, 'label' => $label, 'name' => $name,
+                    'without' => self::query( $a, array( $k => array_values( array_diff( $a[ $k ], array( $id ) ) ), 'list' => '' ) ) );
             }
         }
+        return $out;
+    }
+
+    /**
+     * The series of the chosen organizers' events in a person's scope, out of
+     * the series they may choose: what the series list offers once organizers
+     * are chosen.
+     *
+     * @param int[]              $organizers
+     * @param array<int,string>  $offered
+     * @return array<int,string>
+     */
+    private static function series_of( $user_id, $organizers, $offered ) {
+        $out = array();
+        foreach ( self::scope_ids( $user_id ) as $id ) {
+            $sid = SFAF_Series::id_for_event( $id );
+            if ( ! $sid || ! isset( $offered[ $sid ] ) || isset( $out[ $sid ] ) ) {
+                continue;
+            }
+            if ( array_intersect( $organizers, array_map( 'intval', wp_list_pluck( SFAF_Organizers::for_event( $id ), 'term_id' ) ) ) ) {
+                $out[ $sid ] = $offered[ $sid ];
+            }
+        }
+        uasort( $out, 'strcasecmp' );
         return $out;
     }
 
@@ -507,6 +598,12 @@ class SFAF_Analytics {
             'here' => $p['here_pct'], 'email' => $pm['email'], 'sms' => $pm['sms'], 'whatsapp' => $pm['whatsapp'],
         );
         $since = array( 'email' => $d['since']['email'], 'sms' => $d['since']['text'], 'whatsapp' => $d['since']['text'] );
+        // No figure last FY (3.154.0): the same period counted no events at all,
+        // or nothing a figure is counted from: attendance needs attendance
+        // recorded, unique people and walk-ins a check-in by name.
+        $none  = 0 === (int) $p['held'] + (int) $p['canceled'] + (int) $p['upcoming'];
+        $named = (int) $p['known'] - (int) $p['entered'];
+        $basis = array( 'attended' => (int) $p['known'], 'average' => (int) $p['known'], 'unique' => $named, 'walkins' => $named );
         foreach ( $out as $k => $tile ) {
             // A message count from before its record began is not a number to compare with.
             if ( isset( $since[ $k ] ) && ( '' === $since[ $k ] || $since[ $k ] > $d['prev']['from'] ) ) {
@@ -514,7 +611,7 @@ class SFAF_Analytics {
                 continue;
             }
             $was = $before[ $k ];
-            if ( null === $tile['raw'] || null === $was ) {
+            if ( null === $tile['raw'] || null === $was || $none || ( isset( $basis[ $k ] ) && ! $basis[ $k ] ) ) {
                 $out[ $k ]['delta'] = array( 'text' => 'No figure for last FY', 'raw' => null );
                 continue;
             }
@@ -535,9 +632,123 @@ class SFAF_Analytics {
     }
 
     /**
-     * The five charts. Each: title, bars (label, value, shown, href or list),
-     * and optional note. Attendance by organizer becomes by series once an
-     * organizer is chosen.
+     * The trend chart (3.154.0): a step a month, or a week for This month
+     * (Monday to Sunday, cut at the month's ends), up to today. Each step:
+     * from, to, label (the axis), name (in full), the view of that step
+     * alone, and its figure for every one of STATS. A range of more than 36
+     * months keeps only the months with something in them.
+     *
+     * @return array{unit:string,steps:array}
+     */
+    private static function trend( $d ) {
+        $a     = $d['args'];
+        $last  = min( $a['to'], $a['today'] );
+        $spans = array();
+        if ( 'this_month' === $a['range'] ) {
+            $unit = 'week';
+            for ( $s = $a['from']; $s <= $last && count( $spans ) < 7; ) {
+                $ts  = strtotime( $s . ' 12:00:00' );
+                $end = min( date( 'Y-m-d', $ts + ( 7 - (int) date( 'N', $ts ) ) * DAY_IN_SECONDS ), $a['to'] );
+                $spans[] = array( $s, $end );
+                $s = date( 'Y-m-d', strtotime( $end . ' 12:00:00 +1 day' ) );
+            }
+        } else {
+            $unit = 'month';
+            for ( $m = self::month_of( $a['from'] ); $m <= self::month_of( $last ) && count( $spans ) < 120; $m = date( 'Y-m', strtotime( $m . '-01 12:00:00 +1 month' ) ) ) {
+                $spans[] = array( max( $m . '-01', $a['from'] ), min( date( 'Y-m-t', strtotime( $m . '-01 12:00:00' ) ), $a['to'] ) );
+            }
+        }
+        $days  = $d['msgs']['days'];
+        $steps = array();
+        foreach ( $spans as $span ) {
+            list( $from, $to ) = $span;
+            $v      = array_fill_keys( array_keys( self::STATS ), 0 );
+            $people = array();
+            $ahead  = 0;
+            $came   = 0;
+            foreach ( $d['tally']['events'] as $e ) {
+                if ( 'held' !== $e['state'] || $e['date'] < $from || $e['date'] > $to ) {
+                    continue;
+                }
+                $v['held']++;
+                $v['attended']   += (int) $e['attended'];
+                $v['registered'] += (int) $e['registered'];
+                $v['walkins']    += (int) $e['walkins'];
+                foreach ( $e['people'] as $p ) {
+                    $people[ $p ] = true;
+                }
+                if ( 'name' === $e['how'] ) {
+                    $ahead += (int) $e['registered'];
+                    $came  += (int) $e['came'];
+                }
+            }
+            $v['unique'] = count( $people );
+            $v['rate']   = $ahead ? (int) round( 100 * $came / $ahead ) : null;
+            foreach ( $days as $day => $n ) {
+                if ( $day >= $from && $day <= $to ) {
+                    $v['messages'] += (int) $n;
+                }
+            }
+            if ( 'week' === $unit ) {
+                $label = sfaf_ap_date( $from, 'short' ) . "\xE2\x80\x93" . sfaf_ap_date( $to, substr( $from, 0, 7 ) === substr( $to, 0, 7 ) ? 'daynum' : 'short' );
+                $name  = $label . ', ' . substr( $to, 0, 4 );
+            } else {
+                $label = sfaf_ap_date( $from, 'month' );
+                $name  = sfaf_ap_date( $from, 'month_year' );
+            }
+            $steps[] = array(
+                'from'   => $from,
+                'to'     => $to,
+                'label'  => $label,
+                'name'   => $name,
+                'href'   => self::query( $a, array( 'range' => 'custom', 'from' => $from, 'to' => $to, 'list' => '' ) ),
+                'values' => $v,
+            );
+        }
+        if ( count( $steps ) > 36 ) {
+            $steps = array_values( array_filter( $steps, function ( $s ) { return $s['values']['held'] || $s['values']['messages']; } ) );
+        }
+        return array( 'unit' => $unit, 'steps' => $steps );
+    }
+
+    /**
+     * The parts of a whole (3.154.0), each drawn as one split bar with its
+     * numbers: label, value, list. And the two meters, a share out of 100.
+     *
+     * @return array{events:array,came:array,messages:array,returns:array,meters:array}
+     */
+    private static function splits( $d ) {
+        $t     = $d['totals'];
+        $m     = $d['msgs'];
+        $walk  = 0;
+        $named = 0;
+        foreach ( $d['tally']['events'] as $e ) {
+            if ( 'held' === $e['state'] && 'name' === $e['how'] ) {
+                $walk  += (int) $e['walkins'];
+                $named += (int) $e['attended'];
+            }
+        }
+        $part = function ( $label, $value, $list = '' ) { return array( 'label' => $label, 'value' => (int) $value, 'list' => $list ); };
+        $back = max( 0, $named - (int) $t['unique'] );
+        return array(
+            'events'   => array( 'title' => 'Events', 'parts' => array( $part( 'Held', $t['held'], 'held' ), $part( 'Canceled', $t['canceled'], 'canceled' ) ), 'note' => '' ),
+            'came'     => array( 'title' => 'Registered and walk-ins', 'parts' => array( $part( 'Registered', $t['rate_in'], 'rate' ), $part( 'Walk-ins', $walk, 'walkins' ) ),
+                'note' => $t['entered'] ? 'People counted as a number are not in this split.' : '' ),
+            'messages' => array( 'title' => 'Messages sent', 'parts' => array( $part( 'Emails', $m['email'], 'email' ), $part( 'Texts', $m['sms'], 'sms' ), $part( 'WhatsApp messages', $m['whatsapp'], 'whatsapp' ) ), 'note' => '' ),
+            'returns'  => array( 'title' => 'Unique people and return visits', 'parts' => array( $part( 'Unique people', $t['unique'], 'unique' ), $part( 'Return visits', $back, 'unique' ) ),
+                'note' => $t['unique'] ? number_format_i18n( $named / $t['unique'], 1 ) . ' visits a person, from attendance checked in by name.' : '' ),
+            'meters'   => array(
+                'rate' => array( 'label' => 'Attendance rate', 'value' => $t['rate'], 'list' => 'rate', 'tone' => 'action' ),
+                'here' => array( 'label' => 'Taking RSVPs here', 'value' => $t['here_pct'], 'list' => 'here', 'tone' => '' ),
+            ),
+        );
+    }
+
+    /**
+     * The bar charts. Each: title, bars (label, value, shown, href or list),
+     * and optional note. Attendance is by organizer, a bar per chosen one, or
+     * by series once series are chosen (3.154.0). 'month' is the CSV's; the
+     * page draws the trend in its place.
      */
     private static function charts( $d, $user_id ) {
         $a  = $d['args'];
@@ -641,15 +852,20 @@ class SFAF_Analytics {
     }
 
     /**
-     * Held events grouped by organizer, or by series once an organizer is
-     * chosen: events, attended, unique people, rate, and the ids behind each.
+     * Held events grouped: a row per chosen series once series are chosen,
+     * else a row per chosen organizer, else a row per organizer with No
+     * organizer last (3.154.0; by series once an organizer was chosen, until
+     * then). Each: events, attended, unique people, rate, the ids behind it.
      *
      * @return array{kind:string,rows:array,shared:bool}
      */
     private static function groups( $d, $user_id ) {
         $a       = $d['args'];
-        $kind    = $a['organizer'] ? 'series' : 'organizer';
+        $kind    = $a['series'] ? 'series' : 'organizer';
         $choices = $d['choices'][ $kind ];
+        if ( $a[ $kind ] ) {
+            $choices = array_intersect_key( $choices, array_flip( $a[ $kind ] ) );
+        }
         $acc     = array();
         $shared  = false;
         foreach ( $d['tally']['events'] as $id => $e ) {
@@ -658,8 +874,10 @@ class SFAF_Analytics {
             }
             $keys = array();
             if ( 'series' === $kind ) {
-                $sid    = SFAF_Series::id_for_event( $id );
-                $keys[] = $sid && isset( $choices[ $sid ] ) ? $sid : 0;
+                $sid = SFAF_Series::id_for_event( $id );
+                if ( $sid && isset( $choices[ $sid ] ) ) {
+                    $keys[] = $sid;
+                }
             } else {
                 $orgs = SFAF_Organizers::for_event( $id );
                 foreach ( $orgs as $o ) {
@@ -670,7 +888,7 @@ class SFAF_Analytics {
                 if ( count( $keys ) > 1 ) {
                     $shared = true;
                 }
-                if ( ! $keys && ! $orgs ) {
+                if ( ! $keys && ! $orgs && ! $a['organizer'] ) {
                     $keys[] = 0;
                 }
             }
@@ -1101,6 +1319,27 @@ class SFAF_Analytics {
         foreach ( $d['tiles'] as $tile ) {
             $put( array( $tile['label'], null === $tile['raw'] ? '' : str_replace( ',', '', (string) $tile['raw'] ), $tile['delta'] ? ( null === $tile['delta']['raw'] ? $tile['delta']['text'] : $tile['delta']['raw'] ) : '' ) );
         }
+        if ( $d['trend']['steps'] ) {
+            $put( array() );
+            $put( array_merge( array( 'week' === $d['trend']['unit'] ? 'Week' : 'Month' ), array_values( self::STATS ) ) );
+            foreach ( $d['trend']['steps'] as $st ) {
+                $row = array( $st['name'] );
+                foreach ( array_keys( self::STATS ) as $k ) {
+                    $row[] = null === $st['values'][ $k ] ? '' : $st['values'][ $k ] . ( 'rate' === $k ? '%' : '' );
+                }
+                $put( $row );
+            }
+        }
+        foreach ( $d['splits'] as $key => $sp ) {
+            if ( 'meters' === $key ) {
+                continue;
+            }
+            $put( array() );
+            $put( array( $sp['title'] ) );
+            foreach ( $sp['parts'] as $p ) {
+                $put( array( $p['label'], $p['value'] ) );
+            }
+        }
         foreach ( $d['charts'] as $c ) {
             $put( array() );
             $put( array( $c['title'] ) );
@@ -1141,200 +1380,5 @@ class SFAF_Analytics {
         $out = stream_get_contents( $fh );
         fclose( $fh );
         return (string) $out;
-    }
-
-    /**
-     * The PDF of the view, or '' when its fonts are missing. Branded as
-     * SFAF_Event_Report: the logo, Montserrat, Dark Gray, the muted gray, and
-     * teal as a shape; a bar is the darkened teal, which clears 3:1 on white.
-     */
-    public static function pdf( $d ) {
-        $dir = __DIR__ . '/report/';
-        $pdf = new SFAF_PDF();
-        if ( ! $pdf->add_font( 'r', $dir . 'Montserrat-Regular.ttf' ) || ! $pdf->add_font( 'b', $dir . 'Montserrat-Bold.ttf' ) ) {
-            return '';
-        }
-        $logo   = $pdf->add_png( 'logo', $dir . 'sfaf-logo.png' );
-        $INK    = SFAF_Event_Report::INK;
-        $MUT    = SFAF_Event_Report::MUTED;
-        $BAR    = '#0E7680';
-        $M      = SFAF_Event_Report::M;
-        $L      = $M;
-        $R      = SFAF_PDF::W - $M;
-        $W      = $R - $L;
-        $bottom = SFAF_PDF::H - $M - 18;
-        $pdf->add_page();
-        $y    = $M;
-        $room = function ( $need ) use ( &$y, $pdf, $bottom, $M ) {
-            if ( $y + $need > $bottom ) {
-                $pdf->add_page();
-                $y = $M;
-            }
-        };
-
-        /* ---- The head: who, when, which filters. ---- */
-        if ( $logo ) {
-            $lw = 150;
-            $pdf->image( 'logo', $L, $y, $lw, $lw / $pdf->ratio( 'logo' ) );
-            $y += $lw / $pdf->ratio( 'logo' ) + 24;
-        }
-        $pdf->text( $L, $y + $pdf->cap( 'b', 9 ), 'ANALYTICS', 'b', 9, $MUT );
-        $y += 22;
-        foreach ( $pdf->wrap( 'b', 22, $d['scope']['label'], $W ) as $line ) {
-            $y += 27;
-            $pdf->text( $L, $y, $line, 'b', 22, $INK );
-        }
-        $y += 23;
-        $pdf->text( $L, $y, self::RANGES[ $d['args']['range'] ] . ', ' . $d['range'], 'r', 11, $INK );
-        foreach ( $pdf->wrap( 'r', 10, self::filters_line( $d ), $W ) as $line ) {
-            $y += 15;
-            $pdf->text( $L, $y, $line, 'r', 10, $INK );
-        }
-        $y += 14;
-        $pdf->rect( $L, $y, $W, 2, SFAF_Event_Report::TEAL );
-        $y += 18;
-
-        /* ---- Twelve tiles, four to a row. ---- */
-        $gap = 10;
-        $tw  = ( $W - 3 * $gap ) / 4;
-        $th  = $d['prev'] ? 66 : 52;
-        $i   = 0;
-        foreach ( $d['tiles'] as $tile ) {
-            $tx = $L + ( $i % 4 ) * ( $tw + $gap );
-            $ty = $y + intdiv( $i, 4 ) * ( $th + $gap );
-            $pdf->rect( $tx, $ty, $tw, $th, SFAF_Event_Report::TINT );
-            $ls = $pdf->width( 'r', 8, $tile['label'] ) > $tw - 16 ? 7 : 8;
-            $pdf->text( $tx + 8, $ty + 16, $pdf->fit( 'r', $ls, $tile['label'], $tw - 16 ), 'r', $ls, $MUT );
-            $pdf->text( $tx + 8, $ty + 39, $pdf->fit( 'b', 17, $tile['value'], $tw - 16 ), 'b', 17, $INK );
-            if ( $tile['delta'] ) {
-                $pdf->text( $tx + 8, $ty + 56, $pdf->fit( 'r', 7, $tile['delta']['text'], $tw - 16 ), 'r', 7, $MUT );
-            }
-            $i++;
-        }
-        $y += 3 * $th + 2 * $gap + 18;
-        foreach ( $d['notes'] as $note ) {
-            foreach ( $pdf->wrap( 'r', 8.5, $note, $W ) as $line ) {
-                $room( 12 );
-                $pdf->text( $L, $y, $line, 'r', 8.5, $MUT );
-                $y += 12;
-            }
-        }
-        $y += 12;
-
-        /* ---- The charts, as bars. ---- */
-        $lw = $W * 0.34;
-        $vw = $W * 0.22;
-        $bw = $W - $lw - $vw - 16;
-        foreach ( $d['charts'] as $c ) {
-            $room( 40 );
-            $pdf->text( $L, $y + 12, $c['title'], 'b', 11, $INK );
-            $y += 22;
-            $max = 0;
-            foreach ( $c['bars'] as $b ) {
-                $max = max( $max, (int) $b['value'] );
-            }
-            if ( ! $c['bars'] ) {
-                $pdf->text( $L, $y + 10, 'Nothing to show for this range.', 'r', 9, $MUT );
-                $y += 16;
-            }
-            foreach ( $c['bars'] as $b ) {
-                $room( 16 );
-                $pdf->text( $L, $y + 10, $pdf->fit( 'r', 8.5, $b['label'], $lw - 8 ), 'r', 8.5, $INK );
-                $len = $max ? $bw * (int) $b['value'] / $max : 0;
-                if ( $len > 0 ) {
-                    $pdf->rect( $L + $lw, $y + 2, max( 1, $len ), 9, $BAR );
-                }
-                $pdf->text( $L + $lw + $bw + 8, $y + 10, $pdf->fit( 'r', 8.5, $b['shown'], $vw - 8 ), 'r', 8.5, $INK );
-                $y += 15;
-            }
-            if ( '' !== $c['note'] ) {
-                $room( 12 );
-                $pdf->text( $L, $y + 9, $pdf->fit( 'r', 8, $c['note'], $W ), 'r', 8, $MUT );
-                $y += 13;
-            }
-            $y += 12;
-        }
-
-        /* ---- A table: header, then rows, a fresh header on each new page. ---- */
-        $table = function ( $title, $heads, $shares, $rows ) use ( &$y, $pdf, $room, $L, $W, $INK, $MUT, $M ) {
-            $cols = array();
-            $x    = $L;
-            foreach ( $shares as $s ) {
-                $cols[] = array( $x, $W * $s );
-                $x     += $W * $s;
-            }
-            $head = function () use ( &$y, $pdf, $cols, $heads, $L, $W, $MUT ) {
-                foreach ( $cols as $i => $c ) {
-                    $pdf->text( $c[0], $y + 14, $pdf->fit( 'b', 8.5, $heads[ $i ], $c[1] - 6 ), 'b', 8.5, $MUT );
-                }
-                $pdf->line( $L, $y + 20, $L + $W, $y + 20, SFAF_Event_Report::RULE, 0.75 );
-                $y += 20;
-            };
-            $room( 60 );
-            $pdf->text( $L, $y + 12, $title, 'b', 11, $INK );
-            $y += 16;
-            $head();
-            if ( ! $rows ) {
-                $pdf->text( $L, $y + 16, 'None in this range.', 'r', 9.5, $MUT );
-                $y += 24;
-            }
-            foreach ( $rows as $r ) {
-                if ( $y + 22 > SFAF_PDF::H - $M - 18 ) {
-                    $pdf->add_page();
-                    $y = $M;
-                    $head();
-                }
-                foreach ( $cols as $i => $c ) {
-                    $pdf->text( $c[0], $y + 15, $pdf->fit( 'r', 9, (string) $r[ $i ], $c[1] - 6 ), 'r', 9, $INK );
-                }
-                $y += 22;
-                $pdf->line( $L, $y, $L + $W, $y, SFAF_Event_Report::RULE, 0.5 );
-            }
-            $y += 18;
-        };
-
-        $rows = array();
-        foreach ( $d['table']['rows'] as $r ) {
-            $rows[] = array( $r['name'], self::n( $r['events'] ), self::n( $r['attended'] ), self::n( $r['unique'] ), null === $r['rate'] ? "\xE2\x80\x93" : $r['rate'] . '%' );
-        }
-        $table( 'series' === $d['table']['kind'] ? 'By series' : 'By organizer',
-            array( 'series' === $d['table']['kind'] ? 'Series' : 'Organizer', 'Events', 'Attended', 'Unique people', 'Attendance rate' ),
-            array( 0.40, 0.12, 0.14, 0.17, 0.17 ), $rows );
-
-        $rows = array();
-        foreach ( $d['gaps'] as $g ) {
-            $rows[] = array( $g['label'], self::n( $g['count'] ) . ' ' . ( 'series' === $g['unit'] ? 'series' : ( 1 === $g['count'] ? 'event' : 'events' ) ) );
-        }
-        $table( 'Gaps to follow up on', array( 'Gap', 'Count' ), array( 0.7, 0.3 ), $rows );
-
-        $listed = function ( $l ) {
-            $rows = array();
-            foreach ( $l['rows'] as $r ) {
-                $rows[] = array_merge( array( sfaf_ap_date( $r['date'], 'short_year' ), $r['title'] ), $r['cells'] );
-            }
-            $n      = count( $l['cols'] );
-            $shares = array_merge( array( 0.15, $n ? 0.85 - 0.14 * $n : 0.85 ), array_fill( 0, $n, 0.14 ) );
-            return array( array_merge( array( 'Date', 'Event' ), $l['cols'] ), $shares, $rows );
-        };
-        if ( $d['list'] ) {
-            list( $h, $s, $r ) = $listed( $d['list'] );
-            $table( $d['list']['title'], $h, $s, $r );
-        }
-        if ( $d['args']['events'] ) {
-            list( $h, $s, $r ) = $listed( $d['events'] );
-            $table( 'Events held', $h, $s, $r );
-        }
-
-        /* ---- Every page's foot. ---- */
-        $made  = 'Created ' . sfaf_ap_date( current_time( 'Y-m-d' ), 'full' );
-        $pages = $pdf->page_count();
-        for ( $p = 0; $p < $pages; $p++ ) {
-            $pdf->to_page( $p );
-            $fy = SFAF_PDF::H - $M + 18;
-            $pdf->text( $L, $fy, $pdf->fit( 'r', 8, $made . ' · Analytics · ' . $d['scope']['label'], $W - 80 ), 'r', 8, $MUT );
-            $pg = 'Page ' . ( $p + 1 ) . ' of ' . $pages;
-            $pdf->text( $R - $pdf->width( 'r', 8, $pg ), $fy, $pg, 'r', 8, $MUT );
-        }
-        return $pdf->output( 'Analytics: ' . $d['scope']['label'] );
     }
 }

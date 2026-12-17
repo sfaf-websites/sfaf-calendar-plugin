@@ -5888,51 +5888,10 @@ body.uc-modal-open { overflow: hidden; }
 .uc-walkin .uc-dialog-actions .uc-btn { min-height: 44px; }
 .uc-report-ask .uc-report-form { display: flex; flex-direction: column; gap: 4px; }
 
-/* ---- Analytics (3.153.0), and How many attended? (3.152.0) ------------------ */
-/* Built from the dashboard's .uc-stats tiles, the filter bar, .uc-chips,
-   .uc-table and .uc-card. Twelve tiles take the page title step, 24/800. */
-.uc-an-scope { margin: -10px 0 16px; font-size: 14px; }
-.uc-an-save .uc-check { margin: 0; }
-.uc-an-controls { align-items: flex-end; }
-.uc-an-controls .uc-field { flex: 1 1 150px; min-width: 0; margin-bottom: 0; }
-.uc-an-controls .uc-an-date { flex-basis: 140px; }
-.uc-an-controls select, .uc-an-controls input[type="date"] { width: 100%; min-width: 0; }
-.uc-an-chips { align-items: center; margin: -6px 0 18px; }
-.uc-an-chips .uc-chip-remove { text-decoration: none; }
-.uc-an-clear { font-size: 13px; font-weight: 600; color: var(--uc-accent-text); }
-.uc-an-tiles { margin-bottom: 12px; }
-.uc-an-tiles .uc-stat { padding: 16px 12px; }
-.uc-an-tiles .uc-stat-num { font-size: 24px; }
-.uc-an-tiles .uc-stat-label { display: block; }
-.uc-stat-delta { display: block; margin-top: 4px; font-size: 12px; color: var(--p-muted); }
-.uc-an-tiles .uc-an-tile-on { border-color: var(--uc-accent-text); box-shadow: inset 0 0 0 1px var(--uc-accent-text); }
-.uc-an-notes { margin: 0 0 28px; padding-left: 18px; font-size: 12px; color: var(--p-muted); }
-.uc-an-notes li + li { margin-top: 2px; }
-.uc-an-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; }
-.uc-an-grid .uc-card { margin-bottom: 0; }
-.uc-an-grid > .uc-section-head { grid-column: 1 / -1; margin-bottom: 0; }
-.uc-an-bars { list-style: none; margin: 0; padding: 0; }
-.uc-an-bars li + li { margin-top: 6px; }
-.uc-an-bar-row { display: grid; grid-template-columns: minmax(0, 38%) minmax(40px, 1fr) auto; align-items: center;
-    gap: 10px; font-size: 13px; color: var(--p-text); text-decoration: none; }
-a.uc-an-bar-row:hover .uc-an-bar-label { text-decoration: underline; }
-a.uc-an-bar-row:focus-visible { outline: 2px solid var(--uc-accent-text); outline-offset: 2px; border-radius: 4px; }
-.uc-an-bar-label { overflow-wrap: anywhere; }
-.uc-an-bar-track { display: block; height: 10px; border-radius: 99px; background: var(--p-bg); overflow: hidden; }
-.uc-an-bar { display: block; height: 100%; min-width: 2px; border-radius: 99px; background: var(--uc-accent-text); }
-.uc-an-bar-value { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
-.uc-an-scroll { overflow-x: auto; }
-.uc-an-table td, .uc-an-gaps td { font-variant-numeric: tabular-nums; }
-.uc-an-gaps th { text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 400; color: var(--p-text);
-    border-bottom: 1px solid var(--p-border); }
-.uc-an-gaps tr:last-child th { border-bottom: none; }
-.uc-an-gaps td { text-align: right; white-space: nowrap; }
+/* ---- A team's organizers (3.153.0), and How many attended? (3.152.0) ------- */
+/* Analytics is drawn in the report style since 3.154.0: admin/css/analytics-report.css. */
 .uc-team-organizers-form { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--p-border); }
 .uc-team-organizers-form .uc-team-actions { margin-top: 10px; }
-@media (max-width: 600px) {
-    .uc-an-table th, .uc-an-table td { padding: 8px 6px; }
-    .uc-an-bar-row { grid-template-columns: minmax(0, 44%) minmax(32px, 1fr) auto; gap: 8px; }
-}
 .uc-attendance-box { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--p-border); }
 .uc-attendance-box .uc-field { max-width: 220px; margin-bottom: 0; }
 .uc-attendance-box .uc-attendance-actions { justify-content: flex-start; margin-top: 10px; padding-top: 0; border-top: 0; }

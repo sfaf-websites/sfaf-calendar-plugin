@@ -161,7 +161,7 @@ t( 'F: where each figure came from', array( SFAF_Attendance::figure( $E1 )['how'
 $org = an( $admin, array( 'organizer' => $O1 ) );
 t( 'F: an organizer report reads the organizer, an admin\'s every event', $org['totals']['held'], 6 );
 $gone = an( $admin, array( 'series' => 99999 ) );
-t( 'F: a series that is gone filters nothing and shows no chip', array( $gone['args']['series'], $gone['filters'] ), array( 0, array() ) );
+t( 'F: a series that is gone filters nothing and shows no chip', array( $gone['args']['series'], $gone['filters'] ), array( array(), array() ) ); // a list of ids from 3.154.0
 
 /* ======================================================================== Y */
 t( 'PLANT Y.1: This FY in December', SFAF_Reports::fiscal_year( 'this', '2026-12-15' ), array( '2026-07-01', '2027-06-30' ) );
@@ -177,7 +177,7 @@ t( 'A: an admin is offered every one', array( count( $all['series'] ), count( $a
 $mine = an( $ed, array( 'organizer' => $O1 ) );
 t( 'PLANT A.2: their report on a shared organizer counts their own events only', array( $mine['totals']['held'], array_column( $mine['tally']['rows'], 'title' ) ), array( 1, array( 'Ed\'s own' ) ) );
 $not = an( $ed, array( 'series' => $S1 ) );
-t( 'A: a series with none of theirs is not applied: their own events, no more', array( $not['args']['series'], $not['totals']['held'] ), array( 0, 1 ) );
+t( 'A: a series with none of theirs is not applied: their own events, no more', array( $not['args']['series'], $not['totals']['held'] ), array( array(), 1 ) ); // a list of ids from 3.154.0
 
 /* ======================================================================== D */
 $E13 = ev( 'Past, nobody', -2, array( '_uc_rsvp_enabled' => '0' ) );

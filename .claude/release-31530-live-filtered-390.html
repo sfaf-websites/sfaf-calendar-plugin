@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;display=swap" />
     <link rel="stylesheet" href="../public/css/portal.css?ver=3.153.0" />
-    <style>:root{--uc-primary:#FFD900;--uc-accent:#16BECF;}</style>
+        <style>:root{--uc-primary:#FFD900;--uc-accent:#16BECF;}</style>
         <script>
     (function (d) {
         var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -150,355 +150,773 @@
                                         <button type="button" class="uc-portal-menu-btn" id="uc-menu-btn" aria-label="Menu"><svg class="sfaf-icon sfaf-icon-menu" width="22px" height="22px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
                                     </header>
                 <main class="uc-portal-content">
-                <div class="uc-page-head">
-            <h1>Analytics</h1>
-            <form method="get" action="https://resources.sfaf.org/caladmin/analytics/export" class="uc-page-head-actions uc-an-save" data-uc-an-save>
-                <input type="hidden" name="_wpnonce" value="nonce" />
-                                    <input type="hidden" name="range" value="this_fy" />
-                                    <input type="hidden" name="organizer" value="11" />
-                                    <input type="hidden" name="series" value="11" />
-                                <label class="uc-check uc-an-include">
-                    <input type="checkbox" name="events" value="1" />
-                    <span>Include event list</span>
-                </label>
-                <button type="submit" name="format" value="csv" class="uc-btn">Download CSV</button>
-                <button type="submit" name="format" value="pdf" class="uc-btn uc-btn-primary">Save view as PDF</button>
-            </form>
-        </div>
+                <div class="sfaf-cal-report-wrap" data-sfaf-cal-wrap>
+            <h1 class="sfaf-cal-report-screen-title">Analytics</h1>
 
-        <p class="uc-an-scope" data-uc-an-scope><strong>All of SFAF</strong>
-            <span class="uc-muted">&middot; This FY, July 1, 2026 – June 30, 2027</span></p>
-
-        
-        <form method="get" action="https://resources.sfaf.org/caladmin/analytics" class="uc-filters-bar uc-an-controls" data-uc-an-controls>
-            <label class="uc-field">
-                <span class="uc-field-label">Dates</span>
-                <select name="range" data-uc-an-range>
-                                            <option value="this_month" >This month</option>
-                                            <option value="this_fy"  selected="selected">This FY</option>
-                                            <option value="last_fy" >Last FY</option>
-                                            <option value="custom" >Custom</option>
-                                    </select>
-            </label>
-            <label class="uc-field uc-an-date">
-                <span class="uc-field-label">From</span>
-                <input type="date" name="from" value="2026-07-01" data-uc-an-date />
-            </label>
-            <label class="uc-field uc-an-date">
-                <span class="uc-field-label">To</span>
-                <input type="date" name="to" value="2027-06-30" data-uc-an-date />
-            </label>
-                                                <label class="uc-field">
-                        <span class="uc-field-label">Organizer</span>
-                        <select name="organizer" data-uc-an-filter>
-                            <option value="0">All organizers</option>
-                                                            <option value="11"  selected="selected">Alpha</option>
-                                                            <option value="12" >Beta</option>
-                                                            <option value="13" >Community Health and Prevention Programs</option>
-                                                            <option value="14" >Housing</option>
-                                                    </select>
+            
+            <div class="sfaf-cal-report-controls" data-uc-an-controls>
+                <nav class="sfaf-cal-report-presets" aria-label="Dates">
+                                            <a href="https://resources.sfaf.org/caladmin/analytics?range=this_month&amp;organizer=11&amp;series=11">This month</a>
+                                            <a href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11" aria-current="page">This FY</a>
+                                            <a href="https://resources.sfaf.org/caladmin/analytics?range=last_fy&amp;organizer=11&amp;series=11">Last FY</a>
+                                    </nav>
+                <form method="get" action="https://resources.sfaf.org/caladmin/analytics" class="sfaf-cal-report-dates">
+                    <input type="hidden" name="organizer" value="11" /><input type="hidden" name="series" value="11" />                    <input type="hidden" name="range" value="custom" />
+                    <label class="uc-field uc-an-date">
+                        <span class="uc-field-label">From</span>
+                        <input type="date" name="from" value="2026-07-01" data-uc-an-date />
                     </label>
-                                                                <label class="uc-field">
-                        <span class="uc-field-label">Series</span>
-                        <select name="series" data-uc-an-filter>
-                            <option value="0">All series</option>
-                                                            <option value="11"  selected="selected">Alpha</option>
-                                                            <option value="12" >Beta</option>
-                                                            <option value="13" >Community Health and Prevention Programs</option>
-                                                            <option value="14" >Housing</option>
-                                                    </select>
+                    <label class="uc-field uc-an-date">
+                        <span class="uc-field-label">To</span>
+                        <input type="date" name="to" value="2027-06-30" data-uc-an-date />
                     </label>
-                                                                <label class="uc-field">
-                        <span class="uc-field-label">Category</span>
-                        <select name="category" data-uc-an-filter>
-                            <option value="0">All categories</option>
-                                                            <option value="11" >Alpha</option>
-                                                            <option value="12" >Beta</option>
-                                                            <option value="13" >Community Health and Prevention Programs</option>
-                                                            <option value="14" >Housing</option>
-                                                    </select>
-                    </label>
-                                        <div class="uc-an-apply"><button class="uc-btn" type="submit">Apply</button></div>
-        </form>
-
-                    <div class="uc-chips uc-an-chips" data-uc-an-chips>
-                                    <span class="uc-chip">Organizer: Alpha                        <a class="uc-chip-remove" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;series=11" aria-label="Remove organizer Alpha">&times;</a></span>
-                                    <span class="uc-chip">Series: Alpha                        <a class="uc-chip-remove" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11" aria-label="Remove series Alpha">&times;</a></span>
-                                <a class="uc-an-clear" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy">Clear filters</a>
+                    <div class="sfaf-cal-report-go"><button class="uc-btn" type="submit">Show these dates</button></div>
+                </form>
+                <form method="get" action="https://resources.sfaf.org/caladmin/analytics" class="sfaf-cal-report-filters" data-sfaf-cal-filters>
+                    <input type="hidden" name="range" value="this_fy" />                                                                        <input type="hidden" name="organizer[]" value="11" />
+                                                                                                <input type="hidden" name="series[]" value="11" />
+                                                                                                                                                                                        <label class="uc-field">
+                                <span class="uc-field-label">Organizer</span>
+                                <select name="organizer[]" data-sfaf-cal-add="organizer">
+                                    <option value="">Add organizer</option>
+                                                                            <option value="12">Beta</option>
+                                                                            <option value="13">Community Health and Prevention Programs</option>
+                                                                            <option value="14">Housing</option>
+                                                                    </select>
+                            </label>
+                                                                                                                                                                                            <label class="uc-field">
+                                <span class="uc-field-label">Category</span>
+                                <select name="category[]" data-sfaf-cal-add="category">
+                                    <option value="">Add category</option>
+                                                                            <option value="11">Alpha</option>
+                                                                            <option value="12">Beta</option>
+                                                                            <option value="13">Community Health and Prevention Programs</option>
+                                                                            <option value="14">Housing</option>
+                                                                    </select>
+                            </label>
+                                                                <div class="sfaf-cal-report-go" data-sfaf-cal-apply><button class="uc-btn" type="submit">Add</button></div>
+                </form>
+                <div class="sfaf-cal-report-print">
+                    <form method="get" action="https://resources.sfaf.org/caladmin/analytics/export" class="uc-an-save" data-uc-an-save>
+                        <input type="hidden" name="_wpnonce" value="nonce" />
+                        <input type="hidden" name="range" value="this_fy" /><input type="hidden" name="organizer" value="11" /><input type="hidden" name="series" value="11" />                        <label class="uc-check uc-an-include">
+                            <input type="checkbox" name="events" value="1" />
+                            <span>Include event list</span>
+                        </label>
+                        <button type="submit" name="format" value="csv" class="uc-btn">Download CSV</button>
+                    </form>
+                    <button type="button" class="uc-btn uc-btn-primary" data-sfaf-cal-print aria-controls="sfaf-cal-print-panel" aria-expanded="false" hidden>Save view as PDF</button>
+                </div>
             </div>
-        
-        <div class="uc-stats uc-an-tiles" data-uc-an-tiles>
-                            <a class="uc-stat" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11&amp;list=held#uc-an-list" data-uc-an-tile="held">
-                    <span class="uc-stat-num">2</span>
-                    <span class="uc-stat-label">Events held</span>
-                                            <span class="uc-stat-delta">+2 on last FY to date</span>
-                                    </a>
-                            <a class="uc-stat" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11&amp;list=attended#uc-an-list" data-uc-an-tile="attended">
-                    <span class="uc-stat-num">42</span>
-                    <span class="uc-stat-label">Total attendance</span>
-                                            <span class="uc-stat-delta">+42 on last FY to date</span>
-                                    </a>
-                            <a class="uc-stat" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11&amp;list=unique#uc-an-list" data-uc-an-tile="unique">
-                    <span class="uc-stat-num">2</span>
-                    <span class="uc-stat-label">Unique people</span>
-                                            <span class="uc-stat-delta">+2 on last FY to date</span>
-                                    </a>
-                            <a class="uc-stat" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11&amp;list=attended#uc-an-list" data-uc-an-tile="average">
-                    <span class="uc-stat-num">21.0</span>
-                    <span class="uc-stat-label">Average attendance</span>
-                                            <span class="uc-stat-delta">No figure for last FY</span>
-                                    </a>
-                            <a class="uc-stat" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11&amp;list=rate#uc-an-list" data-uc-an-tile="rate">
-                    <span class="uc-stat-num">50%</span>
-                    <span class="uc-stat-label">Attendance rate</span>
-                                            <span class="uc-stat-delta">No figure for last FY</span>
-                                    </a>
-                            <a class="uc-stat" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11&amp;list=walkins#uc-an-list" data-uc-an-tile="walkins">
-                    <span class="uc-stat-num">1</span>
-                    <span class="uc-stat-label">Walk-ins</span>
-                                            <span class="uc-stat-delta">+1 on last FY to date</span>
-                                    </a>
-                            <a class="uc-stat" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11&amp;list=held#uc-an-list" data-uc-an-tile="hours">
-                    <span class="uc-stat-num">2.0</span>
-                    <span class="uc-stat-label">Hours of programming</span>
-                                            <span class="uc-stat-delta">+2.0 on last FY to date</span>
-                                    </a>
-                            <a class="uc-stat" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11&amp;list=canceled#uc-an-list" data-uc-an-tile="canceled">
-                    <span class="uc-stat-num">0</span>
-                    <span class="uc-stat-label">Canceled</span>
-                                            <span class="uc-stat-delta">Same as last FY to date</span>
-                                    </a>
-                            <a class="uc-stat" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11&amp;list=here#uc-an-list" data-uc-an-tile="here">
-                    <span class="uc-stat-num">50%</span>
-                    <span class="uc-stat-label">Taking RSVPs here</span>
-                                            <span class="uc-stat-delta">No figure for last FY</span>
-                                    </a>
-                            <a class="uc-stat" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11&amp;list=email#uc-an-list" data-uc-an-tile="email">
-                    <span class="uc-stat-num">0</span>
-                    <span class="uc-stat-label">Emails sent</span>
-                                            <span class="uc-stat-delta">Not recorded last FY</span>
-                                    </a>
-                            <a class="uc-stat" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11&amp;list=sms#uc-an-list" data-uc-an-tile="sms">
-                    <span class="uc-stat-num">0</span>
-                    <span class="uc-stat-label">Texts sent</span>
-                                            <span class="uc-stat-delta">Not recorded last FY</span>
-                                    </a>
-                            <a class="uc-stat" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11&amp;list=whatsapp#uc-an-list" data-uc-an-tile="whatsapp">
-                    <span class="uc-stat-num">0</span>
-                    <span class="uc-stat-label">WhatsApp messages sent</span>
-                                            <span class="uc-stat-delta">Not recorded last FY</span>
-                                    </a>
+
+            <div class="uc-card sfaf-cal-print-panel" id="sfaf-cal-print-panel" data-sfaf-cal-panel hidden>
+                <h2>What to include</h2>
+                <div class="sfaf-cal-print-sets">
+                    <fieldset>
+                        <legend>Sections</legend>
+                                                    <label class="uc-check"><input type="checkbox" value="headline" data-sfaf-cal-include checked="checked" /><span>Headline numbers</span></label>
+                                                    <label class="uc-check"><input type="checkbox" value="trend" data-sfaf-cal-include checked="checked" /><span>Trend chart</span></label>
+                                                    <label class="uc-check"><input type="checkbox" value="group" data-sfaf-cal-include checked="checked" /><span>Attendance by series</span></label>
+                                                    <label class="uc-check"><input type="checkbox" value="lang" data-sfaf-cal-include checked="checked" /><span>Language and updates</span></label>
+                                                    <label class="uc-check"><input type="checkbox" value="came" data-sfaf-cal-include checked="checked" /><span>How people came</span></label>
+                                                    <label class="uc-check"><input type="checkbox" value="table" data-sfaf-cal-include checked="checked" /><span>The by-series table</span></label>
+                                                    <label class="uc-check"><input type="checkbox" value="gaps" data-sfaf-cal-include checked="checked" /><span>Gaps</span></label>
+                                                    <label class="uc-check"><input type="checkbox" value="events" data-sfaf-cal-include /><span>Event list</span></label>
+                                            </fieldset>
+                    <fieldset>
+                        <legend>Trend chart figures</legend>
+                                                    <label class="uc-check"><input type="checkbox" value="attended" data-sfaf-cal-stat-include checked="checked" /><span>Total attendance</span></label>
+                                                    <label class="uc-check"><input type="checkbox" value="held" data-sfaf-cal-stat-include /><span>Events held</span></label>
+                                                    <label class="uc-check"><input type="checkbox" value="unique" data-sfaf-cal-stat-include /><span>Unique people</span></label>
+                                                    <label class="uc-check"><input type="checkbox" value="registered" data-sfaf-cal-stat-include /><span>Registrations</span></label>
+                                                    <label class="uc-check"><input type="checkbox" value="walkins" data-sfaf-cal-stat-include /><span>Walk-ins</span></label>
+                                                    <label class="uc-check"><input type="checkbox" value="rate" data-sfaf-cal-stat-include /><span>Attendance rate</span></label>
+                                                    <label class="uc-check"><input type="checkbox" value="messages" data-sfaf-cal-stat-include /><span>Messages sent</span></label>
+                                            </fieldset>
+                </div>
+                <p class="uc-hint">Choose Save as PDF as the destination in the print window.</p>
+                <div class="uc-cat-form-actions">
+                    <button type="button" class="uc-btn uc-btn-primary" data-sfaf-cal-print-go>Save as PDF</button>
+                    <button type="button" class="uc-btn" data-sfaf-cal-print-cancel>Cancel</button>
+                </div>
+            </div>
+
+            <article class="sfaf-cal-report" id="sfaf-cal-report" data-sfaf-cal-report>
+                <header class="sfaf-cal-report-head" data-uc-an-scope>
+                    <p class="sfaf-cal-report-kicker"><span>SFAF events calendar</span></p>
+                    <h2>Calendar analytics</h2>
+                    <p class="sfaf-cal-report-range">This FY: July 1, 2026 – June 30, 2027</p>
+                                            <ul class="sfaf-cal-filters" data-uc-an-chips>
+                                                            <li class="sfaf-cal-chip" data-sfaf-cal-chip="organizer-11">Organizer: Alpha<a class="sfaf-cal-chip-x" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;series=11" aria-label="Remove organizer Alpha">&times;</a></li>
+                                                            <li class="sfaf-cal-chip" data-sfaf-cal-chip="series-11">Series: Alpha<a class="sfaf-cal-chip-x" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11" aria-label="Remove series Alpha">&times;</a></li>
+                                                        <li class="sfaf-cal-filters-clear"><a href="https://resources.sfaf.org/caladmin/analytics?range=this_fy">Clear filters</a></li>
+                        </ul>
+                                    </header>
+
+                
+                <div class="sfaf-cal-part" data-sfaf-cal-part="headline">
+                    <div class="sfaf-cal-r-hero" data-uc-an-tiles>
+                        <div class="sfaf-cal-r-primary">
+                            <span class="sfaf-cal-tile-n sfaf-cal-r-primary-n"><span class="sfaf-cal-count" data-count="42" data-suffix="" data-dec="0">42</span></span>
+                            <a class="sfaf-cal-r-primary-l" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11&amp;list=attended#sfaf-cal-list" data-uc-an-tile="attended">Total attendance</a>
+                            <span class="sfaf-cal-r-primary-sub">Across 2 events · No figure for last FY</span>
+                        </div>
+                        <ul class="sfaf-cal-r-kpis">
+                                                                                        <li class="sfaf-cal-r-kpi" data-uc-an-tile="held">
+                                    <span class="sfaf-cal-tile-n"><span class="sfaf-cal-count" data-count="2" data-suffix="" data-dec="0">2</span></span>
+                                    <a class="sfaf-cal-r-kpi-l" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11&amp;list=held#sfaf-cal-list">Events held</a>
+                                    <span class="sfaf-cal-r-kpi-sub">No figure for last FY</span>
+                                </li>
+                                                            <li class="sfaf-cal-r-kpi" data-uc-an-tile="unique">
+                                    <span class="sfaf-cal-tile-n"><span class="sfaf-cal-count" data-count="2" data-suffix="" data-dec="0">2</span></span>
+                                    <a class="sfaf-cal-r-kpi-l" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11&amp;list=unique#sfaf-cal-list">Unique people</a>
+                                    <span class="sfaf-cal-r-kpi-sub">No figure for last FY</span>
+                                </li>
+                                                            <li class="sfaf-cal-r-kpi sfaf-cal-r-kpi-action" data-uc-an-tile="rate">
+                                    <span class="sfaf-cal-tile-n"><span class="sfaf-cal-count" data-count="50" data-suffix="%" data-dec="0">50%</span></span>
+                                    <a class="sfaf-cal-r-kpi-l" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11&amp;list=rate#sfaf-cal-list">Attendance rate</a>
+                                    <span class="sfaf-cal-r-kpi-sub">No figure for last FY</span>
+                                </li>
+                                                    </ul>
                     </div>
-                    <ul class="uc-an-notes">
-                                    <li>1 event recorded attendance as a number: counted in total attendance, not in unique people.</li>
-                                    <li>Emails are counted from the day this version was installed.</li>
-                                    <li>Texts and WhatsApp messages are counted from the first one sent.</li>
-                            </ul>
-        
-        
-        <section class="uc-section uc-an-grid" id="uc-an-charts">
-            <div class="uc-section-head"><h2>Attendance</h2></div>
-                                                        <div class="uc-card uc-an-chart" data-uc-an-chart="month">
-                        <h3>Attendance by month</h3>
-                                                    <ol class="uc-an-bars">
-                                                                                                        <li>
-                                        <a class="uc-an-bar-row" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-07-01&amp;to=2026-07-31&amp;organizer=11&amp;series=11">
-                                            <span class="uc-an-bar-label">July 2026</span>
-                                            <span class="uc-an-bar-track" aria-hidden="true"></span>
-                                            <span class="uc-an-bar-value">0</span>
-                                        </a>
-                                    </li>
-                                                                                                        <li>
-                                        <a class="uc-an-bar-row" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-08-01&amp;to=2026-08-31&amp;organizer=11&amp;series=11">
-                                            <span class="uc-an-bar-label">August 2026</span>
-                                            <span class="uc-an-bar-track" aria-hidden="true"></span>
-                                            <span class="uc-an-bar-value">0</span>
-                                        </a>
-                                    </li>
-                                                                                                        <li>
-                                        <a class="uc-an-bar-row" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-09-01&amp;to=2026-09-30&amp;organizer=11&amp;series=11">
-                                            <span class="uc-an-bar-label">September 2026</span>
-                                            <span class="uc-an-bar-track" aria-hidden="true"></span>
-                                            <span class="uc-an-bar-value">0</span>
-                                        </a>
-                                    </li>
-                                                                                                        <li>
-                                        <a class="uc-an-bar-row" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-10-01&amp;to=2026-10-31&amp;organizer=11&amp;series=11">
-                                            <span class="uc-an-bar-label">October 2026</span>
-                                            <span class="uc-an-bar-track" aria-hidden="true"></span>
-                                            <span class="uc-an-bar-value">0</span>
-                                        </a>
-                                    </li>
-                                                                                                        <li>
-                                        <a class="uc-an-bar-row" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-11-01&amp;to=2026-11-30&amp;organizer=11&amp;series=11">
-                                            <span class="uc-an-bar-label">November 2026</span>
-                                            <span class="uc-an-bar-track" aria-hidden="true"></span>
-                                            <span class="uc-an-bar-value">0</span>
-                                        </a>
-                                    </li>
-                                                                                                        <li>
-                                        <a class="uc-an-bar-row" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-12-01&amp;to=2026-12-31&amp;organizer=11&amp;series=11">
-                                            <span class="uc-an-bar-label">December 2026</span>
-                                            <span class="uc-an-bar-track" aria-hidden="true"><span class="uc-an-bar" style="width: 100%"></span></span>
-                                            <span class="uc-an-bar-value">42</span>
-                                        </a>
-                                    </li>
-                                                            </ol>
-                                                                    </div>
-                                                        <div class="uc-card uc-an-chart" data-uc-an-chart="group">
-                        <h3>Attendance by series</h3>
-                                                    <ol class="uc-an-bars">
-                                                                                                        <li>
-                                        <a class="uc-an-bar-row" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11">
-                                            <span class="uc-an-bar-label">Alpha</span>
-                                            <span class="uc-an-bar-track" aria-hidden="true"><span class="uc-an-bar" style="width: 100%"></span></span>
-                                            <span class="uc-an-bar-value">42</span>
-                                        </a>
-                                    </li>
-                                                            </ol>
-                                                                    </div>
-                                                        <div class="uc-card uc-an-chart" data-uc-an-chart="lang">
-                        <h3>Language</h3>
-                                                    <ol class="uc-an-bars">
-                                                                                                        <li>
-                                        <a class="uc-an-bar-row" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11&amp;list=lang-en#uc-an-list">
-                                            <span class="uc-an-bar-label">English</span>
-                                            <span class="uc-an-bar-track" aria-hidden="true"><span class="uc-an-bar" style="width: 100%"></span></span>
-                                            <span class="uc-an-bar-value">42 at 2 events</span>
-                                        </a>
-                                    </li>
-                                                                                                        <li>
-                                        <a class="uc-an-bar-row" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11&amp;list=lang-es#uc-an-list">
-                                            <span class="uc-an-bar-label">Spanish</span>
-                                            <span class="uc-an-bar-track" aria-hidden="true"></span>
-                                            <span class="uc-an-bar-value">0 at 0 events</span>
-                                        </a>
-                                    </li>
-                                                            </ol>
-                                                                    </div>
-                                                        <div class="uc-card uc-an-chart" data-uc-an-chart="chose">
-                        <h3>Updates chosen</h3>
-                                                    <ol class="uc-an-bars">
-                                                                                                        <li>
-                                        <span class="uc-an-bar-row">
-                                            <span class="uc-an-bar-label">Email only</span>
-                                            <span class="uc-an-bar-track" aria-hidden="true"><span class="uc-an-bar" style="width: 100%"></span></span>
-                                            <span class="uc-an-bar-value">1, 50%</span>
-                                        </span>
-                                    </li>
-                                                                                                        <li>
-                                        <span class="uc-an-bar-row">
-                                            <span class="uc-an-bar-label">Text</span>
-                                            <span class="uc-an-bar-track" aria-hidden="true"><span class="uc-an-bar" style="width: 100%"></span></span>
-                                            <span class="uc-an-bar-value">1, 50%</span>
-                                        </span>
-                                    </li>
-                                                                                                        <li>
-                                        <span class="uc-an-bar-row">
-                                            <span class="uc-an-bar-label">WhatsApp</span>
-                                            <span class="uc-an-bar-track" aria-hidden="true"></span>
-                                            <span class="uc-an-bar-value">0, 0%</span>
-                                        </span>
-                                    </li>
-                                                            </ol>
-                                                                    </div>
-                                                        <div class="uc-card uc-an-chart" data-uc-an-chart="came">
-                        <h3>How people came</h3>
-                                                    <ol class="uc-an-bars">
-                                                                                                        <li>
-                                        <span class="uc-an-bar-row">
-                                            <span class="uc-an-bar-label">Registered</span>
-                                            <span class="uc-an-bar-track" aria-hidden="true"><span class="uc-an-bar" style="width: 100%"></span></span>
-                                            <span class="uc-an-bar-value">1, 50%</span>
-                                        </span>
-                                    </li>
-                                                                                                        <li>
-                                        <a class="uc-an-bar-row" href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11&amp;list=walkins#uc-an-list">
-                                            <span class="uc-an-bar-label">Walk-in</span>
-                                            <span class="uc-an-bar-track" aria-hidden="true"><span class="uc-an-bar" style="width: 100%"></span></span>
-                                            <span class="uc-an-bar-value">1, 50%</span>
-                                        </a>
-                                    </li>
-                                                            </ol>
-                                                                            <p class="uc-hint">People counted as a number are not in this split.</p>
+                    <div class="sfaf-cal-r-pair sfaf-cal-meters">
+                                                    <div class="sfaf-cal-meter sfaf-cal-meter-action" data-sfaf-cal-meter="rate" data-sfaf-cal-tip-host>
+                                <p class="sfaf-cal-meter-head"><a href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11&amp;list=rate#sfaf-cal-list">Attendance rate</a><span class="sfaf-cal-meter-n"><span class="sfaf-cal-count" data-count="50" data-suffix="%" data-dec="0">50%</span></span></p>
+                                <span class="sfaf-cal-meter-track" role="img" aria-label="Attendance rate: 50%"><span class="sfaf-cal-meter-fill" style="width: 50%"></span></span>
+                                <p class="sfaf-cal-meter-sub">No figure for last FY</p>                                <details class="sfaf-cal-hours-table"><summary>Show as table</summary><div><div><span>Attendance rate</span><span>50%</span></div></div></details>
+                                <span class="sfaf-cal-tip" aria-hidden="true">Attendance rate: 50%</span>
+                            </div>
+                                                    <div class="sfaf-cal-meter" data-sfaf-cal-meter="here" data-sfaf-cal-tip-host>
+                                <p class="sfaf-cal-meter-head"><a href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11&amp;list=here#sfaf-cal-list">Taking RSVPs here</a><span class="sfaf-cal-meter-n"><span class="sfaf-cal-count" data-count="50" data-suffix="%" data-dec="0">50%</span></span></p>
+                                <span class="sfaf-cal-meter-track" role="img" aria-label="Taking RSVPs here: 50%"><span class="sfaf-cal-meter-fill" style="width: 50%"></span></span>
+                                <p class="sfaf-cal-meter-sub">No figure for last FY</p>                                <details class="sfaf-cal-hours-table"><summary>Show as table</summary><div><div><span>Taking RSVPs here</span><span>50%</span></div></div></details>
+                                <span class="sfaf-cal-tip" aria-hidden="true">Taking RSVPs here: 50%</span>
+                            </div>
                                             </div>
+                    <div class="sfaf-cal-r-pair">
+                                                            <div class="sfaf-cal-split" data-sfaf-cal-split="events">
+            <h4>Events</h4>
+                            <div class="sfaf-cal-split-bar" role="img" aria-label="Events: Held 2, Canceled 0">
+                                                                                                <span class="sfaf-cal-split-part sfaf-cal-split-0" style="flex-basis: 100%; --i: 0" data-sfaf-cal-tip-host>
+                                <span class="sfaf-cal-split-n">2</span>                                <span class="sfaf-cal-tip" aria-hidden="true">Held: 2, 100%</span>
+                            </span>
+                                                                                                                                </div>
+                        <ul class="sfaf-cal-split-key">
+                                    <li><span class="sfaf-cal-split-swatch sfaf-cal-split-0" aria-hidden="true"></span><a href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11&amp;list=held#sfaf-cal-list">Held</a> <strong><span class="sfaf-cal-count" data-count="2" data-suffix="" data-dec="0">2</span></strong></li>
+                                    <li><span class="sfaf-cal-split-swatch sfaf-cal-split-1" aria-hidden="true"></span>Canceled <strong><span class="sfaf-cal-count" data-count="0" data-suffix="" data-dec="0">0</span></strong></li>
+                            </ul>
+                        <details class="sfaf-cal-hours-table">
+                <summary>Show as table</summary>
+                <div>
+                                            <div><span>Held</span><span>2, 100%</span></div>
+                                            <div><span>Canceled</span><span>0, 0%</span></div>
+                                    </div>
+            </details>
+        </div>
+                                                                    <div class="sfaf-cal-split" data-sfaf-cal-split="messages">
+            <h4>Messages sent</h4>
+                            <p class="sfaf-cal-report-empty">None in this range.</p>
+                        <ul class="sfaf-cal-split-key">
+                                    <li><span class="sfaf-cal-split-swatch sfaf-cal-split-0" aria-hidden="true"></span>Emails <strong><span class="sfaf-cal-count" data-count="0" data-suffix="" data-dec="0">0</span></strong></li>
+                                    <li><span class="sfaf-cal-split-swatch sfaf-cal-split-1" aria-hidden="true"></span>Texts <strong><span class="sfaf-cal-count" data-count="0" data-suffix="" data-dec="0">0</span></strong></li>
+                                    <li><span class="sfaf-cal-split-swatch sfaf-cal-split-2" aria-hidden="true"></span>WhatsApp messages <strong><span class="sfaf-cal-count" data-count="0" data-suffix="" data-dec="0">0</span></strong></li>
+                            </ul>
+                        <details class="sfaf-cal-hours-table">
+                <summary>Show as table</summary>
+                <div>
+                                            <div><span>Emails</span><span>0</span></div>
+                                            <div><span>Texts</span><span>0</span></div>
+                                            <div><span>WhatsApp messages</span><span>0</span></div>
+                                    </div>
+            </details>
+        </div>
+                                                    </div>
+                </div>
+
+                <section class="sfaf-cal-report-section sfaf-cal-part" id="sfaf-cal-trend" data-sfaf-cal-part="trend">
+                    <h3>The trend, by month</h3>
+                    <nav class="sfaf-cal-report-presets sfaf-cal-stat-picker" aria-label="Figure shown">
+                                                    <a href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11#sfaf-cal-trend" data-sfaf-cal-stat="attended" aria-current="true">Total attendance</a>
+                                                    <a href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11&amp;stat=held#sfaf-cal-trend" data-sfaf-cal-stat="held">Events held</a>
+                                                    <a href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11&amp;stat=unique#sfaf-cal-trend" data-sfaf-cal-stat="unique">Unique people</a>
+                                                    <a href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11&amp;stat=registered#sfaf-cal-trend" data-sfaf-cal-stat="registered">Registrations</a>
+                                                    <a href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11&amp;stat=walkins#sfaf-cal-trend" data-sfaf-cal-stat="walkins">Walk-ins</a>
+                                                    <a href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11&amp;stat=rate#sfaf-cal-trend" data-sfaf-cal-stat="rate">Attendance rate</a>
+                                                    <a href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11&amp;stat=messages#sfaf-cal-trend" data-sfaf-cal-stat="messages">Messages sent</a>
+                                            </nav>
+                                                                                        <div class="sfaf-cal-trend" data-sfaf-cal-trend="attended">
+                            <h4>Total attendance, by month</h4>
+                            <div class="sfaf-cal-hours" style="grid-template-columns: repeat(6, minmax(0, 1fr))" role="img" aria-label="Total attendance, by month, July 1, 2026 – June 30, 2027">
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-07-01&amp;to=2026-07-31&amp;organizer=11&amp;series=11" style="--i: 0" aria-label="July 2026: 0" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n"><span class="sfaf-cal-count" data-count="0" data-suffix="" data-dec="0">0</span></span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 0%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">July 2026: 0</span>
+                                    </a>
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-08-01&amp;to=2026-08-31&amp;organizer=11&amp;series=11" style="--i: 1" aria-label="August 2026: 0" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n"><span class="sfaf-cal-count" data-count="0" data-suffix="" data-dec="0">0</span></span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 0%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">August 2026: 0</span>
+                                    </a>
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-09-01&amp;to=2026-09-30&amp;organizer=11&amp;series=11" style="--i: 2" aria-label="September 2026: 0" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n"><span class="sfaf-cal-count" data-count="0" data-suffix="" data-dec="0">0</span></span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 0%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">September 2026: 0</span>
+                                    </a>
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-10-01&amp;to=2026-10-31&amp;organizer=11&amp;series=11" style="--i: 3" aria-label="October 2026: 0" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n"><span class="sfaf-cal-count" data-count="0" data-suffix="" data-dec="0">0</span></span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 0%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">October 2026: 0</span>
+                                    </a>
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-11-01&amp;to=2026-11-30&amp;organizer=11&amp;series=11" style="--i: 4" aria-label="November 2026: 0" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n"><span class="sfaf-cal-count" data-count="0" data-suffix="" data-dec="0">0</span></span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 0%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">November 2026: 0</span>
+                                    </a>
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-12-01&amp;to=2026-12-31&amp;organizer=11&amp;series=11" style="--i: 5" aria-label="December 2026: 42" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n"><span class="sfaf-cal-count" data-count="42" data-suffix="" data-dec="0">42</span></span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 100%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">December 2026: 42</span>
+                                    </a>
+                                                            </div>
+                            <div class="sfaf-cal-hours-axis" style="grid-template-columns: repeat(6, minmax(0, 1fr))" aria-hidden="true">
+                                <span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span>                            </div>
+                            <details class="sfaf-cal-hours-table">
+                                <summary>Show as table</summary>
+                                <div>
+                                                                            <div><span>July 2026</span><span>0</span></div>
+                                                                            <div><span>August 2026</span><span>0</span></div>
+                                                                            <div><span>September 2026</span><span>0</span></div>
+                                                                            <div><span>October 2026</span><span>0</span></div>
+                                                                            <div><span>November 2026</span><span>0</span></div>
+                                                                            <div><span>December 2026</span><span>42</span></div>
+                                                                    </div>
+                            </details>
+                        </div>
+                                                                    <div class="sfaf-cal-trend" data-sfaf-cal-trend="held" hidden>
+                            <h4>Events held, by month</h4>
+                            <div class="sfaf-cal-hours" style="grid-template-columns: repeat(6, minmax(0, 1fr))" role="img" aria-label="Events held, by month, July 1, 2026 – June 30, 2027">
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-07-01&amp;to=2026-07-31&amp;organizer=11&amp;series=11" style="--i: 0" aria-label="July 2026: 0" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n"><span class="sfaf-cal-count" data-count="0" data-suffix="" data-dec="0">0</span></span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 0%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">July 2026: 0</span>
+                                    </a>
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-08-01&amp;to=2026-08-31&amp;organizer=11&amp;series=11" style="--i: 1" aria-label="August 2026: 0" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n"><span class="sfaf-cal-count" data-count="0" data-suffix="" data-dec="0">0</span></span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 0%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">August 2026: 0</span>
+                                    </a>
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-09-01&amp;to=2026-09-30&amp;organizer=11&amp;series=11" style="--i: 2" aria-label="September 2026: 0" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n"><span class="sfaf-cal-count" data-count="0" data-suffix="" data-dec="0">0</span></span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 0%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">September 2026: 0</span>
+                                    </a>
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-10-01&amp;to=2026-10-31&amp;organizer=11&amp;series=11" style="--i: 3" aria-label="October 2026: 0" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n"><span class="sfaf-cal-count" data-count="0" data-suffix="" data-dec="0">0</span></span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 0%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">October 2026: 0</span>
+                                    </a>
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-11-01&amp;to=2026-11-30&amp;organizer=11&amp;series=11" style="--i: 4" aria-label="November 2026: 0" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n"><span class="sfaf-cal-count" data-count="0" data-suffix="" data-dec="0">0</span></span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 0%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">November 2026: 0</span>
+                                    </a>
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-12-01&amp;to=2026-12-31&amp;organizer=11&amp;series=11" style="--i: 5" aria-label="December 2026: 2" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n"><span class="sfaf-cal-count" data-count="2" data-suffix="" data-dec="0">2</span></span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 100%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">December 2026: 2</span>
+                                    </a>
+                                                            </div>
+                            <div class="sfaf-cal-hours-axis" style="grid-template-columns: repeat(6, minmax(0, 1fr))" aria-hidden="true">
+                                <span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span>                            </div>
+                            <details class="sfaf-cal-hours-table">
+                                <summary>Show as table</summary>
+                                <div>
+                                                                            <div><span>July 2026</span><span>0</span></div>
+                                                                            <div><span>August 2026</span><span>0</span></div>
+                                                                            <div><span>September 2026</span><span>0</span></div>
+                                                                            <div><span>October 2026</span><span>0</span></div>
+                                                                            <div><span>November 2026</span><span>0</span></div>
+                                                                            <div><span>December 2026</span><span>2</span></div>
+                                                                    </div>
+                            </details>
+                        </div>
+                                                                    <div class="sfaf-cal-trend" data-sfaf-cal-trend="unique" hidden>
+                            <h4>Unique people, by month</h4>
+                            <div class="sfaf-cal-hours" style="grid-template-columns: repeat(6, minmax(0, 1fr))" role="img" aria-label="Unique people, by month, July 1, 2026 – June 30, 2027">
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-07-01&amp;to=2026-07-31&amp;organizer=11&amp;series=11" style="--i: 0" aria-label="July 2026: 0" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n"><span class="sfaf-cal-count" data-count="0" data-suffix="" data-dec="0">0</span></span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 0%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">July 2026: 0</span>
+                                    </a>
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-08-01&amp;to=2026-08-31&amp;organizer=11&amp;series=11" style="--i: 1" aria-label="August 2026: 0" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n"><span class="sfaf-cal-count" data-count="0" data-suffix="" data-dec="0">0</span></span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 0%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">August 2026: 0</span>
+                                    </a>
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-09-01&amp;to=2026-09-30&amp;organizer=11&amp;series=11" style="--i: 2" aria-label="September 2026: 0" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n"><span class="sfaf-cal-count" data-count="0" data-suffix="" data-dec="0">0</span></span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 0%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">September 2026: 0</span>
+                                    </a>
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-10-01&amp;to=2026-10-31&amp;organizer=11&amp;series=11" style="--i: 3" aria-label="October 2026: 0" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n"><span class="sfaf-cal-count" data-count="0" data-suffix="" data-dec="0">0</span></span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 0%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">October 2026: 0</span>
+                                    </a>
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-11-01&amp;to=2026-11-30&amp;organizer=11&amp;series=11" style="--i: 4" aria-label="November 2026: 0" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n"><span class="sfaf-cal-count" data-count="0" data-suffix="" data-dec="0">0</span></span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 0%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">November 2026: 0</span>
+                                    </a>
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-12-01&amp;to=2026-12-31&amp;organizer=11&amp;series=11" style="--i: 5" aria-label="December 2026: 2" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n"><span class="sfaf-cal-count" data-count="2" data-suffix="" data-dec="0">2</span></span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 100%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">December 2026: 2</span>
+                                    </a>
+                                                            </div>
+                            <div class="sfaf-cal-hours-axis" style="grid-template-columns: repeat(6, minmax(0, 1fr))" aria-hidden="true">
+                                <span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span>                            </div>
+                            <details class="sfaf-cal-hours-table">
+                                <summary>Show as table</summary>
+                                <div>
+                                                                            <div><span>July 2026</span><span>0</span></div>
+                                                                            <div><span>August 2026</span><span>0</span></div>
+                                                                            <div><span>September 2026</span><span>0</span></div>
+                                                                            <div><span>October 2026</span><span>0</span></div>
+                                                                            <div><span>November 2026</span><span>0</span></div>
+                                                                            <div><span>December 2026</span><span>2</span></div>
+                                                                    </div>
+                            </details>
+                        </div>
+                                                                    <div class="sfaf-cal-trend" data-sfaf-cal-trend="registered" hidden>
+                            <h4>Registrations, by month</h4>
+                            <div class="sfaf-cal-hours" style="grid-template-columns: repeat(6, minmax(0, 1fr))" role="img" aria-label="Registrations, by month, July 1, 2026 – June 30, 2027">
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-07-01&amp;to=2026-07-31&amp;organizer=11&amp;series=11" style="--i: 0" aria-label="July 2026: 0" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n"><span class="sfaf-cal-count" data-count="0" data-suffix="" data-dec="0">0</span></span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 0%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">July 2026: 0</span>
+                                    </a>
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-08-01&amp;to=2026-08-31&amp;organizer=11&amp;series=11" style="--i: 1" aria-label="August 2026: 0" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n"><span class="sfaf-cal-count" data-count="0" data-suffix="" data-dec="0">0</span></span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 0%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">August 2026: 0</span>
+                                    </a>
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-09-01&amp;to=2026-09-30&amp;organizer=11&amp;series=11" style="--i: 2" aria-label="September 2026: 0" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n"><span class="sfaf-cal-count" data-count="0" data-suffix="" data-dec="0">0</span></span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 0%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">September 2026: 0</span>
+                                    </a>
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-10-01&amp;to=2026-10-31&amp;organizer=11&amp;series=11" style="--i: 3" aria-label="October 2026: 0" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n"><span class="sfaf-cal-count" data-count="0" data-suffix="" data-dec="0">0</span></span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 0%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">October 2026: 0</span>
+                                    </a>
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-11-01&amp;to=2026-11-30&amp;organizer=11&amp;series=11" style="--i: 4" aria-label="November 2026: 0" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n"><span class="sfaf-cal-count" data-count="0" data-suffix="" data-dec="0">0</span></span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 0%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">November 2026: 0</span>
+                                    </a>
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-12-01&amp;to=2026-12-31&amp;organizer=11&amp;series=11" style="--i: 5" aria-label="December 2026: 2" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n"><span class="sfaf-cal-count" data-count="2" data-suffix="" data-dec="0">2</span></span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 100%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">December 2026: 2</span>
+                                    </a>
+                                                            </div>
+                            <div class="sfaf-cal-hours-axis" style="grid-template-columns: repeat(6, minmax(0, 1fr))" aria-hidden="true">
+                                <span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span>                            </div>
+                            <details class="sfaf-cal-hours-table">
+                                <summary>Show as table</summary>
+                                <div>
+                                                                            <div><span>July 2026</span><span>0</span></div>
+                                                                            <div><span>August 2026</span><span>0</span></div>
+                                                                            <div><span>September 2026</span><span>0</span></div>
+                                                                            <div><span>October 2026</span><span>0</span></div>
+                                                                            <div><span>November 2026</span><span>0</span></div>
+                                                                            <div><span>December 2026</span><span>2</span></div>
+                                                                    </div>
+                            </details>
+                        </div>
+                                                                    <div class="sfaf-cal-trend" data-sfaf-cal-trend="walkins" hidden>
+                            <h4>Walk-ins, by month</h4>
+                            <div class="sfaf-cal-hours" style="grid-template-columns: repeat(6, minmax(0, 1fr))" role="img" aria-label="Walk-ins, by month, July 1, 2026 – June 30, 2027">
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-07-01&amp;to=2026-07-31&amp;organizer=11&amp;series=11" style="--i: 0" aria-label="July 2026: 0" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n"><span class="sfaf-cal-count" data-count="0" data-suffix="" data-dec="0">0</span></span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 0%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">July 2026: 0</span>
+                                    </a>
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-08-01&amp;to=2026-08-31&amp;organizer=11&amp;series=11" style="--i: 1" aria-label="August 2026: 0" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n"><span class="sfaf-cal-count" data-count="0" data-suffix="" data-dec="0">0</span></span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 0%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">August 2026: 0</span>
+                                    </a>
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-09-01&amp;to=2026-09-30&amp;organizer=11&amp;series=11" style="--i: 2" aria-label="September 2026: 0" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n"><span class="sfaf-cal-count" data-count="0" data-suffix="" data-dec="0">0</span></span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 0%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">September 2026: 0</span>
+                                    </a>
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-10-01&amp;to=2026-10-31&amp;organizer=11&amp;series=11" style="--i: 3" aria-label="October 2026: 0" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n"><span class="sfaf-cal-count" data-count="0" data-suffix="" data-dec="0">0</span></span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 0%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">October 2026: 0</span>
+                                    </a>
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-11-01&amp;to=2026-11-30&amp;organizer=11&amp;series=11" style="--i: 4" aria-label="November 2026: 0" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n"><span class="sfaf-cal-count" data-count="0" data-suffix="" data-dec="0">0</span></span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 0%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">November 2026: 0</span>
+                                    </a>
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-12-01&amp;to=2026-12-31&amp;organizer=11&amp;series=11" style="--i: 5" aria-label="December 2026: 1" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n"><span class="sfaf-cal-count" data-count="1" data-suffix="" data-dec="0">1</span></span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 100%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">December 2026: 1</span>
+                                    </a>
+                                                            </div>
+                            <div class="sfaf-cal-hours-axis" style="grid-template-columns: repeat(6, minmax(0, 1fr))" aria-hidden="true">
+                                <span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span>                            </div>
+                            <details class="sfaf-cal-hours-table">
+                                <summary>Show as table</summary>
+                                <div>
+                                                                            <div><span>July 2026</span><span>0</span></div>
+                                                                            <div><span>August 2026</span><span>0</span></div>
+                                                                            <div><span>September 2026</span><span>0</span></div>
+                                                                            <div><span>October 2026</span><span>0</span></div>
+                                                                            <div><span>November 2026</span><span>0</span></div>
+                                                                            <div><span>December 2026</span><span>1</span></div>
+                                                                    </div>
+                            </details>
+                        </div>
+                                                                    <div class="sfaf-cal-trend" data-sfaf-cal-trend="rate" hidden>
+                            <h4>Attendance rate, by month</h4>
+                            <div class="sfaf-cal-hours" style="grid-template-columns: repeat(6, minmax(0, 1fr))" role="img" aria-label="Attendance rate, by month, July 1, 2026 – June 30, 2027">
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-07-01&amp;to=2026-07-31&amp;organizer=11&amp;series=11" style="--i: 0" aria-label="July 2026: –" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n">–</span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 0%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">July 2026: –</span>
+                                    </a>
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-08-01&amp;to=2026-08-31&amp;organizer=11&amp;series=11" style="--i: 1" aria-label="August 2026: –" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n">–</span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 0%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">August 2026: –</span>
+                                    </a>
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-09-01&amp;to=2026-09-30&amp;organizer=11&amp;series=11" style="--i: 2" aria-label="September 2026: –" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n">–</span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 0%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">September 2026: –</span>
+                                    </a>
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-10-01&amp;to=2026-10-31&amp;organizer=11&amp;series=11" style="--i: 3" aria-label="October 2026: –" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n">–</span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 0%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">October 2026: –</span>
+                                    </a>
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-11-01&amp;to=2026-11-30&amp;organizer=11&amp;series=11" style="--i: 4" aria-label="November 2026: –" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n">–</span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 0%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">November 2026: –</span>
+                                    </a>
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-12-01&amp;to=2026-12-31&amp;organizer=11&amp;series=11" style="--i: 5" aria-label="December 2026: 50%" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n"><span class="sfaf-cal-count" data-count="50" data-suffix="%" data-dec="0">50%</span></span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 100%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">December 2026: 50%</span>
+                                    </a>
+                                                            </div>
+                            <div class="sfaf-cal-hours-axis" style="grid-template-columns: repeat(6, minmax(0, 1fr))" aria-hidden="true">
+                                <span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span>                            </div>
+                            <details class="sfaf-cal-hours-table">
+                                <summary>Show as table</summary>
+                                <div>
+                                                                            <div><span>July 2026</span><span>–</span></div>
+                                                                            <div><span>August 2026</span><span>–</span></div>
+                                                                            <div><span>September 2026</span><span>–</span></div>
+                                                                            <div><span>October 2026</span><span>–</span></div>
+                                                                            <div><span>November 2026</span><span>–</span></div>
+                                                                            <div><span>December 2026</span><span>50%</span></div>
+                                                                    </div>
+                            </details>
+                        </div>
+                                                                    <div class="sfaf-cal-trend" data-sfaf-cal-trend="messages" hidden>
+                            <h4>Messages sent, by month</h4>
+                            <div class="sfaf-cal-hours" style="grid-template-columns: repeat(6, minmax(0, 1fr))" role="img" aria-label="Messages sent, by month, July 1, 2026 – June 30, 2027">
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-07-01&amp;to=2026-07-31&amp;organizer=11&amp;series=11" style="--i: 0" aria-label="July 2026: 0" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n"><span class="sfaf-cal-count" data-count="0" data-suffix="" data-dec="0">0</span></span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 0%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">July 2026: 0</span>
+                                    </a>
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-08-01&amp;to=2026-08-31&amp;organizer=11&amp;series=11" style="--i: 1" aria-label="August 2026: 0" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n"><span class="sfaf-cal-count" data-count="0" data-suffix="" data-dec="0">0</span></span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 0%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">August 2026: 0</span>
+                                    </a>
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-09-01&amp;to=2026-09-30&amp;organizer=11&amp;series=11" style="--i: 2" aria-label="September 2026: 0" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n"><span class="sfaf-cal-count" data-count="0" data-suffix="" data-dec="0">0</span></span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 0%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">September 2026: 0</span>
+                                    </a>
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-10-01&amp;to=2026-10-31&amp;organizer=11&amp;series=11" style="--i: 3" aria-label="October 2026: 0" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n"><span class="sfaf-cal-count" data-count="0" data-suffix="" data-dec="0">0</span></span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 0%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">October 2026: 0</span>
+                                    </a>
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-11-01&amp;to=2026-11-30&amp;organizer=11&amp;series=11" style="--i: 4" aria-label="November 2026: 0" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n"><span class="sfaf-cal-count" data-count="0" data-suffix="" data-dec="0">0</span></span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 0%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">November 2026: 0</span>
+                                    </a>
+                                                                                                        <a class="sfaf-cal-hour" href="https://resources.sfaf.org/caladmin/analytics?range=custom&amp;from=2026-12-01&amp;to=2026-12-31&amp;organizer=11&amp;series=11" style="--i: 5" aria-label="December 2026: 0" data-sfaf-cal-tip-host>
+                                        <span class="sfaf-cal-hour-n"><span class="sfaf-cal-count" data-count="0" data-suffix="" data-dec="0">0</span></span>
+                                        <span class="sfaf-cal-hour-bar" style="height: 0%"></span>
+                                        <span class="sfaf-cal-tip" aria-hidden="true">December 2026: 0</span>
+                                    </a>
+                                                            </div>
+                            <div class="sfaf-cal-hours-axis" style="grid-template-columns: repeat(6, minmax(0, 1fr))" aria-hidden="true">
+                                <span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span>                            </div>
+                            <details class="sfaf-cal-hours-table">
+                                <summary>Show as table</summary>
+                                <div>
+                                                                            <div><span>July 2026</span><span>0</span></div>
+                                                                            <div><span>August 2026</span><span>0</span></div>
+                                                                            <div><span>September 2026</span><span>0</span></div>
+                                                                            <div><span>October 2026</span><span>0</span></div>
+                                                                            <div><span>November 2026</span><span>0</span></div>
+                                                                            <div><span>December 2026</span><span>0</span></div>
+                                                                    </div>
+                            </details>
+                        </div>
+                                    </section>
+
+                                <section class="sfaf-cal-report-section sfaf-cal-part" id="sfaf-cal-group" data-sfaf-cal-part="group" data-uc-an-chart="group">
+                    <h3>Attendance by series</h3>
+                            <ol class="sfaf-cal-bars">
+                                            <li style="--i: 0" data-sfaf-cal-tip-host>
+                    <span class="sfaf-cal-bar-label"><a href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11">Alpha</a></span>
+                    <span class="sfaf-cal-bar-track" aria-hidden="true"><span class="sfaf-cal-bar" style="width: 100%"></span></span>
+                    <span class="sfaf-cal-bar-n">42</span>
+                    <span class="sfaf-cal-tip" aria-hidden="true">Alpha: 42</span>
+                </li>
+                    </ol>
+        <details class="sfaf-cal-hours-table">
+            <summary>Show as table</summary>
+            <div>
+                                    <div><span>Alpha</span><span>42</span></div>
+                            </div>
+        </details>
+                                            </section>
+
+                <div class="sfaf-cal-r-pair sfaf-cal-part" data-sfaf-cal-part="lang">
+                                                                    <section class="sfaf-cal-report-section" data-uc-an-chart="lang">
+                            <h3>Language</h3>
+                                    <ol class="sfaf-cal-bars">
+                                            <li style="--i: 0" data-sfaf-cal-tip-host>
+                    <span class="sfaf-cal-bar-label"><a href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11&amp;list=lang-en#sfaf-cal-list">English</a></span>
+                    <span class="sfaf-cal-bar-track" aria-hidden="true"><span class="sfaf-cal-bar" style="width: 100%"></span></span>
+                    <span class="sfaf-cal-bar-n">42 at 2 events</span>
+                    <span class="sfaf-cal-tip" aria-hidden="true">English: 42 at 2 events</span>
+                </li>
+                                            <li style="--i: 1" data-sfaf-cal-tip-host>
+                    <span class="sfaf-cal-bar-label"><a href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11&amp;list=lang-es#sfaf-cal-list">Spanish</a></span>
+                    <span class="sfaf-cal-bar-track" aria-hidden="true"><span class="sfaf-cal-bar" style="width: 0%"></span></span>
+                    <span class="sfaf-cal-bar-n">0 at 0 events</span>
+                    <span class="sfaf-cal-tip" aria-hidden="true">Spanish: 0 at 0 events</span>
+                </li>
+                    </ol>
+        <details class="sfaf-cal-hours-table">
+            <summary>Show as table</summary>
+            <div>
+                                    <div><span>English</span><span>42 at 2 events</span></div>
+                                    <div><span>Spanish</span><span>0 at 0 events</span></div>
+                            </div>
+        </details>
+                                                            </section>
+                                                                    <section class="sfaf-cal-report-section" data-uc-an-chart="chose">
+                            <h3>Updates chosen</h3>
+                                    <ol class="sfaf-cal-bars">
+                                            <li style="--i: 0" data-sfaf-cal-tip-host>
+                    <span class="sfaf-cal-bar-label">Email only</span>
+                    <span class="sfaf-cal-bar-track" aria-hidden="true"><span class="sfaf-cal-bar" style="width: 100%"></span></span>
+                    <span class="sfaf-cal-bar-n">1, 50%</span>
+                    <span class="sfaf-cal-tip" aria-hidden="true">Email only: 1, 50%</span>
+                </li>
+                                            <li style="--i: 1" data-sfaf-cal-tip-host>
+                    <span class="sfaf-cal-bar-label">Text</span>
+                    <span class="sfaf-cal-bar-track" aria-hidden="true"><span class="sfaf-cal-bar" style="width: 100%"></span></span>
+                    <span class="sfaf-cal-bar-n">1, 50%</span>
+                    <span class="sfaf-cal-tip" aria-hidden="true">Text: 1, 50%</span>
+                </li>
+                                            <li style="--i: 2" data-sfaf-cal-tip-host>
+                    <span class="sfaf-cal-bar-label">WhatsApp</span>
+                    <span class="sfaf-cal-bar-track" aria-hidden="true"><span class="sfaf-cal-bar" style="width: 0%"></span></span>
+                    <span class="sfaf-cal-bar-n">0, 0%</span>
+                    <span class="sfaf-cal-tip" aria-hidden="true">WhatsApp: 0, 0%</span>
+                </li>
+                    </ol>
+        <details class="sfaf-cal-hours-table">
+            <summary>Show as table</summary>
+            <div>
+                                    <div><span>Email only</span><span>1, 50%</span></div>
+                                    <div><span>Text</span><span>1, 50%</span></div>
+                                    <div><span>WhatsApp</span><span>0, 0%</span></div>
+                            </div>
+        </details>
+                                                            </section>
+                                    </div>
+
+                <section class="sfaf-cal-report-section sfaf-cal-part" data-sfaf-cal-part="came" data-uc-an-chart="came">
+                    <h3>How people came</h3>
+                    <div class="sfaf-cal-r-pair">
+                                                            <div class="sfaf-cal-split" data-sfaf-cal-split="came">
+            <h4>Registered and walk-ins</h4>
+                            <div class="sfaf-cal-split-bar" role="img" aria-label="Registered and walk-ins: Registered 1, Walk-ins 1">
+                                                                                                <span class="sfaf-cal-split-part sfaf-cal-split-0" style="flex-basis: 50%; --i: 0" data-sfaf-cal-tip-host>
+                                <span class="sfaf-cal-split-n">1</span>                                <span class="sfaf-cal-tip" aria-hidden="true">Registered: 1, 50%</span>
+                            </span>
+                                                                                                                        <span class="sfaf-cal-split-part sfaf-cal-split-1" style="flex-basis: 50%; --i: 1" data-sfaf-cal-tip-host>
+                                <span class="sfaf-cal-split-n">1</span>                                <span class="sfaf-cal-tip" aria-hidden="true">Walk-ins: 1, 50%</span>
+                            </span>
+                                                            </div>
+                        <ul class="sfaf-cal-split-key">
+                                    <li><span class="sfaf-cal-split-swatch sfaf-cal-split-0" aria-hidden="true"></span><a href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11&amp;list=rate#sfaf-cal-list">Registered</a> <strong><span class="sfaf-cal-count" data-count="1" data-suffix="" data-dec="0">1</span></strong></li>
+                                    <li><span class="sfaf-cal-split-swatch sfaf-cal-split-1" aria-hidden="true"></span><a href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11&amp;list=walkins#sfaf-cal-list">Walk-ins</a> <strong><span class="sfaf-cal-count" data-count="1" data-suffix="" data-dec="0">1</span></strong></li>
+                            </ul>
+            <p class="sfaf-cal-report-note">People counted as a number are not in this split.</p>            <details class="sfaf-cal-hours-table">
+                <summary>Show as table</summary>
+                <div>
+                                            <div><span>Registered</span><span>1, 50%</span></div>
+                                            <div><span>Walk-ins</span><span>1, 50%</span></div>
+                                    </div>
+            </details>
+        </div>
+                                                                    <div class="sfaf-cal-split" data-sfaf-cal-split="returns">
+            <h4>Unique people and return visits</h4>
+                            <div class="sfaf-cal-split-bar" role="img" aria-label="Unique people and return visits: Unique people 2, Return visits 0">
+                                                                                                <span class="sfaf-cal-split-part sfaf-cal-split-0" style="flex-basis: 100%; --i: 0" data-sfaf-cal-tip-host>
+                                <span class="sfaf-cal-split-n">2</span>                                <span class="sfaf-cal-tip" aria-hidden="true">Unique people: 2, 100%</span>
+                            </span>
+                                                                                                                                </div>
+                        <ul class="sfaf-cal-split-key">
+                                    <li><span class="sfaf-cal-split-swatch sfaf-cal-split-0" aria-hidden="true"></span><a href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11&amp;list=unique#sfaf-cal-list">Unique people</a> <strong><span class="sfaf-cal-count" data-count="2" data-suffix="" data-dec="0">2</span></strong></li>
+                                    <li><span class="sfaf-cal-split-swatch sfaf-cal-split-1" aria-hidden="true"></span>Return visits <strong><span class="sfaf-cal-count" data-count="0" data-suffix="" data-dec="0">0</span></strong></li>
+                            </ul>
+            <p class="sfaf-cal-report-note">1.0 visits a person, from attendance checked in by name.</p>            <details class="sfaf-cal-hours-table">
+                <summary>Show as table</summary>
+                <div>
+                                            <div><span>Unique people</span><span>2, 100%</span></div>
+                                            <div><span>Return visits</span><span>0, 0%</span></div>
+                                    </div>
+            </details>
+        </div>
+                                                    </div>
+                </section>
+
+                                <section class="sfaf-cal-report-section sfaf-cal-r-conversion sfaf-cal-part" id="uc-an-table" data-sfaf-cal-part="table">
+                    <h3>By series</h3>
+                                            <div class="sfaf-cal-scroll">
+                            <table class="sfaf-cal-conv">
+                                <thead><tr><th scope="col">Series</th><th scope="col">Events</th><th scope="col">Attended</th><th scope="col">Unique people</th><th scope="col">Attendance rate</th></tr></thead>
+                                <tbody>
+                                                                            <tr style="--i: 0">
+                                            <th scope="row"><a href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11">Alpha</a></th>
+                                            <td><a href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11&amp;list=series-11#sfaf-cal-list"><span class="sfaf-cal-count" data-count="2" data-suffix="" data-dec="0">2</span></a></td>
+                                            <td><span class="sfaf-cal-count" data-count="42" data-suffix="" data-dec="0">42</span></td>
+                                            <td><span class="sfaf-cal-count" data-count="2" data-suffix="" data-dec="0">2</span></td>
+                                            <td><span class="sfaf-cal-rate" aria-hidden="true"><span style="width: 50%"></span></span><span class="sfaf-cal-count" data-count="50" data-suffix="%" data-dec="0">50%</span></td>
+                                        </tr>
+                                                                    </tbody>
+                            </table>
+                        </div>
+                                    </section>
+
+                                <section class="sfaf-cal-report-section sfaf-cal-r-gaps sfaf-cal-part" id="uc-an-gaps" data-sfaf-cal-part="gaps">
+                    <h3>Gaps to follow up on</h3>
+                            <ol class="sfaf-cal-bars sfaf-cal-bars-gap">
+                                            <li style="--i: 0" data-uc-an-gap="unrecorded" data-sfaf-cal-tip-host>
+                    <span class="sfaf-cal-bar-label">No attendance recorded</span>
+                    <span class="sfaf-cal-bar-track" aria-hidden="true"><span class="sfaf-cal-bar" style="width: 0%"></span></span>
+                    <span class="sfaf-cal-bar-n">0</span>
+                    <span class="sfaf-cal-tip" aria-hidden="true">No attendance recorded: 0</span>
+                </li>
+                                            <li style="--i: 1" data-uc-an-gap="nocheckin" data-sfaf-cal-tip-host>
+                    <span class="sfaf-cal-bar-label">RSVPs but no check-in</span>
+                    <span class="sfaf-cal-bar-track" aria-hidden="true"><span class="sfaf-cal-bar" style="width: 0%"></span></span>
+                    <span class="sfaf-cal-bar-n">0</span>
+                    <span class="sfaf-cal-tip" aria-hidden="true">RSVPs but no check-in: 0</span>
+                </li>
+                                            <li style="--i: 2" data-uc-an-gap="late" data-sfaf-cal-tip-host>
+                    <span class="sfaf-cal-bar-label">Published less than 7 days ahead</span>
+                    <span class="sfaf-cal-bar-track" aria-hidden="true"><span class="sfaf-cal-bar" style="width: 0%"></span></span>
+                    <span class="sfaf-cal-bar-n">0</span>
+                    <span class="sfaf-cal-tip" aria-hidden="true">Published less than 7 days ahead: 0</span>
+                </li>
+                                            <li style="--i: 3" data-uc-an-gap="lowregs" data-sfaf-cal-tip-host>
+                    <span class="sfaf-cal-bar-label">Under 5 registrations, 3 days out</span>
+                    <span class="sfaf-cal-bar-track" aria-hidden="true"><span class="sfaf-cal-bar" style="width: 0%"></span></span>
+                    <span class="sfaf-cal-bar-n">0</span>
+                    <span class="sfaf-cal-tip" aria-hidden="true">Under 5 registrations, 3 days out: 0</span>
+                </li>
+                                            <li style="--i: 4" data-uc-an-gap="nopicture" data-sfaf-cal-tip-host>
+                    <span class="sfaf-cal-bar-label"><a href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11&amp;list=gap-nopicture#sfaf-cal-list">No picture</a></span>
+                    <span class="sfaf-cal-bar-track" aria-hidden="true"><span class="sfaf-cal-bar" style="width: 100%"></span></span>
+                    <span class="sfaf-cal-bar-n">2</span>
+                    <span class="sfaf-cal-tip" aria-hidden="true">No picture: 2</span>
+                </li>
+                                            <li style="--i: 5" data-uc-an-gap="noshow" data-sfaf-cal-tip-host>
+                    <span class="sfaf-cal-bar-label">Series with 40% or more no-shows</span>
+                    <span class="sfaf-cal-bar-track" aria-hidden="true"><span class="sfaf-cal-bar" style="width: 0%"></span></span>
+                    <span class="sfaf-cal-bar-n">0</span>
+                    <span class="sfaf-cal-tip" aria-hidden="true">Series with 40% or more no-shows: 0</span>
+                </li>
+                                            <li style="--i: 6" data-uc-an-gap="replies" data-sfaf-cal-tip-host>
+                    <span class="sfaf-cal-bar-label">Replies unread for 3 days</span>
+                    <span class="sfaf-cal-bar-track" aria-hidden="true"><span class="sfaf-cal-bar" style="width: 0%"></span></span>
+                    <span class="sfaf-cal-bar-n">0</span>
+                    <span class="sfaf-cal-tip" aria-hidden="true">Replies unread for 3 days: 0</span>
+                </li>
+                                            <li style="--i: 7" data-uc-an-gap="full" data-sfaf-cal-tip-host>
+                    <span class="sfaf-cal-bar-label">Full or waitlisted</span>
+                    <span class="sfaf-cal-bar-track" aria-hidden="true"><span class="sfaf-cal-bar" style="width: 0%"></span></span>
+                    <span class="sfaf-cal-bar-n">0</span>
+                    <span class="sfaf-cal-tip" aria-hidden="true">Full or waitlisted: 0</span>
+                </li>
+                    </ol>
+        <details class="sfaf-cal-hours-table">
+            <summary>Show as table</summary>
+            <div>
+                                    <div><span>No attendance recorded</span><span>0</span></div>
+                                    <div><span>RSVPs but no check-in</span><span>0</span></div>
+                                    <div><span>Published less than 7 days ahead</span><span>0</span></div>
+                                    <div><span>Under 5 registrations, 3 days out</span><span>0</span></div>
+                                    <div><span>No picture</span><span>2</span></div>
+                                    <div><span>Series with 40% or more no-shows</span><span>0</span></div>
+                                    <div><span>Replies unread for 3 days</span><span>0</span></div>
+                                    <div><span>Full or waitlisted</span><span>0</span></div>
+                            </div>
+        </details>
                         </section>
 
-                <section class="uc-section" id="uc-an-table">
-            <div class="uc-section-head"><h2>By series</h2></div>
-            <div class="uc-card uc-an-scroll">
-                                    <table class="uc-table uc-an-table">
-                        <thead><tr><th>Series</th><th>Events</th><th>Attended</th><th>Unique people</th><th>Attendance rate</th></tr></thead>
-                        <tbody>
-                                                            <tr>
-                                    <td><a href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11">Alpha</a></td>
-                                    <td><a href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11&amp;list=series-11#uc-an-list">2</a></td>
-                                    <td>42</td>
-                                    <td>2</td>
-                                    <td>50%</td>
-                                </tr>
-                                                    </tbody>
-                    </table>
-                            </div>
-        </section>
+                <section class="sfaf-cal-report-section sfaf-cal-part sfaf-cal-print-only" data-sfaf-cal-part="events">
+                    <h3>Event list</h3>
+                            <div class="sfaf-cal-scroll">
+            <table class="sfaf-cal-conv">
+                <thead><tr><th scope="col">Date</th><th scope="col">Event</th><th scope="col">Registered</th><th scope="col">Attended</th><th scope="col">Walk-ins</th></tr></thead>
+                <tbody>
+                                            <tr>
+                            <td>Dec 12, 2026</td>
+                            <th scope="row"><a href="https://resources.sfaf.org/caladmin/events/edit/505">Checked in</a></th>
+                            <td>2</td><td>2</td><td>1</td>                        </tr>
+                                            <tr>
+                            <td>Dec 14, 2026</td>
+                            <th scope="row"><a href="https://resources.sfaf.org/caladmin/events/edit/501">Coffee social</a></th>
+                            <td>0</td><td>40 entered</td><td>0</td>                        </tr>
+                                    </tbody>
+            </table>
+        </div>
+                        </section>
 
-        <section class="uc-section" id="uc-an-gaps">
-            <div class="uc-section-head"><h2>Gaps to follow up on</h2></div>
-            <div class="uc-card">
-                <table class="uc-table uc-an-gaps">
-                    <tbody>
-                                                    <tr data-uc-an-gap="unrecorded">
-                                <th scope="row">No attendance recorded</th>
-                                <td>
-                                                                            <span class="uc-muted">None</span>
-                                                                    </td>
-                            </tr>
-                                                    <tr data-uc-an-gap="nocheckin">
-                                <th scope="row">RSVPs but no check-in</th>
-                                <td>
-                                                                            <span class="uc-muted">None</span>
-                                                                    </td>
-                            </tr>
-                                                    <tr data-uc-an-gap="late">
-                                <th scope="row">Published less than 7 days ahead</th>
-                                <td>
-                                                                            <span class="uc-muted">None</span>
-                                                                    </td>
-                            </tr>
-                                                    <tr data-uc-an-gap="lowregs">
-                                <th scope="row">Under 5 registrations, 3 days out</th>
-                                <td>
-                                                                            <span class="uc-muted">None</span>
-                                                                    </td>
-                            </tr>
-                                                    <tr data-uc-an-gap="nopicture">
-                                <th scope="row">No picture</th>
-                                <td>
-                                                                            <a href="https://resources.sfaf.org/caladmin/analytics?range=this_fy&amp;organizer=11&amp;series=11&amp;list=gap-nopicture#uc-an-list">2 events</a>
-                                                                    </td>
-                            </tr>
-                                                    <tr data-uc-an-gap="noshow">
-                                <th scope="row">Series with 40% or more no-shows</th>
-                                <td>
-                                                                            <span class="uc-muted">None</span>
-                                                                    </td>
-                            </tr>
-                                                    <tr data-uc-an-gap="replies">
-                                <th scope="row">Replies unread for 3 days</th>
-                                <td>
-                                                                            <span class="uc-muted">None</span>
-                                                                    </td>
-                            </tr>
-                                                    <tr data-uc-an-gap="full">
-                                <th scope="row">Full or waitlisted</th>
-                                <td>
-                                                                            <span class="uc-muted">None</span>
-                                                                    </td>
-                            </tr>
-                                            </tbody>
-                </table>
-            </div>
-        </section>
+                <footer class="sfaf-cal-report-foot">
+                    <p>Counted for All of SFAF.</p>
+                                            <p>1 event recorded attendance as a number: counted in total attendance, not in unique people.</p>
+                                            <p>Emails are counted from the day this version was installed.</p>
+                                            <p>Texts and WhatsApp messages are counted from the first one sent.</p>
+                                    </footer>
+            </article>
+        </div>
                         </main>
             </div>
         </div>
@@ -529,39 +947,7 @@ window.addEventListener('load', function () { setTimeout(function () {
     out.saveColor = q('form[data-uc-team-organizers] button[type="submit"]') ? getComputedStyle(q('form[data-uc-team-organizers] button[type="submit"]')).backgroundColor : '';
     return finish();
   }
-  var main = q('.uc-portal-content') || document.body, head = q('.uc-page-head');
-  var pdf = q('form[data-uc-an-save] button[value="pdf"]');
-  out.pdf = placed(pdf, head);
-  out.pdfText = text(pdf);
-  out.pdfColor = pdf ? getComputedStyle(pdf).backgroundColor : '';
-  out.headRight = head ? Math.round(box(head).r) : 0;
-  out.title = placed(q('.uc-page-head h1'), head);
-  out.save = qa('form[data-uc-an-save] button, form[data-uc-an-save] label').map(function (e) { return placed(e, main); });
-  out.controls = qa('form[data-uc-an-controls] select, form[data-uc-an-controls] input, form[data-uc-an-controls] button').map(function (e) { return placed(e, main); });
-  var f = q('input[name="from"]'), t = q('input[name="to"]');
-  out.fromTo = (f && t) ? overlap(box(f), box(t)) : null;
-  out.chips = qa('[data-uc-an-chips] .uc-chip, [data-uc-an-chips] .uc-an-clear').map(function (e) { return placed(e, main); });
-  var tiles = qa('[data-uc-an-tiles] .uc-stat');
-  out.tiles = tiles.map(function (e) { return placed(e, main); });
-  out.tileInner = tiles.map(function (e) { return qa('span', e).every(function (s) { return within(box(s), box(e)); }); });
-  out.perRow = tiles.filter(function (e) { return Math.abs(box(e).t - box(tiles[0]).t) < 1; }).length;
-  var num = q('[data-uc-an-tiles] .uc-stat-num');
-  out.num = num ? [getComputedStyle(num).fontSize, getComputedStyle(num).fontWeight] : [];
-  out.charts = qa('[data-uc-an-chart]').map(function (c) {
-    var bars = qa('.uc-an-bar', c), max = 0;
-    var rows = qa('.uc-an-bar-row', c).map(function (r) { return placed(r, c); });
-    var fills = bars.map(function (b) { return box(b).w / box(b.parentNode).w; });
-    fills.forEach(function (x) { max = Math.max(max, x); });
-    return { key: c.getAttribute('data-uc-an-chart'), card: placed(c, main), rows: rows, longest: max, n: bars.length, empty: placed(q('.uc-empty', c), c),
-             color: bars.length ? getComputedStyle(bars[0]).backgroundColor : '',
-             labels: qa('.uc-an-bar-label', c).every(function (l) { return within(box(l), box(c)); }) };
-  });
-  out.tables = qa('table.uc-table').map(function (tb) { var card = tb.closest('.uc-card'); return { inCard: card ? card.scrollWidth <= card.clientWidth + 1 || getComputedStyle(card).overflowX === 'auto' : false, cardOnScreen: card ? onScreen(box(card)) : false }; });
-  out.gaps = qa('tr[data-uc-an-gap] th, tr[data-uc-an-gap] td').map(function (e) { return placed(e, e.closest('.uc-card')); });
-  var range = q('select[name="range"]');
-  out.customBefore = range ? range.value : '';
-  if (f) { f.value = '2026-01-05'; f.dispatchEvent(new Event('input', { bubbles: true })); }
-  out.customAfter = range ? range.value : '';
+  // Analytics' look is 3.154.0's, measured in release-31540-live.php; here, that it loads clean and fits.
   finish();
 }, 500); });
 })();</script></body></html>

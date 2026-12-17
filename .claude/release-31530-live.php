@@ -8,12 +8,8 @@
  * REAL: render_analytics() and render_users() through wp-kit.php, with the
  * real portal.css and portal.js, in Chrome at 1280, 430 and 390px.
  *
- *   A  Save view as PDF on screen, green, at the top right of the page head
- *      at 1280; every control, chip, tile, chart bar, table and gap on
- *      screen and inside its own box; From and To never overlapping; four
- *      tiles to a row at 1280 and two on a phone, their figures 24/800; each
- *      bar as long as its share, the longest filling its track, in #0E7680;
- *      typing a date picks Custom
+ *   A  Analytics, with a list open and filtered: no script error and no
+ *      sideways scroll. Its look is 3.154.0's, read in release-31540-live.php.
  *   B  a team's organizers: every box and Save organizers on screen inside
  *      the open team
  *
@@ -104,39 +100,7 @@ window.addEventListener('load', function () { setTimeout(function () {
     out.saveColor = q('form[data-uc-team-organizers] button[type="submit"]') ? getComputedStyle(q('form[data-uc-team-organizers] button[type="submit"]')).backgroundColor : '';
     return finish();
   }
-  var main = q('.uc-portal-content') || document.body, head = q('.uc-page-head');
-  var pdf = q('form[data-uc-an-save] button[value="pdf"]');
-  out.pdf = placed(pdf, head);
-  out.pdfText = text(pdf);
-  out.pdfColor = pdf ? getComputedStyle(pdf).backgroundColor : '';
-  out.headRight = head ? Math.round(box(head).r) : 0;
-  out.title = placed(q('.uc-page-head h1'), head);
-  out.save = qa('form[data-uc-an-save] button, form[data-uc-an-save] label').map(function (e) { return placed(e, main); });
-  out.controls = qa('form[data-uc-an-controls] select, form[data-uc-an-controls] input, form[data-uc-an-controls] button').map(function (e) { return placed(e, main); });
-  var f = q('input[name="from"]'), t = q('input[name="to"]');
-  out.fromTo = (f && t) ? overlap(box(f), box(t)) : null;
-  out.chips = qa('[data-uc-an-chips] .uc-chip, [data-uc-an-chips] .uc-an-clear').map(function (e) { return placed(e, main); });
-  var tiles = qa('[data-uc-an-tiles] .uc-stat');
-  out.tiles = tiles.map(function (e) { return placed(e, main); });
-  out.tileInner = tiles.map(function (e) { return qa('span', e).every(function (s) { return within(box(s), box(e)); }); });
-  out.perRow = tiles.filter(function (e) { return Math.abs(box(e).t - box(tiles[0]).t) < 1; }).length;
-  var num = q('[data-uc-an-tiles] .uc-stat-num');
-  out.num = num ? [getComputedStyle(num).fontSize, getComputedStyle(num).fontWeight] : [];
-  out.charts = qa('[data-uc-an-chart]').map(function (c) {
-    var bars = qa('.uc-an-bar', c), max = 0;
-    var rows = qa('.uc-an-bar-row', c).map(function (r) { return placed(r, c); });
-    var fills = bars.map(function (b) { return box(b).w / box(b.parentNode).w; });
-    fills.forEach(function (x) { max = Math.max(max, x); });
-    return { key: c.getAttribute('data-uc-an-chart'), card: placed(c, main), rows: rows, longest: max, n: bars.length, empty: placed(q('.uc-empty', c), c),
-             color: bars.length ? getComputedStyle(bars[0]).backgroundColor : '',
-             labels: qa('.uc-an-bar-label', c).every(function (l) { return within(box(l), box(c)); }) };
-  });
-  out.tables = qa('table.uc-table').map(function (tb) { var card = tb.closest('.uc-card'); return { inCard: card ? card.scrollWidth <= card.clientWidth + 1 || getComputedStyle(card).overflowX === 'auto' : false, cardOnScreen: card ? onScreen(box(card)) : false }; });
-  out.gaps = qa('tr[data-uc-an-gap] th, tr[data-uc-an-gap] td').map(function (e) { return placed(e, e.closest('.uc-card')); });
-  var range = q('select[name="range"]');
-  out.customBefore = range ? range.value : '';
-  if (f) { f.value = '2026-01-05'; f.dispatchEvent(new Event('input', { bubbles: true })); }
-  out.customAfter = range ? range.value : '';
+  // Analytics' look is 3.154.0's, measured in release-31540-live.php; here, that it loads clean and fits.
   finish();
 }, 500); });
 })();
@@ -182,30 +146,6 @@ foreach ( $files as $name => $file ) {
         rl( 'rgb(21, 128, 61)' === $r['saveColor'], "$name: Save organizers is " . $r['saveColor'] );
         continue;
     }
-    rl( rl_ok( $r['pdf'] ) && 'Save view as PDF' === $r['pdfText'] && 'rgb(21, 128, 61)' === $r['pdfColor'], "PLANT A: $name: Save view as PDF is not on screen, green, in the page head: " . json_encode( array( $r['pdf'], $r['pdfText'], $r['pdfColor'] ) ) );
-    if ( 1280 === $w ) {
-        rl( $r['pdf'] && abs( $r['pdf']['r'] - $r['headRight'] ) <= 1 && abs( $r['pdf']['t'] - $r['title']['t'] ) <= 24, "PLANT A: $name: Save view as PDF is not at the top right: " . json_encode( array( $r['pdf'], $r['headRight'], $r['title'] ) ) );
-    }
-    rl( rl_all( $r['save'] ) && rl_all( $r['controls'] ), "PLANT A: $name: a control is off screen: " . json_encode( array( $r['save'], $r['controls'] ) ) );
-    rl( false === $r['fromTo'], "PLANT A: $name: From and To overlap" );
-    if ( 0 === strpos( $name, 'filtered' ) ) {
-        rl( count( $r['chips'] ) === 3 && rl_all( $r['chips'] ), "PLANT A: $name: the chips are not on screen: " . json_encode( $r['chips'] ) );
-    }
-    rl( 12 === count( $r['tiles'] ) && rl_all( $r['tiles'] ) && ! in_array( false, $r['tileInner'], true ), "PLANT A: $name: a tile or its words are off screen or outside it: " . json_encode( array( $r['tiles'], $r['tileInner'] ) ) );
-    rl( ( 1280 === $w ? 4 : 2 ) === $r['perRow'], "PLANT A: $name: " . $r['perRow'] . ' tiles to a row' );
-    rl( array( '24px', '800' ) === $r['num'], "$name: a tile's figure is " . json_encode( $r['num'] ) );
-    rl( 5 === count( $r['charts'] ) && 5 === count( array_filter( $r['charts'], function ( $c ) { return $c['n'] > 0; } ) ), "$name: not five charts with bars: " . json_encode( array_column( $r['charts'], 'n', 'key' ) ) );
-    foreach ( $r['charts'] as $c ) {
-        rl( rl_ok( $c['card'] ) && ( $c['n'] ? rl_all( $c['rows'] ) : rl_ok( $c['empty'] ) ) && $c['labels'], "PLANT A: $name: the {$c['key']} chart spills: " . json_encode( $c ) );
-        if ( $c['n'] ) {
-            rl( abs( $c['longest'] - 1 ) < 0.02 && 'rgb(14, 118, 128)' === $c['color'], "PLANT A: $name: the {$c['key']} chart's longest bar does not fill its track in #0E7680: " . json_encode( array( $c['longest'], $c['color'] ) ) );
-        }
-    }
-    foreach ( $r['tables'] as $i => $tb ) {
-        rl( $tb['inCard'] && $tb['cardOnScreen'], "PLANT A: $name: table $i spills out of its card" );
-    }
-    rl( 16 === count( $r['gaps'] ) && rl_all( $r['gaps'] ), "PLANT A: $name: a gap is off screen or outside its card" );
-    rl( 'custom' !== $r['customBefore'] && 'custom' === $r['customAfter'], "PLANT A: $name: typing a date did not pick Custom: " . json_encode( array( $r['customBefore'], $r['customAfter'] ) ) );
 }
 
 echo "\n3.153.0 in a browser: the Analytics page, a team's organizers\n" . str_repeat( '=', 72 ) . "\n";

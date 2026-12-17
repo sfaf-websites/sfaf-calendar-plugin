@@ -250,7 +250,7 @@ $v = an( $tm, wide() );
 t( 'PLANT V.1: a team member sees their team\'s organizers\' events, one they cannot edit included, and none they can edit outside them', array( $v['scope']['how'], $v['scope']['label'], ids_of( array_column( $v['tally']['rows'], 'id' ) ) ), array( 'teams', 'Housing, Prevention', ids_of( array( $E1, $E2 ) ) ) );
 t( 'PLANT V.2: and filters only by those organizers, their series and categories', array( array_keys( $v['choices']['organizer'] ), array_keys( $v['choices']['series'] ), array_keys( $v['choices']['category'] ) ), array( array( $O2, $O1 ), array( $S1 ), array( $C1 ) ) );
 $v = an( $tm, wide( array( 'organizer' => $O3 ) ) );
-t( 'PLANT V.3: an organizer outside theirs is not applied, and shows no chip', array( $v['args']['organizer'], $v['filters'], $v['totals']['held'] ), array( 0, array(), 2 ) );
+t( 'PLANT V.3: an organizer outside theirs is not applied, and shows no chip', array( $v['args']['organizer'], $v['filters'], $v['totals']['held'] ), array( array(), array(), 2 ) ); // a list of ids from 3.154.0
 $v = an( $tm, wide( array( 'organizer' => $O2 ) ) );
 t( 'V: one of theirs narrows it, with its chip', array( $v['totals']['held'], $v['filters'][0]['label'] . ': ' . $v['filters'][0]['name'] ), array( 1, 'Organizer: Housing' ) );
 t( 'V: filters combine', array( an( $admin, wide( array( 'organizer' => $O1, 'category' => $C1 ) ) )['totals']['held'], an( $admin, wide( array( 'organizer' => $O2, 'category' => $C1 ) ) )['totals']['held'], an( $admin, wide( array( 'series' => $S1, 'organizer' => $O2 ) ) )['totals']['held'] ), array( 1, 0, 1 ) );
@@ -258,7 +258,7 @@ $v = an( $ed, wide() );
 t( 'PLANT V.4: somebody whose teams have no organizers sees the events they can edit', array( $v['scope']['how'], $v['scope']['label'], array_column( $v['tally']['rows'], 'id' ) ), array( 'own', 'Your events', array( $E1 ) ) );
 t( 'V: a draft and an excluded event count for nobody', in_array( $E5, SFAF_Analytics::scope_ids( $admin ), true ) || in_array( $E6, SFAF_Analytics::scope_ids( $admin ), true ), false );
 $chip = an( $admin, wide( array( 'organizer' => $O1, 'series' => $S1 ) ) )['filters'];
-t( 'V: a chip\'s link removes only itself', $chip[0]['without'], array( 'range' => 'custom', 'from' => d( -30 ), 'to' => d( 30 ), 'series' => $S1 ) );
+t( 'V: a chip\'s link removes only itself', $chip[0]['without'], array( 'range' => 'custom', 'from' => d( -30 ), 'to' => d( 30 ), 'series' => (string) $S1 ) );
 
 /* ======================================================================== R */
 $r = SFAF_Analytics::args( array(), '2026-12-15' );
@@ -280,7 +280,7 @@ t( 'R: list keys cleaned', $keys, array( 'gap-late', 'organizer-12', 'series-non
 t( 'R: a view\'s address carries what it needs and no more', array(
     SFAF_Analytics::query( SFAF_Analytics::args( array( 'range' => 'this_fy', 'from' => '2020-01-01', 'organizer' => '0', 'series' => '7' ) ) ),
     SFAF_Analytics::query( SFAF_Analytics::args( array( 'range' => 'custom', 'from' => '2026-03-01', 'to' => '2026-03-31', 'list' => 'held' ) ) ),
-), array( array( 'range' => 'this_fy', 'series' => 7 ), array( 'range' => 'custom', 'from' => '2026-03-01', 'to' => '2026-03-31', 'list' => 'held' ) ) );
+), array( array( 'range' => 'this_fy', 'series' => '7' ), array( 'range' => 'custom', 'from' => '2026-03-01', 'to' => '2026-03-31', 'list' => 'held' ) ) );
 t( 'R: Include event list is off unless ticked', array( SFAF_Analytics::args( array() )['events'], SFAF_Analytics::args( array( 'events' => '1' ) )['events'] ), array( false, true ) );
 
 /* ======================================================================== C */
@@ -302,8 +302,9 @@ t( 'PLANT C.1: the same period of last FY runs to the same day a year ago', arra
 $delta = array();
 foreach ( $v['tiles'] as $k => $tile ) { $delta[ $k ] = $tile['delta']['text']; }
 t( 'PLANT C.2: each tile\'s change', $delta, array(
-    'held' => '+1 on last FY to date', 'attended' => '+18 on last FY to date', 'unique' => 'Same as last FY to date',
-    'average' => '+3.0 on last FY to date', 'rate' => 'No figure for last FY', 'walkins' => 'Same as last FY to date',
+    // 3.154.0: last FY's one event was a count, so unique people and walk-ins had nothing to come from then.
+    'held' => '+1 on last FY to date', 'attended' => '+18 on last FY to date', 'unique' => 'No figure for last FY',
+    'average' => '+3.0 on last FY to date', 'rate' => 'No figure for last FY', 'walkins' => 'No figure for last FY',
     'hours' => '+1.0 on last FY to date', 'canceled' => 'Same as last FY to date', 'here' => "\xE2\x88\x92" . '100 points on last FY to date',
     'email' => 'Not recorded last FY', 'sms' => '+1 on last FY to date', 'whatsapp' => 'Same as last FY to date',
 ) );
@@ -340,7 +341,7 @@ $v = an( $admin, wide() );
 $g = $v['charts']['group'];
 t( 'PLANT H.2: attendance by organizer, a shared event in each, the bar a filter', array( $g['title'], array_column( $g['bars'], 'label' ), array_column( $g['bars'], 'value' ) ), array( 'Attendance by organizer', array( 'Prevention', 'No organizer', 'Housing', 'Arts' ), array( 15, 11, 7, 2 ) ) );
 t( 'H: the shared event is said', $g['note'], 'An event with more than one organizer counts for each.' );
-t( 'H: an organizer\'s bar filters to it; No organizer lists its events', array( $g['bars'][0]['href']['organizer'], $g['bars'][1]['href'], $g['bars'][1]['list'] ), array( $O1, null, 'organizer-none' ) );
+t( 'H: an organizer\'s bar filters to it; No organizer lists its events', array( $g['bars'][0]['href']['organizer'], $g['bars'][1]['href'], $g['bars'][1]['list'] ), array( (string) $O1, null, 'organizer-none' ) );
 $tb = $v['table'];
 $by = array();
 foreach ( $tb['rows'] as $r ) { $by[ $r['name'] ] = array( $r['events'], $r['attended'], $r['unique'], $r['rate'] ); }
@@ -348,7 +349,12 @@ t( 'PLANT H.3: the table: events, attended, unique people, rate, No organizer la
     'Prevention' => array( 3, 15, 0, null ), 'Housing' => array( 1, 7, 0, null ), 'Arts' => array( 1, 2, 2, 50 ), 'No organizer' => array( 1, 11, 0, null ),
 ) ) );
 $v = an( $admin, wide( array( 'organizer' => $O1 ) ) );
-t( 'PLANT H.4: once an organizer is chosen, by series', array( $v['charts']['group']['title'], array_column( $v['charts']['group']['bars'], 'label' ), $v['table']['kind'], array_column( $v['table']['rows'], 'name' ) ), array( 'Attendance by series', array( 'Coffee', 'No series' ), 'series', array( 'Coffee', 'No series' ) ) );
+// 3.154.0: a row per chosen organizer, or per chosen series once series are chosen (by series once an organizer was chosen, until then).
+t( 'PLANT H.4: a row per chosen organizer', array( $v['charts']['group']['title'], array_column( $v['charts']['group']['bars'], 'label' ), $v['table']['kind'], array_column( $v['table']['rows'], 'name' ) ), array( 'Attendance by organizer', array( 'Prevention' ), 'organizer', array( 'Prevention' ) ) );
+$v = an( $admin, wide( array( 'organizer' => $O1 . ',' . $O2 ) ) );
+t( 'H: two chosen, two rows, the shared event in each', array( array_column( $v['table']['rows'], 'name' ), array_column( $v['table']['rows'], 'attended' ) ), array( array( 'Prevention', 'Housing' ), array( 15, 7 ) ) );
+$v = an( $admin, wide( array( 'organizer' => $O1, 'series' => $S1 ) ) );
+t( 'H: once series are chosen, a row per chosen series', array( $v['charts']['group']['title'], $v['table']['kind'], array_column( $v['table']['rows'], 'name' ) ), array( 'Attendance by series', 'series', array( 'Coffee' ) ) );
 $v = an( $admin, wide() );
 t( 'H: language', array_column( $v['charts']['lang']['bars'], 'shown' ), array( '21 at 4 events', '7 at 1 event' ) );
 t( 'PLANT H.5: updates chosen, by registration', array( array_column( $v['charts']['chose']['bars'], 'label' ), array_column( $v['charts']['chose']['bars'], 'value' ) ), array( array( 'Email only', 'Text', 'WhatsApp' ), array( 1, 1, 0 ) ) );
@@ -464,61 +470,14 @@ t( 'O: the CSV opens with who, when and the filters', array_slice( explode( "\n"
 t( 'O: then the figures', array( false !== strpos( $csv, "\"Events held\",2,\n" ), false !== strpos( $csv, "\"Total attendance\",12,\n" ) ), array( true, true ) );
 t( 'PLANT O.3: the event list only when ticked', array( substr_count( $csv, 'Date,Event,Registered,Attended,Walk-ins' ), substr_count( SFAF_Analytics::csv( an( $admin, wide( array( 'organizer' => $O1, 'events' => '1' ) ) ) ), 'Date,Event,Registered,Attended,Walk-ins' ) ), array( 0, 1 ) );
 t( 'PLANT O.4: a title is never a formula', array( false !== strpos( $withlist, ",=HYPERLINK" ), false !== strpos( $withlist, "'=HYPERLINK" ) ), array( false, true ) );
-$pdf = SFAF_Analytics::pdf( $v );
-t( 'O: a PDF', array( substr( $pdf, 0, 5 ), rtrim( substr( $pdf, -6 ) ) ), array( '%PDF-', '%%EOF' ) );
-preg_match( '/startxref\s+(\d+)/', $pdf, $sx );
-t( 'O: its cross-reference table is where startxref says', isset( $sx[1] ) && 'xref' === substr( $pdf, (int) $sx[1], 4 ), true );
 set_error_handler( function ( $n, $m ) { throw new ErrorException( $m ); } );
 try { $fl = array( SFAF_Analytics::filters_line( an( $admin, wide() ) ), SFAF_Analytics::filters_line( $v ) ); } catch ( ErrorException $e ) { $fl = 'WARNED: ' . $e->getMessage(); }
 restore_error_handler();
 t( 'PLANT O.8: the filters line, with none and with one, and no warning', $fl, array( 'No filters', 'Organizer: Prevention' ) );
 t( 'O: the file name says whose and when', SFAF_Analytics::filename( $v ), 'analytics-all-of-sfaf-' . d( -30 ) . '-to-' . d( 30 ) );
 
-/* The PDF's layout, through a writer that records every line. */
-class W_PDF_Spy extends SFAF_PDF {
-    public $said = array();
-    public function text( $x, $y, $s, $font, $size, $color = '#373433' ) {
-        $this->said[] = array( 'p' => $this->page_count(), 's' => (string) $s, 'l' => $x, 'r' => $x + $this->width( $font, $size, $s ), 't' => $y - $this->cap( $font, $size ), 'b' => $y );
-        parent::text( $x, $y, $s, $font, $size, $color );
-    }
-    public function to_page( $i ) { $this->spy_page = (int) $i + 1; parent::to_page( $i ); }
-    public function page_count() { return isset( $this->spy_page ) ? $this->spy_page : parent::page_count(); }
-    public function add_page() { unset( $this->spy_page ); parent::add_page(); }
-    public $spy_page;
-}
-$wsrc = preg_replace( '#^<\?php#', '', file_get_contents( $root . '/includes/class-sfaf-analytics.php' ) );
-$wsrc = preg_replace( "#if \( ! defined\( 'ABSPATH' \) \) exit;#", '', $wsrc );
-$wsrc = str_replace( array( 'class SFAF_Analytics', 'new SFAF_PDF()', "__DIR__ . '/report/'", 'return $pdf->output(' ), array( 'class W_Analytics', 'new W_PDF_Spy()', var_export( $root . '/includes/report/', true ), '$GLOBALS[\'w_spy\'] = $pdf; return $pdf->output(' ), $wsrc );
-eval( $wsrc );
-$long = an( $admin, wide( array( 'organizer' => $O1, 'events' => '1', 'list' => 'held' ) ) );
-$long['scope']['label'] = str_repeat( 'Prevention and Community Health Programs, ', 5 );
-$long['filters'][0]['name'] = str_repeat( 'A very long organizer name ', 8 );
-for ( $i = 0; $i < 70; $i++ ) {
-    $long['events']['rows'][] = array_merge( $long['events']['rows'][0], array( 'title' => 'A very long event title that goes on well past the width of its column in the table, number ' . $i ) );
-    $long['table']['rows'][]  = array_merge( $long['table']['rows'][0], array( 'name' => 'An organizer with a name far longer than its column ' . $i ) );
-}
-$lay = array();
-// This FY too: the default view, and the only one whose tiles carry a change on last FY.
-$fy = an( $admin, array( 'organizer' => $O1 ) );
-foreach ( array( 'short' => $v, 'long' => $long, 'fy' => $fy ) as $k => $dd ) {
-    W_Analytics::pdf( $dd );
-    $said = $GLOBALS['w_spy']->said;
-    $lay[ $k ] = array( 'pages' => $GLOBALS['w_spy']->page_count(), 'text' => implode( "\n", array_column( $said, 's' ) ) );
-    foreach ( $said as $i => $a ) {
-        if ( $a['l'] < SFAF_Event_Report::M - 0.5 || $a['r'] > 612 - SFAF_Event_Report::M + 0.5 || $a['t'] < 20 || $a['b'] > 772 ) { $lay[ $k ]['out'][] = $a; }
-        foreach ( array_slice( $said, $i + 1 ) as $b ) {
-            if ( $a['p'] === $b['p'] && $a['l'] < $b['r'] - 0.5 && $b['l'] < $a['r'] - 0.5 && $a['t'] < $b['b'] - 0.5 && $b['t'] < $a['b'] - 0.5 ) { $lay[ $k ]['over'][] = array( $a['s'], $b['s'] ); }
-        }
-    }
-}
-t( 'PLANT O.5: every line inside the margins', array( isset( $lay['short']['out'] ) ? $lay['short']['out'] : array(), isset( $lay['long']['out'] ) ? array_slice( $lay['long']['out'], 0, 3 ) : array(), isset( $lay['fy']['out'] ) ? array_slice( $lay['fy']['out'], 0, 3 ) : array() ), array( array(), array(), array() ) );
-t( 'PLANT O.6: no line drawn over another', array( isset( $lay['short']['over'] ) ? $lay['short']['over'] : array(), isset( $lay['long']['over'] ) ? array_slice( $lay['long']['over'], 0, 3 ) : array(), isset( $lay['fy']['over'] ) ? array_slice( $lay['fy']['over'], 0, 3 ) : array() ), array( array(), array(), array() ) );
-t( 'O: This FY draws each tile\'s change', substr_count( $lay['fy']['text'], 'last FY' ) >= 12, true );
-t( 'O: no tile label or change cut short', preg_match_all( '/\x{2026}/u', implode( "\n", array_slice( explode( "\n", $lay['fy']['text'] ), 0, 41 ) ) ), 0 );
-t( 'PLANT O.7: the range and the filters at the top', array( false !== strpos( $lay['short']['text'], 'Custom, ' . SFAF_Reports::range_label( d( -30 ), d( 30 ) ) ), false !== strpos( $lay['short']['text'], 'Organizer: Prevention' ) ), array( true, true ) );
-t( 'O: a long one runs onto more pages', $lay['long']['pages'] >= 3, true );
-t( 'O: no event list in the PDF unless ticked', array( substr_count( $lay['short']['text'], 'Events held' ) <= 1, substr_count( $lay['long']['text'], 'A very long event title' ) >= 70 ), array( true, true ) );
-t( 'O: none in the PDF', $hit( $lay['long']['text'] . $lay['short']['text'] ), array() );
+/* The server-built PDF went in 3.154.0: Save view as PDF prints the page.
+   The printed page is checked in release-31540-live.php. */
 
 /* ======================================================================== */
 if ( $fails ) {

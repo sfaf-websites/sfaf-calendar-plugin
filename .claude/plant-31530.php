@@ -8,7 +8,9 @@
  * team organizers, who sees what, the ranges, last FY, the charts, the gaps,
  * the lists, the files, the page, its routes, the Users & Teams form, the
  * page in Chrome, the embed left alone) and runs the check that must catch
- * it. Every file is put back from memory. Commit first, and never run this
+ * it. Every file is put back from memory. 3.154.0 took the server-built PDF
+ * and 3.153.0's look away, and their plants with them; the page's plants
+ * read 3.154.0's markup. Commit first, and never run this
  * while run-all.sh is running.
  */
 
@@ -80,7 +82,7 @@ $plants = array(
         array( $AN, "        if ( 'all' === \$scope['how'] ) {\n            foreach ( SFAF_Organizers::all()", "        if ( 'own' !== \$scope['how'] ) {\n            foreach ( SFAF_Organizers::all()" ),
     ) ),
     'a filter outside the choices applied' => array( $T, 'PLANT V.3', array(
-        array( $AN, "            if ( \$a[ \$k ] && ! isset( \$choices[ \$k ][ \$a[ \$k ] ] ) ) {\n                \$a[ \$k ] = 0;", "            if ( false ) {\n                \$a[ \$k ] = 0;" ),
+        array( $AN, "function ( \$id ) use ( \$choices, \$k ) { return isset( \$choices[ \$k ][ \$id ] ); }", "function ( \$id ) use ( \$choices, \$k ) { return true; }" ),
     ) ),
     'their own events are everybody\'s' => array( $T, 'PLANT V.4', array(
         array( $AN, "        return SFAF_Portal::user_can_edit_event( (int) \$user_id, (int) \$event_id );\n    }", "        return true;\n    }" ),
@@ -125,7 +127,7 @@ $plants = array(
         array( $AN, "            \$g['unique'] = count( \$g['people'] );", "            \$g['unique'] = \$g['events'];" ),
     ) ),
     'by organizer whatever is chosen' => array( $T, 'PLANT H.4', array(
-        array( $AN, "        \$kind    = \$a['organizer'] ? 'series' : 'organizer';", "        \$kind    = 'organizer';" ),
+        array( $AN, "        \$kind    = \$a['series'] ? 'series' : 'organizer';", "        \$kind    = \$a['organizer'] ? 'series' : 'organizer';" ),
     ) ),
     'a text counted as no updates' => array( $T, 'PLANT H.5', array(
         array( $RP, "                    if ( 'sms' === \$ch || 'whatsapp' === \$ch ) {", "                    if ( 'whatsapp' === \$ch ) {" ),
@@ -193,18 +195,6 @@ $plants = array(
     'a formula left a formula' => array( $T, 'PLANT O.4', array(
         array( $AN, "if ( '' !== \$v && in_array( \$v[0], array( '=', '+', '-', '@', \"\\t\", \"\\r\" ), true ) ) {", "if ( false ) {" ),
     ) ),
-    'the filters line not wrapped' => array( $T, 'PLANT O.5', array(
-        array( $AN, "foreach ( \$pdf->wrap( 'r', 10, self::filters_line( \$d ), \$W ) as \$line ) {", "foreach ( array( self::filters_line( \$d ) ) as \$line ) {" ),
-    ) ),
-    'a table cell not cut to its column' => array( $T, 'PLANT O.6', array(
-        array( $AN, "\$pdf->fit( 'r', 9, (string) \$r[ \$i ], \$c[1] - 6 )", "(string) \$r[ \$i ]" ),
-    ) ),
-    'a tile\'s change drawn over its figure' => array( $T, 'PLANT O.6', array(
-        array( $AN, "                \$pdf->text( \$tx + 8, \$ty + 56, ", "                \$pdf->text( \$tx + 8, \$ty + 36, " ),
-    ) ),
-    'no filters at the top of the PDF' => array( $T, 'PLANT O.7', array(
-        array( $AN, "foreach ( \$pdf->wrap( 'r', 10, self::filters_line( \$d ), \$W ) as \$line ) {", "foreach ( \$pdf->wrap( 'r', 10, '', \$W ) as \$line ) {" ),
-    ) ),
     'the filters line warns with none' => array( $T, 'PLANT O.8', array(
         array( $AN, "        \$parts = array();\n        foreach ( \$d['filters'] as \$f ) {", "        foreach ( \$d['filters'] as \$f ) {" ),
     ) ),
@@ -214,25 +204,25 @@ $plants = array(
         array( $PT, "        \$nav['analytics'] = array( 'Analytics', 'analytics', 'book' );", "        \$nav['reports'] = array( 'Reports', 'reports', 'book' );" ),
     ) ),
     'Save view as PDF not green' => array( $E, 'PLANT A.2', array(
-        array( $PT, "value=\"pdf\" class=\"uc-btn uc-btn-primary\">Save view as PDF</button>", "value=\"pdf\" class=\"uc-btn\">Save view as PDF</button>" ),
+        array( $PT, "<button type=\"button\" class=\"uc-btn uc-btn-primary\" data-sfaf-cal-print ", "<button type=\"button\" class=\"uc-btn\" data-sfaf-cal-print " ),
     ) ),
     'Include event list ticked' => array( $E, 'PLANT A.3', array(
         array( $PT, "<input type=\"checkbox\" name=\"events\" value=\"1\" />", "<input type=\"checkbox\" name=\"events\" value=\"1\" checked />" ),
     ) ),
     'no Last FY' => array( $E, 'PLANT A.4', array(
-        array( $AN, "'this_fy' => 'This FY', 'last_fy' => 'Last FY', ", "'this_fy' => 'This FY', " ),
+        array( $PT, "<?php foreach ( array( 'this_month', 'this_fy', 'last_fy' ) as \$r ) : ?>", "<?php foreach ( array( 'this_month', 'this_fy' ) as \$r ) : ?>" ),
     ) ),
     'tiles that go nowhere' => array( $E, 'PLANT A.5', array(
-        array( $PT, "href=\"<?php echo esc_url( \$q( array( 'list' => \$tile['list'] ), '#uc-an-list' ) ); ?>\" data-uc-an-tile", "href=\"#\" data-uc-an-tile" ),
+        array( $PT, "<a class=\"sfaf-cal-r-kpi-l\" href=\"<?php echo esc_url( \$list( \$tile[ \$key ]['list'] ) ); ?>\">", "<a class=\"sfaf-cal-r-kpi-l\" href=\"#\">" ),
     ) ),
     'the gaps unmarked' => array( $E, 'PLANT A.6', array(
-        array( $PT, "<tr data-uc-an-gap=\"<?php echo esc_attr( \$key ); ?>\">", "<tr>" ),
+        array( $PT, "<?php echo isset( \$b['key'] ) ? ' data-uc-an-gap=\"' . esc_attr( \$b['key'] ) . '\"' : ''; ?>", '' ),
     ) ),
     'a chip that removes nothing' => array( $E, 'PLANT A.7', array(
-        array( $AN, "'without' => self::query( \$a, array( \$k => 0, 'list' => '' ) )", "'without' => self::query( \$a, array( 'list' => '' ) )" ),
+        array( $AN, "'without' => self::query( \$a, array( \$k => array_values( array_diff( \$a[ \$k ], array( \$id ) ) ), 'list' => '' ) )", "'without' => self::query( \$a, array( 'list' => '' ) )" ),
     ) ),
     'no list for its address' => array( $E, 'PLANT A.8', array(
-        array( $PT, "        <?php if ( \$d['list'] ) : ?>\n            <section class=\"uc-section\" id=\"uc-an-list\"", "        <?php if ( false ) : ?>\n            <section class=\"uc-section\" id=\"uc-an-list\"" ),
+        array( $PT, "                <?php if ( \$d['list'] ) : ?>\n                    <section class=\"sfaf-cal-report-section\" id=\"sfaf-cal-list\"", "                <?php if ( false ) : ?>\n                    <section class=\"sfaf-cal-report-section\" id=\"sfaf-cal-list\"" ),
     ) ),
 
     /* R. The routes. */
@@ -261,30 +251,12 @@ $plants = array(
     ) ),
 
     /* In Chrome. */
-    'Save view as PDF on the left, in Chrome' => array( $L, 'PLANT A:', array(
-        array( $PC, ".uc-an-save .uc-check { margin: 0; }", ".uc-an-save .uc-check { margin: 0; }\n.uc-an-save { order: -1; }" ),
-    ) ),
-    'brand teal bars, in Chrome' => array( $L, 'PLANT A:', array(
-        array( $PC, "min-width: 2px; border-radius: 99px; background: var(--uc-accent-text); }", "min-width: 2px; border-radius: 99px; background: #16BECF; }" ),
-    ) ),
-    'three tiles to a row, in Chrome' => array( $L, 'PLANT A:', array(
-        array( $PC, ".uc-an-tiles { margin-bottom: 12px; }", ".uc-an-tiles { margin-bottom: 12px; grid-template-columns: repeat(3, 1fr); }" ),
-    ) ),
-    'a table clipped by its card, in Chrome' => array( $L, 'PLANT A:', array(
-        array( $PC, ".uc-an-scroll { overflow-x: auto; }", ".uc-an-scroll { overflow-x: clip; }" ),
-    ) ),
-    'From and To on top of each other, in Chrome' => array( $L, 'PLANT A:', array(
-        array( $PC, ".uc-an-controls .uc-an-date { flex-basis: 140px; }", ".uc-an-controls .uc-an-date { flex-basis: 140px; margin-right: -160px; }" ),
-    ) ),
-    'typing a date leaves the range, in Chrome' => array( $L, 'PLANT A:', array(
-        array( $PJ, "if (range && box.value) { range.value = 'custom'; }", "" ),
-    ) ),
     'the organizers off the team, in Chrome' => array( $L, 'PLANT B:', array(
         array( $PC, ".uc-team-organizers-form .uc-team-actions { margin-top: 10px; }", ".uc-team-organizers-form .uc-team-actions { margin-top: 10px; margin-left: 900px; }" ),
     ) ),
 
     /* The embed. */
-    'a public file changes' => array( $I, 'differs from 3.152.0', array(
+    'a public file changes' => array( $I, 'differs from 3.153.0', array(
         array( $EJ, " *        data-category=\"support-groups\"\n", " *        data-category=\"support-groups\" \n" ),
     ) ),
 );
